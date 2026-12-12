@@ -1,7 +1,19 @@
 from __future__ import annotations
 
-from typing import Literal, Annotated
-from collections.abc import Mapping, Iterable
+
+__all__ = [
+    'SITUATION_METADATA_KEY',
+    'ExpressionsListMenuContext',
+    'ExpressionDocsMenuContext',
+    'expressions_ui_registry',
+    'open_situations_list',
+    'open_expressions_list',
+    'available_expressions',
+]
+
+from typing import Annotated
+from math import ceil
+from collections.abc import Mapping, Sequence
 
 from eventry.asyncio.config import FromContext
 
@@ -15,42 +27,51 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from hubplatform.expressions.docs import ArgDocs
-from hubplatform.expressions.manager import (
-    ExpressionsScope,
-    ExpressionEnvelope,
-    ExpressionsManager,
-)
-from hubplatform.expressions.call_context import ExpressionContext
-from hubplatform.expressions.manager.category import CategoryPath, ExpressionsCategoryNode
+from hubplatform.expressions.manager import ExpressionEnvelope, ExpressionsManager
+from hubplatform.expressions.manager.category import ExpressionsCategoryNode
+from hubplatform.expressions.manager.situation import SituationNode
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
+from hubplatform.app.components.telegram.ui.widgets import text_navigation_buttons
 from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 
-expressions_ui_registry = UIRegistry()
+SITUATION_METADATA_KEY = 'hubplatform.expressions.situation'
+"""Metadata key of a text parameter: ID of the situation the text is used in."""
+
+CATEGORIES_PER_PAGE = 5
+EXPRESSIONS_PER_PAGE = 8
+CATEGORIES_PAGE_ID = 'categories'
+EXPRESSIONS_PAGE_ID = 'expressions'
 
 CATEGORY_EMOJI = '📁'
-SCOPE_EMOJI = '📍'
+SITUATION_EMOJI = '🕑'
+
+expressions_ui_registry = UIRegistry()
 
 MENU_TITLE = I18nString('telegram-ui-expressions-menu_title', 'Выражения')
 MENU_DESCRIPTION = I18nString(
     'telegram-ui-expressions-desc',
     'Выражения позволяют автоматически подставлять нужные данные в тексты, которые '
-    'отправляются пользователям: в сообщения, ответы на заказы, ответы на отзывы и т.д.',
+    'отправляются пользователям, например в сообщения и ответы на заказы и отзывы',
 )
-CONTEXT_LABEL = I18nString('telegram-ui-expressions-context_label', 'Контекст')
+SITUATIONS_HINT = I18nString(
+    'telegram-ui-expressions-situations_hint',
+    'Выберите, когда используется текст, чтобы увидеть доступные в нём выражения',
+)
+SITUATION_LABEL = I18nString('telegram-ui-expressions-situation_label', 'Когда')
 CATEGORY_LABEL = I18nString('telegram-ui-expressions-category_label', 'Категория')
-UNCATEGORIZED_BUTTON = I18nString('telegram-ui-expressions-uncategorized_btn', 'Без категории')
-SHOW_ALL_BUTTON = I18nString('telegram-ui-expressions-show_all_btn', 'Показать все')
-NO_EXPRESSIONS = I18nString('telegram-ui-expressions-no_expressions', 'Здесь нет выражений.')
-SCOPE_NOT_FOUND = I18nString(
-    'telegram-ui-expressions-scope_not_found', 'Это место больше не существует.'
+SITUATION_NOT_FOUND = I18nString(
+    'telegram-ui-expressions-situation_not_found', 'Этой ситуации больше нет'
 )
+CATEGORY_NOT_FOUND = I18nString(
+    'telegram-ui-expressions-category_not_found', 'Этой категории больше нет'
+)
+NO_EXPRESSIONS = I18nString('telegram-ui-expressions-no_expressions', 'Здесь нет выражений')
 EXPRESSION_NOT_FOUND = I18nString(
-    'telegram-ui-expressions-expression_not_found', 'Это выражение больше не существует.'
+    'telegram-ui-expressions-expression_not_found', 'Здесь это выражение недоступно'
 )
 EXPRESSION_TITLE = I18nString('telegram-ui-expressions-expression_title', 'Выражение')
-DEFINED_IN = I18nString('telegram-ui-expressions-defined_in', 'Определено в')
 COPY_BUTTON = I18nString('telegram-ui-expressions-copy_btn', 'Копировать')
 PARAMETERS = I18nString('telegram-ui-expressions-parameters', 'Параметры')
 
@@ -87,77 +108,145 @@ POSSIBLE_VALUES_TABLE_DESC = I18nString(
 
 
 class ExpressionsListMenuContext(MenuContext):
-    scope_id: str | None = None
-    """ID of the context the expressions are shown for. `None` is the root context."""
+    situation: str | None = None
+    """ID of the situation to show expressions for. ``None`` is the root situation."""
 
     category: tuple[str, ...] = ()
-    """Path of the category to open. The empty path is the top level of the scope."""
-
-    view: Literal['browse', 'all', 'uncategorized'] = 'browse'
-    """`browse` shows subscopes, subcategories and the expressions of the category,
-    `all` shows every expression of the category and its subcategories as a flat list,
-    `uncategorized` shows expressions without a category."""
+    """Path of the category to show. The empty path is the top level."""
 
 
 class ExpressionDocsMenuContext(MenuContext):
-    scope_id: str | None = None
+    situation: str | None = None
+    """ID of the situation the expression is shown for. ``None`` is the root situation."""
+
     call_key: str
 
 
-def _resolve_scope(manager: ExpressionsManager, scope_id: str | None) -> ExpressionsScope | None:
-    try:
-        return manager.get(ExpressionContext) if scope_id is None else manager.get_by_id(scope_id)
-    except KeyError, ValueError:
-        return None
-
-
-def _category_name(node: ExpressionsCategoryNode) -> str:
-    if node.info is None:
-        return node.id or ''
-    return node.info.name
-
-
-def _info_block(emoji: str, label: str, title: str, description: str | None) -> I18nMultiString:
-    block = I18nMultiString('<p>', emoji, ' <b>', label, ':</b> ', title, '</p>')
-    if description:
-        block += I18nMultiString('<p><i>', description, '</i></p>')
-    return block
-
-
-def _category_info_block(node: ExpressionsCategoryNode) -> I18nMultiString:
-    chain = reversed([i for i in node.chain_to_root if not i.is_root])
-    return _info_block(
-        CATEGORY_EMOJI,
-        CATEGORY_LABEL,
-        I18nMultiString(*(_category_name(i) for i in chain), separator=' › '),
-        None if node.info is None else node.info.description,
+def open_situations_list(*, new_message: bool = False) -> OpenMenu:
+    """Callback data that opens the list of all situations."""
+    return OpenMenu(
+        menu_id=MenuIDs.expressions.situations_list_menu,
+        context=MenuContext().dump(),
+        new_message=new_message,
     )
 
 
-_ByCategory = Mapping[CategoryPath | None, Mapping[str, ExpressionEnvelope]]
+def open_expressions_list(
+    situation_id: str | None = None,
+    category: Sequence[str] = (),
+    *,
+    new_message: bool = False,
+) -> OpenMenu:
+    """Callback data that opens the expressions available in a situation."""
+    return OpenMenu(
+        menu_id=MenuIDs.expressions.expressions_list_menu,
+        context=ExpressionsListMenuContext(
+            situation=situation_id, category=tuple(category)
+        ).dump(),
+        new_message=new_message,
+    )
 
 
-def _subtree(node: ExpressionsCategoryNode, by_category: _ByCategory) -> list[ExpressionEnvelope]:
-    """Expressions of a category and its subcategories. For the root it is every expression."""
-    result = [j for i in node.chain_to_tails for j in by_category.get(i.path, {}).values()]
-    if node.is_root:
-        result += by_category.get(None, {}).values()
+def available_expressions(
+    manager: ExpressionsManager,
+    situation: SituationNode,
+) -> dict[str, ExpressionEnvelope]:
+    """Expressions available in ``situation``, by call key.
+
+    A registration is available if its situation is in the linearization of ``situation``. If
+    several registrations of a call key are, the one whose situation comes first in it wins.
+    """
+    order = {node: index for index, node in enumerate(situation.linearization)}
+    result: dict[str, ExpressionEnvelope] = {}
+    for call_key in sorted(manager.call_keys):
+        candidates = [i for i in manager.get_registrations(call_key) if i.situation in order]
+        if candidates:
+            result[call_key] = min(candidates, key=lambda i: order[i.situation])
     return result
 
 
-def _by_call_key(envelopes: Iterable[ExpressionEnvelope]) -> list[ExpressionEnvelope]:
-    return sorted(envelopes, key=lambda i: i.call_key)
+def _resolve_situation(
+    manager: ExpressionsManager, situation_id: str | None
+) -> SituationNode | None:
+    graph = manager.situations_graph
+    return graph.root if situation_id is None else graph.situations.get(situation_id)
 
 
-def _open_list(
-    scope_id: str | None,
-    category: CategoryPath = (),
-    view: Literal['browse', 'all', 'uncategorized'] = 'browse',
-) -> OpenMenu:
-    return OpenMenu(
-        menu_id=MenuIDs.expressions.expressions_list_menu,
-        context=ExpressionsListMenuContext(scope_id=scope_id, category=category, view=view).dump(),
+def _find_category(
+    root: ExpressionsCategoryNode, path: Sequence[str]
+) -> ExpressionsCategoryNode | None:
+    node = root
+    for category_id in path:
+        child = node.subcategories.get(category_id)
+        if child is None:
+            return None
+        node = child
+    return node
+
+
+def _category_name(category: ExpressionsCategoryNode) -> str:
+    return category.info.name if category.defined else category.id
+
+
+def _category_path(envelope: ExpressionEnvelope) -> tuple[str, ...]:
+    return envelope.category.path if envelope.category is not None else ()
+
+
+def _situation_block(situation: SituationNode) -> I18nMultiString:
+    block = I18nMultiString(
+        f'<p>{SITUATION_EMOJI} <b>', SITUATION_LABEL, ':</b> ', situation.info.name, '</p>'
     )
+    if situation.info.description:
+        block += I18nMultiString('<p><i>', situation.info.description, '</i></p>')
+    return block
+
+
+def _category_block(category: ExpressionsCategoryNode) -> I18nMultiString:
+    chain = reversed([i for i in category.chain_to_root if not i.is_root])
+    block = I18nMultiString(
+        f'<p>{CATEGORY_EMOJI} <b>',
+        CATEGORY_LABEL,
+        ':</b> ',
+        I18nMultiString(*(_category_name(i) for i in chain), separator=' › '),
+        '</p>',
+    )
+    if category.defined and category.info.description:
+        block += I18nMultiString('<p><i>', category.info.description, '</i></p>')
+    return block
+
+
+def _page(items: Sequence[KeyboardBlockSpec], page: int, per_page: int) -> tuple[int, int]:
+    """Clamped current page and number of pages."""
+    pages = max(1, ceil(len(items) / per_page))
+    return min(max(page, 0), pages - 1), pages
+
+
+@expressions_ui_registry.add_menu_builder(
+    menu_id=MenuIDs.expressions.situations_list_menu,
+    context_type=MenuContext,
+)
+async def build_situations_list_menu(
+    ctx: MenuBuildContext[MenuContext],
+    expr: Annotated[ExpressionsManager, FromContext('expressions_manager')],
+) -> MenuBuildingSpec:
+    menu_spec = MenuSpec(
+        header_text=I18nMultiString('<h2>', MENU_TITLE, '</h2>'),
+        body_text=I18nMultiString(
+            '<p>', MENU_DESCRIPTION, '</p><p><i>', SITUATIONS_HINT, '</i></p>'
+        ),
+    )
+
+    for situation_id, situation in expr.situations_graph.situations.items():
+        amount = len(available_expressions(expr, situation))
+        menu_spec.main_keyboard.append(
+            KeyboardBlockSpec.callback_button(
+                block_id=f'open_situation:{situation_id}',
+                text=I18nMultiString(f'{SITUATION_EMOJI} ', situation.info.name, f' ({amount})'),
+                callback_data=open_expressions_list(situation_id),
+            )
+        )
+
+    return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
 
 
 @expressions_ui_registry.add_menu_builder(
@@ -169,114 +258,80 @@ async def build_expressions_list_menu(
     expr: Annotated[ExpressionsManager, FromContext('expressions_manager')],
 ) -> MenuBuildingSpec:
     menu_spec = MenuSpec(header_text=I18nMultiString('<h2>', MENU_TITLE, '</h2>'))
+    finalizer = StripAndNavigationFinalizer()
 
-    scope = _resolve_scope(expr, ctx.context.scope_id)
-    if scope is None:
-        menu_spec.body_text = SCOPE_NOT_FOUND
-        return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
+    situation = _resolve_situation(expr, ctx.context.situation)
+    category = _find_category(expr.categories_tree, ctx.context.category)
+    if situation is None or category is None:
+        error = SITUATION_NOT_FOUND if situation is None else CATEGORY_NOT_FOUND
+        menu_spec.body_text = I18nMultiString('<p>', error, '</p>')
+        return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
-    by_category = scope.scope_expressions_by_category
-    category = ctx.context.category
-    view = ctx.context.view
-    scope_id = ctx.context.scope_id
+    path = category.path
+    menu_spec.header_text += _situation_block(situation)
+    if path:
+        menu_spec.header_text += _category_block(category)
 
-    try:
-        node: ExpressionsCategoryNode | None = expr.get_category(category)
-    except KeyError:
-        node = None
+    available = available_expressions(expr, situation).values()
 
-    scope_chain = reversed(list(scope.chain_to_root))
-    menu_spec.header_text += _info_block(
-        SCOPE_EMOJI,
-        CONTEXT_LABEL,
-        I18nMultiString(*(i.context_type.name for i in scope_chain), separator=' › '),
-        scope.context_type.description,
-    )
-    if node is not None and category:
-        menu_spec.header_text += _category_info_block(node)
-
-    chains = node.subcategory_chains(by_category) if node is not None else []
-    uncategorized = _by_call_key(by_category.get(None, {}).values())
-    subtree = _by_call_key(_subtree(node, by_category)) if node is not None else []
-    if view == 'all':
-        shown = subtree
-    elif view == 'uncategorized':
-        shown = uncategorized
-    elif category:
-        shown = _by_call_key(by_category.get(category, {}).values())
-    else:
-        shown = [] if chains else uncategorized
-
-    if view == 'browse':
-        if not category:
-            for subscope in scope.populated_subscopes:
-                own = len(subscope.scope_expressions)
-                menu_spec.header_keyboard.append(
-                    KeyboardBlockSpec.callback_button(
-                        block_id=f'open_scope:{subscope.id}',
-                        text=I18nMultiString(
-                            f'{SCOPE_EMOJI} ',
-                            subscope.context_type.name,
-                            f' ({own})' if own else '',
-                        ),
-                        callback_data=_open_list(subscope.id),
-                    )
-                )
-
-        for chain in chains:
-            name = I18nMultiString(*(_category_name(i) for i in chain), separator=' › ')
-            menu_spec.header_keyboard.append(
-                KeyboardBlockSpec.callback_button(
-                    block_id=f'open_category:{".".join(chain[-1].path)}',
-                    text=I18nMultiString(
-                        f'{CATEGORY_EMOJI} ', name, f' ({len(_subtree(chain[0], by_category))})'
-                    ),
-                    callback_data=_open_list(scope_id, chain[-1].path),
-                )
-            )
-
-        if not category and uncategorized and chains:
-            menu_spec.header_keyboard.append(
-                KeyboardBlockSpec.callback_button(
-                    block_id='open_uncategorized',
-                    text=I18nMultiString(
-                        f'{CATEGORY_EMOJI} ', UNCATEGORIZED_BUTTON, f' ({len(uncategorized)})'
-                    ),
-                    callback_data=_open_list(scope_id, view='uncategorized'),
-                )
-            )
-
-        if len(subtree) > len(shown):
-            menu_spec.footer_keyboard.append(
-                KeyboardBlockSpec.callback_button(
-                    block_id='show_all',
-                    text=I18nMultiString(SHOW_ALL_BUTTON, f' ({len(subtree)})'),
-                    callback_data=_open_list(scope_id, category, view='all'),
-                    style='success',
-                )
-            )
-
-        if not category and scope.is_root:
-            menu_spec.body_text += I18nMultiString('<p>', MENU_DESCRIPTION, '</p>')
-
-    for envelope in shown:
-        menu_spec.main_keyboard.append(
+    # Subcategories with at least one available expression in them or below them.
+    category_buttons: list[KeyboardBlockSpec] = []
+    for subcategory in category.subcategories.values():
+        sub_path = subcategory.path
+        amount = sum(1 for i in available if _category_path(i)[: len(sub_path)] == sub_path)
+        if not amount:
+            continue
+        category_buttons.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'open_expression_docs:{envelope.call_key}',
-                text=I18nMultiString(envelope.expression.docs.name, f' (${envelope.call_key})'),
-                callback_data=OpenMenu(
-                    menu_id=MenuIDs.expressions.expression_docs_menu,
-                    context=ExpressionDocsMenuContext(
-                        scope_id=scope_id, call_key=envelope.call_key
-                    ).dump(),
+                block_id=f'open_category:{".".join(sub_path)}',
+                text=I18nMultiString(
+                    f'{CATEGORY_EMOJI} ', _category_name(subcategory), f' ({amount})'
                 ),
+                callback_data=open_expressions_list(ctx.context.situation, sub_path),
             )
         )
 
-    if not shown and not menu_spec.header_keyboard:
-        menu_spec.body_text += I18nMultiString('<p>', NO_EXPRESSIONS, '</p>')
+    expression_buttons = [
+        KeyboardBlockSpec.callback_button(
+            block_id=f'open_expression:{envelope.call_key}',
+            text=I18nMultiString(envelope.expression.docs.name, f' (${envelope.call_key})'),
+            callback_data=OpenMenu(
+                menu_id=MenuIDs.expressions.expression_docs_menu,
+                context=ExpressionDocsMenuContext(
+                    situation=ctx.context.situation, call_key=envelope.call_key
+                ).dump(),
+            ),
+        )
+        for envelope in available
+        if _category_path(envelope) == path
+    ]
 
-    return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
+    text_pages = ctx.view_state.text_page
+
+    page, pages = _page(
+        category_buttons, text_pages.get(CATEGORIES_PAGE_ID, 0), CATEGORIES_PER_PAGE
+    )
+    start = page * CATEGORIES_PER_PAGE
+    menu_spec.header_keyboard.extend(category_buttons[start : start + CATEGORIES_PER_PAGE])
+    if navigation := text_navigation_buttons(CATEGORIES_PAGE_ID, pages, page):
+        menu_spec.header_keyboard.append(
+            KeyboardBlockSpec.prerendered_block('categories_navigation', block=navigation)
+        )
+
+    page, pages = _page(
+        expression_buttons, text_pages.get(EXPRESSIONS_PAGE_ID, 0), EXPRESSIONS_PER_PAGE
+    )
+    start = page * EXPRESSIONS_PER_PAGE
+    menu_spec.main_keyboard.extend(expression_buttons[start : start + EXPRESSIONS_PER_PAGE])
+    if navigation := text_navigation_buttons(EXPRESSIONS_PAGE_ID, pages, page):
+        menu_spec.footer_keyboard.append(
+            KeyboardBlockSpec.prerendered_block('expressions_navigation', block=navigation)
+        )
+
+    if not category_buttons and not expression_buttons:
+        menu_spec.body_text = I18nMultiString('<p>', NO_EXPRESSIONS, '</p>')
+
+    return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
 
 @expressions_ui_registry.add_menu_builder(
@@ -295,26 +350,27 @@ class ExpressionDocsMenuBuilder:
                 '<h2>', EXPRESSION_TITLE, f' <code>${call_key}</code></h2>'
             )
         )
+        finalizer = StripAndNavigationFinalizer()
 
-        scope = _resolve_scope(expr, ctx.context.scope_id)
-        envelope = scope.available_expressions.get(call_key) if scope is not None else None
-        if scope is None or envelope is None:
-            menu_spec.body_text = EXPRESSION_NOT_FOUND
-            return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
+        situation = _resolve_situation(expr, ctx.context.situation)
+        if situation is None:
+            menu_spec.body_text = I18nMultiString('<p>', SITUATION_NOT_FOUND, '</p>')
+            return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
+        envelope = available_expressions(expr, situation).get(call_key)
+        if envelope is None:
+            menu_spec.body_text = I18nMultiString('<p>', EXPRESSION_NOT_FOUND, '</p>')
+            return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
+
+        menu_spec.header_text += _situation_block(situation)
         if envelope.category is not None:
-            menu_spec.header_text += _category_info_block(expr.get_category(envelope.category))
-
-        defined_in = next(i for i in scope.chain_to_root if call_key in i.scope_expressions)
-        menu_spec.header_text += I18nMultiString(
-            '<p><i>', DEFINED_IN, ': ', defined_in.context_type.name, '</i></p>'
-        )
+            menu_spec.header_text += _category_block(envelope.category)
 
         docs = envelope.expression.docs
         menu_spec.body_text = docs.overview
-        if docs.arg_docs:
+        if docs.args_docs:
             menu_spec.body_text += I18nMultiString('<hr /><h3>', PARAMETERS, '</h3>')
-            for arg in docs.arg_docs.values():
+            for arg in docs.args_docs.values():
                 menu_spec.body_text += self.build_arg_doc(arg)
 
         menu_spec.footer_keyboard.append(
@@ -325,7 +381,7 @@ class ExpressionDocsMenuBuilder:
                 style='success',
             )
         )
-        return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
+        return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
     def build_arg_doc(self, arg_doc: ArgDocs) -> I18nMultiString:
         rows = [

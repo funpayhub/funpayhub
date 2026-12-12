@@ -4,21 +4,49 @@ import os
 import sys
 import asyncio
 
-from pyconfigtree import Properties
+from pyconfigtree import Properties, StringParameter
 from aiogram.types import Message
+from trait_examples import register_example_trait_providers
 from aiogram.filters import Command
 from hubplatform.app import HubPlatformApp
 from hubplatform.i18n import global_translator
+from situation_examples import Situations, define_example_situations
 from hubplatform.app.app import AppState
+from expressions_examples import define_example_categories, register_example_expressions
 from hubplatform.telegram.ui import UIManager, MenuContext
 from hubplatform.logging.style import setup_logging
+from hubplatform.expressions.manager import ExpressionsManager
 from hubplatform.app.components.telegram import TelegramComponent
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
 from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
-from hubplatform.app.components.telegram.expressions.builders import ExpressionsListMenuContext
+from hubplatform.app.components.telegram.expressions.builders import SITUATION_METADATA_KEY
+
+
+expressions = ExpressionsManager({})
+register_example_trait_providers(expressions)
+define_example_situations(expressions)
+define_example_categories(expressions)
+register_example_expressions(expressions)
 
 
 props = Properties(node_id='root')
+
+# Texts with expressions. Their input menus get a button with the expressions of the situation.
+for node_id, name, situation in [
+    ('reply_text', 'Ответ на сообщение', Situations.NEW_MESSAGE),
+    ('order_text', 'Текст после оплаты заказа', Situations.NEW_ORDER),
+    ('completed_text', 'Текст после выполнения заказа', Situations.ORDER_COMPLETED),
+    ('status_text', 'Статус', Situations.ALWAYS),
+]:
+    props.attach_node(
+        StringParameter(
+            node_id=node_id,
+            name=name,
+            description='Можно использовать выражения',
+            default_value='',
+            metadata={SITUATION_METADATA_KEY: situation},
+        )
+    )
 
 telegram_component = TelegramComponent(token=os.environ['HUBPLATFORM_TELEGRAM_TOKEN'])
 
@@ -27,6 +55,7 @@ app = HubPlatformApp(
     properties=props,
     translator=global_translator(),
     components=[telegram_component],
+    expressions_manager=expressions,
 )
 setup_logging(translator=app.translator)
 
@@ -53,8 +82,8 @@ async def send_sources_list_menu(message: Message, ui_manager: UIManager) -> Non
 @telegram_component.dispatcher.message(Command('expressions'))
 async def send_expressions_menu(message: Message, ui_manager: UIManager) -> None:
     await ui_manager.open_menu(
-        menu_id=MenuIDs.expressions.expressions_list_menu,
-        context=ExpressionsListMenuContext(),
+        menu_id=MenuIDs.expressions.situations_list_menu,
+        context=MenuContext(),
         environment=message,
     )
 

@@ -12,6 +12,7 @@ class PropertiesMenuIDs:
 
 
 class ExpressionsMenuIDs:
+    situations_list_menu = 'hubplatform.expressions.situations'
     expressions_list_menu = 'hubplatform.expressions.list'
     expression_docs_menu = 'hubplatform.expressions.docs'
 

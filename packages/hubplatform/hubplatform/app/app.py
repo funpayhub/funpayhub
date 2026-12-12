@@ -20,7 +20,6 @@ from hubplatform.runtime import ExitCodes, signal_healthy
 from hubplatform.app.context import AppContext
 from hubplatform.goods_source import GoodsSourcesManager
 from hubplatform.app.environment import AppEnvironment, app_environment
-from hubplatform.app.expressions import create_default_expressions_manager
 from hubplatform.logging.loggers import app
 from hubplatform.expressions.manager import ExpressionsManager
 
@@ -67,9 +66,7 @@ class HubPlatformApp:
 
         self._goods_manager = goods_manager if goods_manager is not None else GoodsSourcesManager()
         self._expressions_manager = (
-            expressions_manager
-            if expressions_manager is not None
-            else create_default_expressions_manager()
+            expressions_manager if expressions_manager is not None else ExpressionsManager({})
         )
         self._translator = translator if translator is not None else FluentTranslator()
         self._app_context = AppContext()
@@ -218,7 +215,6 @@ class HubPlatformApp:
                     ),
                 ):
                     await component.install_extension(extension)
-        self._expressions_manager.freeze()
         await self._app_context.lock()
         self._state = AppState.READY
 

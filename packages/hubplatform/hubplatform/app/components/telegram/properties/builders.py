@@ -32,12 +32,34 @@ from hubplatform.telegram.ui import (
 from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
 from hubplatform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from hubplatform.app.components.telegram.expressions.builders import (
+    SITUATION_METADATA_KEY,
+    open_expressions_list,
+)
 
 from . import callbacks as cbs
 from ..ui.widgets import cancel_button
 
 
 properties_ui_registry = UIRegistry()
+
+EXPRESSIONS_BUTTON = I18nString('telegram-ui-properties-expressions_btn', '♾️ Выражения')
+
+
+def _add_expressions_button(menu_spec: MenuSpec, node: Node) -> None:
+    """Adds a button that opens, in a new message, the expressions available in the situation
+    the node's text is used in, if the node names one in its metadata (``SITUATION_METADATA_KEY``).
+    """
+    situation_id = node.metadata.get(SITUATION_METADATA_KEY)
+    if not isinstance(situation_id, str):
+        return
+    menu_spec.footer_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='hubplatform.open_expressions',
+            text=EXPRESSIONS_BUTTON,
+            callback_data=open_expressions_list(situation_id, new_message=True),
+        )
+    )
 
 
 BUTTON_BUILDERS: dict[type[Node], CallableWrapper[KeyboardBlockSpec]] = {}
@@ -292,6 +314,7 @@ async def build_value_manual_input_menu(
 </h2>"""
     menu_spec.body_text = f'<i>{escape(translator.translate(node.description))}</i>'
     menu_spec.footer_text = translator.translate('telegram-ui-properties-enter_new_param_value')
+    _add_expressions_button(menu_spec, node)
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
             block_id='hubplatform.cancel',
@@ -323,6 +346,7 @@ async def build_list_input_menu(
         'telegram-ui-properties-list_param-enter_new_items'
     )
 
+    _add_expressions_button(menu_spec, node)
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
             block_id='hubplatform.cancel',

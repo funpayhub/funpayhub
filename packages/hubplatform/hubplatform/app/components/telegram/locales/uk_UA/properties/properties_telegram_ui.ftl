@@ -12,3 +12,4 @@ telegram-ui-properties-list_param-cancel_selection = Скасувати
 telegram-ui-properties-editing_param = Редагування параметра
 telegram-ui-properties-enter_new_param_value = Надішліть нове значення параметра.
 telegram-ui-properties-list_param-enter_new_items = Надішліть нові елементи, які потрібно додати до списку.
+telegram-ui-properties-expressions_btn = ♾️ Вирази

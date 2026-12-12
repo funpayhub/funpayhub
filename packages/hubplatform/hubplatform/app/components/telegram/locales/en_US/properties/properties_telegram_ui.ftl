@@ -12,3 +12,4 @@ telegram-ui-properties-list_param-cancel_selection = Cancel
 telegram-ui-properties-editing_param = Editing parameter
 telegram-ui-properties-enter_new_param_value = Send the new parameter value.
 telegram-ui-properties-list_param-enter_new_items = Send the new items to add to the list.
+telegram-ui-properties-expressions_btn = ♾️ Expressions
