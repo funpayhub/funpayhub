@@ -6,7 +6,6 @@ __all__ = [
     'ExpressionsListMenuContext',
     'ExpressionDocsMenuContext',
     'expressions_ui_registry',
-    'open_situations_list',
     'open_expressions_list',
     'available_expressions',
 ]
@@ -120,15 +119,6 @@ class ExpressionDocsMenuContext(MenuContext):
     """ID of the situation the expression is shown for. ``None`` is the root situation."""
 
     call_key: str
-
-
-def open_situations_list(*, new_message: bool = False) -> OpenMenu:
-    """Callback data that opens the list of all situations."""
-    return OpenMenu(
-        menu_id=MenuIDs.expressions.situations_list_menu,
-        context=MenuContext().dump(),
-        new_message=new_message,
-    )
 
 
 def open_expressions_list(
