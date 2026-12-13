@@ -4,11 +4,12 @@ from __future__ import annotations
 __all__ = [
     'CategoryPath',
     'ExpressionsCategoryInfo',
-    'default_info',
+    'PLACEHOLDER_INFO',
     'ExpressionsCategoryNode',
 ]
 
-
+from collections.abc import Mapping
+from types import MappingProxyType
 from typing import Generator
 from dataclasses import dataclass
 
@@ -18,23 +19,41 @@ type CategoryPath = tuple[str, ...] | list[str]
 
 @dataclass(frozen=True)
 class ExpressionsCategoryInfo:
+    """Expressions category human-readable info."""
+
     name: str
+    """Expressions category name."""
+
     description: str
+    """Expressions category description."""
 
 
-def default_info() -> ExpressionsCategoryInfo:
-    return ExpressionsCategoryInfo(
-        name='Без названия',
-        description='Без описания',
-    )
+PLACEHOLDER_INFO = ExpressionsCategoryInfo(
+    name='Неизвестная категория',
+    description='Эта категория была упомянута при добавлении выражений, '
+                'однако никто так и не сказал, что это за категория :(',)
 
 
 class ExpressionsCategoryNode:
+    """A single node in the expression categories tree.
+
+    Each node has an ID, which is unique among its siblings. A node's **path** is the
+    IDs of the nodes leading to it from the root, in order, excluding the root itself:
+    for ``root > general > math``, the path of ``math`` is ``('general', 'math')``,
+    and the path of the root is ``()``.
+
+    :param category_id: ID of this node.
+    :param info: Category info. If omitted, placeholder info is used and the node is
+        **undefined**. Undefined nodes are created implicitly for intermediate path
+        segments and can be defined later with :meth:`define_subcategory`.
+    :param can_be_attached: Whether this node can be attached to another node as a child.
+        Defaults to `True`.
+    """
     def __init__(
         self,
         category_id: str,
         info: ExpressionsCategoryInfo | None = None,
-        root: bool = False,
+        can_be_attached: bool = True,
     ) -> None:
         if not isinstance(category_id, str):
             raise TypeError('Category ID must be a string.')
@@ -44,95 +63,168 @@ class ExpressionsCategoryNode:
             )
 
         self._id = category_id
-        self._info = info if info is not None else default_info()
+        self._info = info if info is not None else PLACEHOLDER_INFO
         self._defined = info is not None
         self._parent: ExpressionsCategoryNode | None = None
-        self._subcategories: dict[str, ExpressionsCategoryNode] = {}
-        self._root = root
+        self._children: dict[str, ExpressionsCategoryNode] = {}
+        self._can_be_attached = can_be_attached
 
     @property
     def id(self) -> str:
+        """ID of this node."""
         return self._id
 
     @property
     def path(self) -> tuple[str, ...]:
+        """Node's path: IDs of the nodes leading to it from the root, in order,
+        excluding the root itself.
+        """
         return tuple(reversed([i.id for i in self.chain_to_root]))[1:]
 
     @property
     def info(self) -> ExpressionsCategoryInfo:
+        """Category human-readable info."""
         return self._info
 
     @property
     def defined(self) -> bool:
+        """Whether the node has category info.
+
+        A node is **undefined** if it was created without info, for example implicitly as an
+        intermediate segment of a path. Its :attr:`info` is then a placeholder. A node becomes
+        defined through :meth:`define_subcategory` or :meth:`merge_with`.
+        """
         return self._defined
 
     @property
     def parent(self) -> ExpressionsCategoryNode | None:
+        """Parent node."""
         return self._parent
 
     @property
-    def subcategories(self) -> dict[str, ExpressionsCategoryNode]:
-        return self._subcategories.copy()
+    def children(self) -> Mapping[str, ExpressionsCategoryNode]:
+        """Child nodes as a mapping, where each key is a child's ID and
+        each value is a child node."""
+        return MappingProxyType(self._children)
 
     @property
-    def is_root(self) -> bool:
-        return self._root
+    def can_be_attached(self) -> bool:
+        """Whether this node can be attached to another node as a child."""
+        return self._can_be_attached
 
     @property
     def chain_to_root(self) -> Generator[ExpressionsCategoryNode, None, None]:
+        """Yields this node, then its parent, then the parent's parent, and so on up to
+        and including the topmost ancestor.
+
+        Same as :attr:`ancestors`, but also yields this node first.
+        """
         curr: ExpressionsCategoryNode | None = self
         while curr is not None:
             yield curr
             curr = curr._parent
 
     @property
-    def chain_to_tails(self) -> Generator[ExpressionsCategoryNode, None, None]:
-        yield self
-        for subcategory in self._subcategories.values():
-            yield from subcategory.chain_to_tails
+    def ancestors(self) -> Generator[ExpressionsCategoryNode, None, None]:
+        """Yields the parent of this node, then the parent's parent, and so on up to
+        and including the topmost ancestor.
 
-    def attach_subcategory[T: ExpressionsCategoryNode](self, subcategory: T) -> T:
-        if subcategory.is_root:
+        Same as :attr:`chain_to_root`, but doesn't yield current node.
+        """
+        curr = self
+        while curr._parent is not None:
+            yield curr._parent
+            curr = curr._parent
+
+    @property
+    def subtree(self) -> Generator[ExpressionsCategoryNode, None, None]:
+        """Yields this node and every node below it, depth first: a node comes before its
+        children, and each child's whole subtree comes before the next child.
+
+        Same as :attr:`descendants`, but also yields this node first.
+        """
+        yield self
+        for subcategory in self._children.values():
+            yield from subcategory.subtree
+
+    @property
+    def descendants(self) -> Generator[ExpressionsCategoryNode, None, None]:
+        """
+        Yields every node bellow current node: a node comes before its
+        children, and each child's whole subtree comes before the next child.
+
+        Same as :attr:`subtree`, but doesn't yield current node.
+        """
+        for subcategory in self._children.values():
+            yield subcategory
+            yield from subcategory.ancestors
+
+    def attach_node[T: ExpressionsCategoryNode](self, node: T) -> T:
+        """
+        Attaches another category node to this one as a child.
+
+        :raises ValueError: If passed node is not attachable (`node.can_be_attached is False`) or
+            if attachment of passed node will create a loop.
+
+        :raises RuntimeError: If passed node already has a parent or if current node already
+            has a child with the same ID.
+        :param node:
+        :return:
+        """
+        if node.can_be_attached:
             raise ValueError(
                 'The passed subcategory cannot be attached to another category'
                 ' because it is defined as a root category.'
             )
-        if subcategory.parent is not None:
-            raise ValueError('The passed subcategory already has a parent.')
+        if node.parent is not None:
+            raise RuntimeError('The passed subcategory already has a parent.')
 
-        if subcategory.id in self._subcategories:
+        if node.id in self._children:
             raise RuntimeError(
-                f'Category {self.path} already has a subcategory with ID {subcategory.id!r}.'
+                f'Category {self.path} already has a subcategory with ID {node.id!r}.'
             )
 
-        if any(i is subcategory for i in self.chain_to_root):
+        if any(i is node for i in self.chain_to_root):
             raise ValueError(
                 'A category cannot be attached to itself or to one of its subcategories.'
             )
 
-        self._subcategories[subcategory.id] = subcategory
-        subcategory._parent = self
-        return subcategory
+        self._children[node.id] = node
+        node._parent = self
+        return node
 
-    def create_subcategory(
+    def create_node(
         self,
         path: CategoryPath,
-        info: ExpressionsCategoryInfo | None = None,
         raise_if_exists: bool = False,
     ) -> ExpressionsCategoryNode:
+        """Creates the node at ``path`` and returns it. The new node is **undefined**, so its
+        info is a placeholder. Missing intermediate nodes are created the same way.
+
+        If the node already exists, it is returned unchanged, whether defined or not.
+
+        :param path: Path to the node, relative to this node. Must not be empty.
+        :param raise_if_exists: If ``True``, raise :class:`RuntimeError` when the node already
+            exists instead of returning it. Intermediate nodes never raise.
+        :return: The node at ``path``.
+
+        :raises ValueError: If ``path`` is empty or not valid at any other way.
+        :raises TypeError: If ``path`` is not tuple or list, or contain something expect strings.
+        :raises RuntimeError: If the node exists and ``raise_if_exists`` is ``True``.
+        """
         _check_path(path)
         node = self
         for node_id in path[:-1]:
-            if node_id not in node._subcategories:
-                node.attach_subcategory(ExpressionsCategoryNode(category_id=node_id))
-            node = node._subcategories[node_id]
+            if node_id not in node._children:
+                node.attach_node(ExpressionsCategoryNode(category_id=node_id))
+            node = node._children[node_id]
 
         node_id = path[-1]
-        if node_id in node._subcategories:
+        if node_id in node._children:
             if not raise_if_exists:
-                return node._subcategories[node_id]
+                return node._children[node_id]
             raise RuntimeError(f'Category {path!r} already exists.')
-        return node.attach_subcategory(ExpressionsCategoryNode(category_id=path[-1], info=info))
+        return node.attach_node(ExpressionsCategoryNode(category_id=path[-1]))
 
     def define_subcategory(
         self,
@@ -140,7 +232,7 @@ class ExpressionsCategoryNode:
         info: ExpressionsCategoryInfo,
     ) -> ExpressionsCategoryNode:
         _check_path(path)
-        node = self.create_subcategory(path)
+        node = self.create_node(path)
         if node.defined:
             raise RuntimeError(f'Node {path!r} already defined.')
         node._info = info
@@ -176,7 +268,7 @@ class ExpressionsCategoryNode:
                 )
 
         for path, _ in plan:
-            node = self.create_subcategory(path) if path else self
+            node = self.create_node(path) if path else self
             if path in infos:
                 node._info = infos[path]
                 node._defined = True
@@ -189,7 +281,7 @@ class ExpressionsCategoryNode:
             node: ExpressionsCategoryNode, path: tuple[str, ...]
         ) -> Generator[tuple[tuple[str, ...], ExpressionsCategoryNode], None, None]:
             yield path, node
-            for subcategory_id, subcategory in node._subcategories.items():
+            for subcategory_id, subcategory in node._children.items():
                 yield from walk(subcategory, (*path, subcategory_id))
 
         yield from walk(self, ())
@@ -197,9 +289,9 @@ class ExpressionsCategoryNode:
     def _find(self, path: tuple[str, ...]) -> ExpressionsCategoryNode | None:
         node = self
         for node_id in path:
-            if node_id not in node._subcategories:
+            if node_id not in node._children:
                 return None
-            node = node._subcategories[node_id]
+            node = node._children[node_id]
         return node
 
 
@@ -208,7 +300,7 @@ def _check_path(path: CategoryPath) -> None:
         raise ValueError('Path cannot be empty.')
 
     if not isinstance(path, (tuple, list)):
-        raise ValueError(f'Path must be a tuple/list of strings, not {type(path)}.')
+        raise TypeError(f'Path must be a tuple/list of strings, not {type(path)}.')
 
     for index, node in enumerate(path):
         if not isinstance(node, str):

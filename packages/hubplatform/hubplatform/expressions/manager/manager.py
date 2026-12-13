@@ -88,7 +88,7 @@ class ExpressionsManager:
         self._context = context
         self._router = ExpressionsManagerRouter(name='hubplatform_expressions.root')
         self._dispatcher = ExpressionsManagerDispatcher(router=self._router, event_context=context)
-        self._categories_tree = ExpressionsCategoryNode(category_id='root', root=True)
+        self._categories_tree = ExpressionsCategoryNode(category_id='root', can_be_attached=True)
         self._situations_graph = SituationsGraph()
 
     @property
@@ -128,7 +128,7 @@ class ExpressionsManager:
         registered[definition.requirements] = ExpressionEnvelope(
             expression=definition,
             call_key=call_key,
-            category=self._categories_tree.create_subcategory(category) if category else None,
+            category=self._categories_tree.create_node(category) if category else None,
             situation=(
                 self._situations_graph.create_situation(situation)
                 if situation is not None
@@ -330,7 +330,7 @@ class ExpressionsManager:
         category = envelope.category
         if category is not None:
             category = (
-                self._categories_tree.create_subcategory(category.path)
+                self._categories_tree.create_node(category.path)
                 if category.path
                 else self._categories_tree
             )

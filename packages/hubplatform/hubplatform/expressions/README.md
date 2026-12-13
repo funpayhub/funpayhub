@@ -52,7 +52,7 @@ Expressions allow embedding evaluated values in string literals.
 
 ### Escaping
 - A literal `$` in text must always be escaped as `$$`: `Price: $$5` is rendered as `Price: $5`.
-- A lone `$` is never treated as literal text. A `$` that is neither part of `$$` nor followed
+- The single `$` is never treated as literal text. A `$` that is neither part of `$$` nor followed
   by a valid expression name is a syntax error. For example, `$ `, `$!` and a trailing `$` are
   errors. `$5` is not an error in the syntax: it is a call of the expression named `5`, so a literal
   `$5` must be written as `$$5`.

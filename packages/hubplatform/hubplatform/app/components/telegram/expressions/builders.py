@@ -167,7 +167,7 @@ def _find_category(
 ) -> ExpressionsCategoryNode | None:
     node = root
     for category_id in path:
-        child = node.subcategories.get(category_id)
+        child = node.children.get(category_id)
         if child is None:
             return None
         node = child
@@ -192,7 +192,7 @@ def _situation_block(situation: SituationNode) -> I18nMultiString:
 
 
 def _category_block(category: ExpressionsCategoryNode) -> I18nMultiString:
-    chain = reversed([i for i in category.chain_to_root if not i.is_root])
+    chain = reversed([i for i in category.chain_to_root if not i.can_be_attached])
     block = I18nMultiString(
         f'<p>{CATEGORY_EMOJI} <b>',
         CATEGORY_LABEL,
@@ -266,7 +266,7 @@ async def build_expressions_list_menu(
 
     # Subcategories with at least one available expression in them or below them.
     category_buttons: list[KeyboardBlockSpec] = []
-    for subcategory in category.subcategories.values():
+    for subcategory in category.children.values():
         sub_path = subcategory.path
         amount = sum(1 for i in available if _category_path(i)[: len(sub_path)] == sub_path)
         if not amount:
