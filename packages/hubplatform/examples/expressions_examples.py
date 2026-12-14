@@ -42,7 +42,7 @@ CATEGORIES: dict[tuple[str, ...], ExpressionsCategoryInfo] = {
 
 def define_example_categories(manager: ExpressionsManager) -> None:
     for path, info in CATEGORIES.items():
-        manager.categories_tree.define_subcategory(path, info)
+        manager.categories_tree.define_node(path, info)
 
 
 def _arg(key: str, name: str, overview: str, possible_values: str = 'Любой текст') -> ArgDocs:
