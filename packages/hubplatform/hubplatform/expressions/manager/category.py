@@ -91,8 +91,8 @@ class ExpressionsCategoryNode:
         """Whether the node has category info.
 
         A node is **undefined** if it was created without info, for example implicitly as an
-        intermediate segment of a path. Its :attr:`info` is then a placeholder. A node becomes
-        defined through :meth:`define_subcategory` or :meth:`merge_with`.
+        intermediate segment of a path. Its :attr:`merge_from` is then a placeholder. A node becomes
+        defined through :meth:`define_subcategory` or :meth:`merge_from`.
         """
         return self._defined
 
@@ -149,27 +149,107 @@ class ExpressionsCategoryNode:
 
     @property
     def descendants(self) -> Generator[ExpressionsCategoryNode, None, None]:
-        """
-        Yields every node bellow current node: a node comes before its
+        """Yields every node bellow current node: a node comes before its
         children, and each child's whole subtree comes before the next child.
 
         Same as :attr:`subtree`, but doesn't yield current node.
         """
         for subcategory in self._children.values():
             yield subcategory
-            yield from subcategory.ancestors
+            yield from subcategory.descendants
+
+    def get_node(self, path: CategoryPath) -> ExpressionsCategoryNode | None:
+        """Returns the node at ``path``.
+
+        :param path: Path to the node, relative to this node.
+
+        :returns: Node at ``path``, if it exists, ``None`` otherwise.
+
+        :raises TypeError: If ``path`` is not a tuple or list,
+            or contain anything other than strings.
+        """
+        _check_path(path, allow_empty=True)
+        node = self
+        for node_id in path:
+            if node_id not in node._children:
+                return None
+            node = node._children[node_id]
+        return node
+
+    def get_relative_path(self, ancestor: ExpressionsCategoryNode) -> tuple[str, ...]:
+        """Returns the path from ``ancestor`` to this node.
+
+        For ``root > general > math``, the path of ``math`` from ``general`` is ``('math',)``.
+
+        :param ancestor: The node the path starts at. Must be this node or one of its ancestors.
+
+        :returns: The path, or ``()`` if ``ancestor`` is this node.
+
+        :raises TypeError: If ``ancestor`` is not an :class:`ExpressionsCategoryNode`.
+        :raises ValueError: If ``ancestor`` is neither this node nor one of its ancestors.
+        """
+        if not isinstance(ancestor, ExpressionsCategoryNode):
+            raise TypeError(
+                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(ancestor)}.'
+            )
+
+        path: list[str] = []
+        for i in self.chain_to_root:
+            if i is ancestor:
+                path.reverse()
+                return tuple(path)
+
+            path.append(i.id)
+
+        raise ValueError(f'Node {self._id!r} is not a descendant of {ancestor._id!r}.')
+
+    def is_ancestor_of(self, node: ExpressionsCategoryNode) -> bool:
+        """Checks whether this node is an ancestor of ``node``.
+
+        :param node: The node to check.
+
+        :returns: Whether this node is an ancestor of ``node``.
+
+        :raises TypeError: If ``node`` is not an :class:`ExpressionsCategoryNode`.
+        """
+        if not isinstance(node, ExpressionsCategoryNode):
+            raise TypeError(
+                f'`descendant` must be an instance of `ExpressionsCategoryNode`, '
+                f'not {type(node)}.'
+            )
+
+        return any(i is self for i in node.ancestors)
+
+
+    def is_descendant_of(self, node: ExpressionsCategoryNode) -> bool:
+        """Checks whether this node is a descendant of ``node``.
+
+        :param node: The node to check.
+
+        :returns: Whether this node is a descendant of ``node``.
+
+        :raises TypeError: If ``node`` is not an :class:`ExpressionsCategoryNode`.
+        """
+        if not isinstance(node, ExpressionsCategoryNode):
+            raise TypeError(
+                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, '
+                f'not {type(node)}.'
+            )
+
+        return node.is_ancestor_of(self)
 
     def attach_node[T: ExpressionsCategoryNode](self, node: T) -> T:
-        """
-        Attaches another category node to this one as a child.
+        """Attaches another category node to this one as a child.
+
+        :param node: a node to attach.
+
+        :returns: attached node.
 
         :raises ValueError: If passed node is not attachable (`node.can_be_attached is False`) or
             if attachment of passed node will create a loop.
 
         :raises RuntimeError: If passed node already has a parent or if current node already
             has a child with the same ID.
-        :param node:
-        :return:
         """
         if node.can_be_attached:
             raise ValueError(
@@ -204,12 +284,15 @@ class ExpressionsCategoryNode:
         If the node already exists, it is returned unchanged, whether defined or not.
 
         :param path: Path to the node, relative to this node. Must not be empty.
-        :param raise_if_exists: If ``True``, raise :class:`RuntimeError` when the node already
-            exists instead of returning it. Intermediate nodes never raise.
-        :return: The node at ``path``.
+        :param raise_if_exists: If ``True``, raise :class:`RuntimeError` when the target node already
+            exists instead of returning it. Intermediate existing nodes don't raise an error.
+            Defaults to ``False``.
+
+        :returns: The node at ``path``.
 
         :raises ValueError: If ``path`` is empty or not valid at any other way.
-        :raises TypeError: If ``path`` is not tuple or list, or contain something expect strings.
+        :raises TypeError: If ``path`` is not a tuple or list,
+            or contain anything other than strings.
         :raises RuntimeError: If the node exists and ``raise_if_exists`` is ``True``.
         """
         _check_path(path)
@@ -231,34 +314,72 @@ class ExpressionsCategoryNode:
         path: CategoryPath,
         info: ExpressionsCategoryInfo,
     ) -> ExpressionsCategoryNode:
-        _check_path(path)
-        node = self.create_node(path)
+        """Creates the node at ``path`` if it doesn't exist and sets its info.
+        If the node exists but it is not defined (i.e., was created with :meth:`create_node`, or as
+            an intermediate node), changes its :attr:`info`.
+
+        :param path: Path to the node, relative to this node. If empty, defines this node.
+        :param info: :class:`ExpressionsCategoryInfo` object to set in node.
+
+        :return: The node at ``path``.
+
+        :raises RuntimeError: If the node already defined.
+        :raises TypeError: If ``path`` is not a tuple or list,
+            or contain anything other than strings.
+        """
+        _check_path(path, allow_empty=True)
+        node = self.create_node(path) if path else self
         if node.defined:
             raise RuntimeError(f'Node {path!r} already defined.')
         node._info = info
         node._defined = True
         return node
 
-    def merge_with(
+    def merge_from(
         self,
-        *categories: ExpressionsCategoryNode,
+        *nodes: ExpressionsCategoryNode,
         skip_existing: bool = True,
     ) -> None:
-        for category in categories:
+        """Merges the subtrees of ``nodes`` into this node.
+
+       Merging follows these rules:
+
+       - Each node in a subtree is merged into the node at the same path relative to this
+         node. The root of each subtree is merged into this node itself.
+       - Missing nodes are created as undefined. ``nodes`` are copied, not attached, so they
+         and their subtrees are not changed.
+       - An undefined source node doesn't change the target node's info.
+       - A defined source node defines an undefined target node with its info. If the target
+         is already defined with the same info, nothing changes.
+       - If the target is already defined with different info, the existing info is kept
+         when ``skip_existing`` is ``True``, and :class:`RuntimeError` is raised otherwise.
+         This node's existing info comes first, then ``nodes`` in the order they are passed.
+       - The merge is atomic: everything is checked before anything is changed, so if an
+         error is raised, this node stays unchanged.
+
+       :param nodes: Nodes whose subtrees to merge into this node.
+       :param skip_existing: Whether to keep the existing info of a defined node when a
+           source node has different info for it. If ``False``, such conflicts raise an
+           error. Defaults to ``True``.
+
+       :raises RuntimeError: If one of ``nodes`` is this node, or if ``skip_existing`` is
+           ``False`` and a node would be defined with different info.
+           """
+        for category in nodes:
             if category is self:
                 raise RuntimeError('A category cannot be merged into itself.')
 
         plan = [
-            (path, node._info if node._defined else None)
-            for category in categories
-            for path, node in category._relative_nodes()
+            (node.get_relative_path(category), node._info if node._defined else None)
+            for category in nodes
+            for node in category.subtree
         ]
 
         infos: dict[tuple[str, ...], ExpressionsCategoryInfo] = {}
         for path, info in plan:
             if info is None:
                 continue
-            own = self._find(path)
+            own = self.get_node(path)
             current = infos.get(path, own._info if own is not None and own._defined else None)
             if current is None:
                 infos[path] = info
@@ -273,34 +394,24 @@ class ExpressionsCategoryNode:
                 node._info = infos[path]
                 node._defined = True
 
-    def _relative_nodes(
-        self,
-    ) -> Generator[tuple[tuple[str, ...], ExpressionsCategoryNode], None, None]:
 
-        def walk(
-            node: ExpressionsCategoryNode, path: tuple[str, ...]
-        ) -> Generator[tuple[tuple[str, ...], ExpressionsCategoryNode], None, None]:
-            yield path, node
-            for subcategory_id, subcategory in node._children.items():
-                yield from walk(subcategory, (*path, subcategory_id))
+def _check_path(path: CategoryPath, allow_empty: bool = False) -> None:
+    """Validates the path.
 
-        yield from walk(self, ())
+    :param path: Categories path to check.
+    :param allow_empty: Whether to allow empty path.
 
-    def _find(self, path: tuple[str, ...]) -> ExpressionsCategoryNode | None:
-        node = self
-        for node_id in path:
-            if node_id not in node._children:
-                return None
-            node = node._children[node_id]
-        return node
-
-
-def _check_path(path: CategoryPath) -> None:
-    if not path:
-        raise ValueError('Path cannot be empty.')
-
+    :raises TypeError: If ``path`` is not a tuple or list,
+        or contain anything other than strings.
+    :raises ValueError: If ``path`` is empty and ``allow_empty`` is ``False``.
+    """
     if not isinstance(path, (tuple, list)):
         raise TypeError(f'Path must be a tuple/list of strings, not {type(path)}.')
+
+    if not path:
+        if not allow_empty:
+            raise ValueError('Path cannot be empty.')
+        return
 
     for index, node in enumerate(path):
         if not isinstance(node, str):

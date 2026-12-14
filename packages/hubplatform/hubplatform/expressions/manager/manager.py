@@ -309,10 +309,8 @@ class ExpressionsManager:
             skip_existing=skip_existing_situations,
         )
         try:
-            self._categories_tree.merge_with(
-                *(i._categories_tree for i in managers),
-                skip_existing=skip_existing_categories,
-            )
+            self._categories_tree.merge_from(*(i._categories_tree for i in
+                                               managers), skip_existing=skip_existing_categories)
         except Exception:
             self._situations_graph._restore(snapshot)
             raise
