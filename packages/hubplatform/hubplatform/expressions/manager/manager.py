@@ -88,7 +88,7 @@ class ExpressionsManager:
         self._context = context
         self._router = ExpressionsManagerRouter(name='hubplatform_expressions.root')
         self._dispatcher = ExpressionsManagerDispatcher(router=self._router, event_context=context)
-        self._categories_tree = ExpressionsCategoryNode(category_id='root', can_be_attached=True)
+        self._categories_tree = ExpressionsCategoryNode(node_id='root', can_be_attached=True)
         self._situations_graph = SituationsGraph()
 
     @property

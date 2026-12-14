@@ -43,28 +43,27 @@ class ExpressionsCategoryNode:
     for ``root > general > math``, the path of ``math`` is ``('general', 'math')``,
     and the path of the root is ``()``.
 
-    :param define_node: ID of this node.
+    :param node_id: ID of this node.
     :param info: Category info. If omitted, placeholder info is used and the node is
-        **undefined**. Undefined nodes are created implicitly for intermediate path
-        segments and can be defined later with :meth:`define_subcategory`.
+        **undefined**.
     :param can_be_attached: Whether this node can be attached to another node as a child.
         Defaults to `True`.
     """
 
     def __init__(
         self,
-        category_id: str,
+        node_id: str,
         info: ExpressionsCategoryInfo | None = None,
         can_be_attached: bool = True,
     ) -> None:
-        if not isinstance(category_id, str):
+        if not isinstance(node_id, str):
             raise TypeError('Category ID must be a string.')
         if info is not None and not isinstance(info, ExpressionsCategoryInfo):
             raise TypeError(
-                f'Category info must be an instance if `ExpressionsCategoryInfo`, not {type(info)}.'
+                f'Category info must be an instance of `ExpressionsCategoryInfo`, not {type(info)}.'
             )
 
-        self._id = category_id
+        self._id = node_id
         self._info = info if info is not None else PLACEHOLDER_INFO
         self._defined = info is not None
         self._parent: ExpressionsCategoryNode | None = None
@@ -94,7 +93,7 @@ class ExpressionsCategoryNode:
 
         A node is **undefined** if it was created without info, for example implicitly as an
         intermediate segment of a path. Its :attr:`define_node` is then a placeholder. A node becomes
-        defined through :meth:`define_subcategory` or :meth:`merge_from`.
+        defined through :meth:`define_node` or :meth:`merge_from`.
         """
         return self._defined
 
@@ -151,7 +150,7 @@ class ExpressionsCategoryNode:
 
     @property
     def descendants(self) -> Generator[ExpressionsCategoryNode, None, None]:
-        """Yields every node bellow current node: a node comes before its
+        """Yields every node below current node: a node comes before its
         children, and each child's whole subtree comes before the next child.
 
         Same as :attr:`subtree`, but doesn't yield current node.
@@ -298,7 +297,7 @@ class ExpressionsCategoryNode:
         node = self
         for node_id in path[:-1]:
             if node_id not in node._children:
-                node.attach_node(ExpressionsCategoryNode(category_id=node_id))
+                node.attach_node(ExpressionsCategoryNode(node_id=node_id))
             node = node._children[node_id]
 
         node_id = path[-1]
@@ -306,7 +305,7 @@ class ExpressionsCategoryNode:
             if not raise_if_exists:
                 return node._children[node_id]
             raise RuntimeError(f'Category {path!r} already exists.')
-        return node.attach_node(ExpressionsCategoryNode(category_id=path[-1]))
+        return node.attach_node(ExpressionsCategoryNode(node_id=path[-1]))
 
     def define_node(
         self,

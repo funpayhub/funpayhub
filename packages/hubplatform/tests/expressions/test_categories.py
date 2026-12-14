@@ -284,9 +284,7 @@ class TestExpressionsCategoryNodeDefinition:
         assert node.info is info
 
     def test_definition_of_defined_node_raises_error(self) -> None:
-        root = ExpressionsCategoryNode(
-            'root', info=ExpressionsCategoryInfo(name='name', description='description')
-        )
+        root = ExpressionsCategoryNode('root', info=ExpressionsCategoryInfo(name='name', description='description'))
 
         with pytest.raises(RuntimeError, match='already defined'):
             root.define_node((), ExpressionsCategoryInfo(name='name', description='description'))
