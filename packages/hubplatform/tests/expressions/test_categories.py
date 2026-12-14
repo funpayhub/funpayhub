@@ -12,6 +12,9 @@ from hubplatform.expressions.manager.category import (
 type _NodeWithAncestors = tuple[ExpressionsCategoryNode, tuple[ExpressionsCategoryNode, ...]]
 
 
+# todo: Merging tests
+
+
 def walk(
     node: ExpressionsCategoryNode,
     ancestors: tuple[ExpressionsCategoryNode, ...] = (),
@@ -24,7 +27,7 @@ def walk(
 
 @pytest.fixture
 def categories_tree() -> ExpressionsCategoryNode:
-    def build_subtree(to: ExpressionsCategoryNode, depth: int = 4):
+    def build_subtree(to: ExpressionsCategoryNode, depth: int = 4) -> None:
         if depth <= 0:
             return
 

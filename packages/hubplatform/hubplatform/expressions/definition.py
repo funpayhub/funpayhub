@@ -95,14 +95,16 @@ class ExpressionDefinition:
         )
 
         self._is_class = False
-        self._wrapped_init: CallableWrapper | None = None
-        self._wrapped_renderer: CallableWrapper | None = None
+        self._wrapped_init: CallableWrapper[None] | None = None
+        self._wrapped_renderer: CallableWrapper[str | Fragment] | None = None
         if isinstance(self._call, type):
             self._is_class = True
             self._wrapped = CallableWrapper(self._call.__call__)
             self._wrapped_init = CallableWrapper(self._call.__init__)
-            if hasattr(self._call, 'render') and inspect.iscoroutinefunction(self.call.render):
-                self._wrapped_renderer = CallableWrapper(self.call.render)
+            if hasattr(self._call, 'render') and inspect.iscoroutinefunction(
+                getattr(self._call, 'render')
+            ):
+                self._wrapped_renderer = CallableWrapper(getattr(self._call, 'render'))
         else:
             self._wrapped = CallableWrapper(self._call)
 
