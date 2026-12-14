@@ -5,7 +5,7 @@ from hubplatform.expressions.traits import Trait, TraitsContainer
 
 
 class TestTraitsContainer:
-    def test_return_by_type(self):
+    def test_return_by_type(self) -> None:
         trait_type_a = type('A', (Trait,), {})
         trait_type_b = type('B', (Trait,), {})
         trait_type_c = type('C', (Trait,), {})
@@ -20,14 +20,14 @@ class TestTraitsContainer:
         assert container[trait_type_b] is trait_b
         assert container[trait_type_c] is trait_c
 
-    def test_raises_key_error_if_trait_does_not_exists(self):
+    def test_raises_key_error_if_trait_does_not_exists(self) -> None:
         trait_type_a = type('A', (Trait,), {})
         container = TraitsContainer()
 
         with pytest.raises(KeyError):
             container[trait_type_a]
 
-    def test_container_returns_most_close_instance(self):
+    def test_container_returns_most_close_instance(self) -> None:
         trait_type_a = type('A', (Trait,), {})
         trait_type_b = type('B', (trait_type_a,), {})
 
@@ -39,7 +39,7 @@ class TestTraitsContainer:
         assert container[trait_type_a] is trait_a
         assert container[trait_type_b] is trait_b
 
-    def test_container_returns_first_if_types_are_equal(self):
+    def test_container_returns_first_if_types_are_equal(self) -> None:
         trait_type_a = type('A', (Trait,), {})
 
         trait_1, trait_2 = trait_type_a(), trait_type_a()
@@ -47,7 +47,7 @@ class TestTraitsContainer:
 
         assert container[trait_type_a] is trait_1
 
-    def test_container_returns_all_candidates(self):
+    def test_container_returns_all_candidates(self) -> None:
         trait_type_a = type('A', (Trait,), {})
         trait_type_b = type('B', (trait_type_a,), {})
         trait_type_c = type('C', (trait_type_a,), {})
