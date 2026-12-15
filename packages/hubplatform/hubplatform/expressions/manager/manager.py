@@ -83,9 +83,9 @@ class EvaluationResult:
 
 
 class ExpressionsManager:
-    def __init__(self, context: Mapping[str, Any]) -> None:
+    def __init__(self, context: Mapping[str, Any] | None = None) -> None:
         self._expressions: dict[str, dict[Requirements, ExpressionEnvelope]] = {}
-        self._context = context
+        self._context = context if context is not None else {}
         self._router = ExpressionsManagerRouter(name='hubplatform_expressions.root')
         self._dispatcher = ExpressionsManagerDispatcher(router=self._router, event_context=context)
         self._categories_tree = ExpressionsCategoryNode(node_id='root', can_be_attached=True)
