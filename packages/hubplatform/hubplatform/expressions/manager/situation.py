@@ -253,7 +253,7 @@ class SituationsGraph:
 
         return node
 
-    def merge_with(self, *graphs: SituationsGraph, skip_existing: bool = True) -> None:
+    def merge_from(self, *graphs: SituationsGraph, skip_existing: bool = True) -> None:
         for graph in graphs:
             if graph is self:
                 raise RuntimeError('A situations graph cannot be merged into itself.')
