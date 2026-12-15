@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from dataclasses import replace
+from collections.abc import Iterator, Sequence
 
 import pytest
 from hubplatform.expressions.manager.category import (
@@ -25,13 +26,12 @@ def walk(
         yield from walk(child, (node, *ancestors))
 
 
-@pytest.fixture
-def categories_tree() -> ExpressionsCategoryNode:
+def _categories_tree(names: Sequence[str] = 'abcd') -> ExpressionsCategoryNode:
     def build_subtree(to: ExpressionsCategoryNode, depth: int = 4) -> None:
         if depth <= 0:
             return
 
-        for name in 'abcd':
+        for name in names:
             node = ExpressionsCategoryNode(name)
             to.attach_node(node)
             build_subtree(node, depth - 1)
@@ -39,6 +39,11 @@ def categories_tree() -> ExpressionsCategoryNode:
     root = ExpressionsCategoryNode('root')
     build_subtree(root)
     return root
+
+
+@pytest.fixture
+def categories_tree() -> ExpressionsCategoryNode:
+    return _categories_tree()
 
 
 class TestExpressionCategoryNodesAttachment:
@@ -128,6 +133,27 @@ class TestExpressionsCategoryNodeProperties:
                     other_node.path,
                 )
 
+    def test_relative_path_type_checking(self) -> None:
+        node = ExpressionsCategoryNode('root')
+
+        with pytest.raises(TypeError, match='`ancestor` must be an instance of'):
+            node.get_relative_path(1)  # type: ignore[arg-type]
+
+    def test_get_node(self, categories_tree: ExpressionsCategoryNode) -> None:
+        assert categories_tree.get_node(()) is categories_tree
+        assert categories_tree.get_node(('a',)) is categories_tree.children['a']
+        assert categories_tree.get_node(('a', 'b')) is categories_tree.children['a'].children['b']
+        assert categories_tree.get_node(('non_existing_node',)) is None
+
+    def test_get_node_type_checks(self) -> None:
+        node = ExpressionsCategoryNode(node_id='root')
+
+        with pytest.raises(TypeError, match='Path must be a tuple/list of strings, not'):
+            node.get_node(123)  # type: ignore[arg-type]
+
+        with pytest.raises(TypeError, match='Path must be a tuple/list of strings, but node at'):
+            node.get_node([123])  # type: ignore[arg-type]
+
     def test_is_descendant_of(self, categories_tree: ExpressionsCategoryNode) -> None:
         nodes = list(walk(categories_tree))
 
@@ -190,6 +216,13 @@ class TestExpressionsCategoryNodeProperties:
 
 
 class TestExpressionsCategoryNodeCreation:
+    def test_direct_node_creation_type_checks(self) -> None:
+        with pytest.raises(TypeError, match='Category ID must be a string'):
+            ExpressionsCategoryNode(123)  # type: ignore[arg-type]
+
+        with pytest.raises(TypeError, match='Category info must be an instance of'):
+            ExpressionsCategoryNode('123', info=123)  # type: ignore[arg-type]
+
     def test_node_creation(self) -> None:
         root = ExpressionsCategoryNode('root')
         new_node = root.create_node(('a',))
@@ -284,7 +317,89 @@ class TestExpressionsCategoryNodeDefinition:
         assert node.info is info
 
     def test_definition_of_defined_node_raises_error(self) -> None:
-        root = ExpressionsCategoryNode('root', info=ExpressionsCategoryInfo(name='name', description='description'))
+        root = ExpressionsCategoryNode(
+            'root', info=ExpressionsCategoryInfo(name='name', description='description')
+        )
 
         with pytest.raises(RuntimeError, match='already defined'):
             root.define_node((), ExpressionsCategoryInfo(name='name', description='description'))
+
+
+class TestCategoryTreesMerging:
+    def test_merging_into_itself(self) -> None:
+        root = ExpressionsCategoryNode('root')
+
+        with pytest.raises(RuntimeError, match='A category cannot be merged into itself.'):
+            root.merge_from(root)
+
+    def test_info_overriding_for_undefined_nodes(self) -> None:
+        root = ExpressionsCategoryNode('root')
+        node = root.create_node(('a',))
+
+        root_info = ExpressionsCategoryInfo(name='root', description='root')
+        another_root = ExpressionsCategoryNode('root', root_info)
+        another_node_info = ExpressionsCategoryInfo(name='name', description='description')
+        another_root.define_node(('a',), info=another_node_info)
+
+        root.merge_from(another_root)
+
+        assert root.info == root_info
+        assert node.info == another_node_info
+
+    def test_not_overriding_defined_nodes(self) -> None:
+        info = ExpressionsCategoryInfo('root', description='description')
+        root = ExpressionsCategoryNode('root', info=info)
+
+        another_root = ExpressionsCategoryNode('root')
+
+        root.merge_from(another_root)
+        assert root.info is info
+
+    def test_different_definitions(self) -> None:
+        info = ExpressionsCategoryInfo(name='name', description='description')
+        root = ExpressionsCategoryNode('root', info=info)
+
+        another_info = ExpressionsCategoryInfo(name='another_name', description='another_desc')
+        another_root = ExpressionsCategoryNode('root', info=another_info)
+
+        with pytest.raises(RuntimeError, match='is already defined differently'):
+            root.merge_from(another_root, skip_existing=False)
+
+        root.merge_from(another_root)
+
+        assert root.info is info
+
+    def test_equal_definitions_are_ignored(self) -> None:
+        info = ExpressionsCategoryInfo(name='name', description='description')
+        root = ExpressionsCategoryNode('root', info=info)
+
+        another_info = replace(info)
+        another_root = ExpressionsCategoryNode('root', info=another_info)
+
+        root.merge_from(another_root)
+
+        assert root.info is info
+
+    def test_non_existing_categories_are_created(self) -> None:
+        root = ExpressionsCategoryNode('root')
+
+        another_root = ExpressionsCategoryNode('another_root')
+        info = ExpressionsCategoryInfo(name='name', description='description')
+        another_root.define_node(('a',), info=info)
+
+        root.merge_from(another_root)
+
+        assert 'a' in root.children
+        assert root.children['a'].info is info
+
+    def test_merging_trees(self) -> None:
+        tree_1 = _categories_tree()
+        tree_2 = _categories_tree()
+
+        a_last = tree_1.children['a'].children['a'].children['a'].children['a']
+        initial_descendants = list(i.id for i in tree_1.descendants)
+
+        a_last.merge_from(tree_2)
+        result_descendants = list(i.id for i in a_last.descendants)
+
+        assert initial_descendants == result_descendants

@@ -57,10 +57,11 @@ class ExpressionsCategoryNode:
         can_be_attached: bool = True,
     ) -> None:
         if not isinstance(node_id, str):
-            raise TypeError('Category ID must be a string.')
+            raise TypeError(f'Category ID must be a string, not {type(info).__name__!r}.')
         if info is not None and not isinstance(info, ExpressionsCategoryInfo):
             raise TypeError(
-                f'Category info must be an instance of `ExpressionsCategoryInfo`, not {type(info)}.'
+                f'Category info must be an instance of `ExpressionsCategoryInfo`, '
+                f'not {type(info).__name__!r}.'
             )
 
         self._id = node_id
@@ -68,7 +69,7 @@ class ExpressionsCategoryNode:
         self._defined = info is not None
         self._parent: ExpressionsCategoryNode | None = None
         self._children: dict[str, ExpressionsCategoryNode] = {}
-        self._can_be_attached = can_be_attached
+        self._can_be_attached = bool(can_be_attached)
 
     @property
     def id(self) -> str:
@@ -191,7 +192,8 @@ class ExpressionsCategoryNode:
         """
         if not isinstance(ancestor, ExpressionsCategoryNode):
             raise TypeError(
-                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(ancestor)}.'
+                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, '
+                f'not {type(ancestor).__name__!r}.'
             )
 
         path: list[str] = []
@@ -215,7 +217,7 @@ class ExpressionsCategoryNode:
         """
         if not isinstance(node, ExpressionsCategoryNode):
             raise TypeError(
-                f'`descendant` must be an instance of `ExpressionsCategoryNode`, not {type(node)}.'
+                f'`descendant` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.'
             )
 
         return any(i is self for i in node.ancestors)
@@ -231,7 +233,7 @@ class ExpressionsCategoryNode:
         """
         if not isinstance(node, ExpressionsCategoryNode):
             raise TypeError(
-                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(node)}.'
+                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.'
             )
 
         return node.is_ancestor_of(self)
@@ -402,7 +404,7 @@ def _check_path(path: CategoryPath) -> None:
         or contain anything other than strings.
     """
     if not isinstance(path, (tuple, list)):
-        raise TypeError(f'Path must be a tuple/list of strings, not {type(path)}.')
+        raise TypeError(f'Path must be a tuple/list of strings, not {type(path).__name__!r}.')
 
     for index, node in enumerate(path):
         if not isinstance(node, str):
