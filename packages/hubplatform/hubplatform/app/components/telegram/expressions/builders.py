@@ -368,11 +368,15 @@ class ExpressionDocsMenuBuilder:
         menu_spec.header_text += _situation_block(situation, description=False)
 
         docs = envelope.expression.docs
-        menu_spec.body_text = I18nMultiString(_fill_call_key(docs.overview, call_key))
+        menu_spec.body_text = I18nMultiString(
+            '<blockquote>', _fill_call_key(docs.overview, call_key), '</blockquote>'
+        )
         if docs.usage_examples:
             menu_spec.body_text += I18nMultiString('<hr /><h3>', USAGE_EXAMPLES, '</h3>')
-            for example in docs.usage_examples:
-                menu_spec.body_text += self.build_usage_example(example, call_key)
+            menu_spec.body_text += I18nMultiString(
+                *(self.build_usage_example(i, call_key) for i in docs.usage_examples),
+                separator='<hr />',
+            )
         if docs.args_docs:
             menu_spec.body_text += I18nMultiString('<hr /><h3>', PARAMETERS, '</h3>')
             for arg in docs.args_docs.values():
