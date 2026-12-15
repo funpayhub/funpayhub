@@ -25,7 +25,7 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.expressions.docs import ArgDocs
+from hubplatform.expressions.docs import ArgDocs, UsageExample
 from hubplatform.expressions.manager import ExpressionEnvelope, ExpressionsManager
 from hubplatform.expressions.manager.category import ExpressionsCategoryNode
 from hubplatform.expressions.manager.situation import SituationNode
@@ -72,6 +72,7 @@ EXPRESSION_NOT_FOUND = I18nString(
 )
 EXPRESSION_TITLE = I18nString('telegram-ui-expressions-expression_title', 'Выражение')
 COPY_BUTTON = I18nString('telegram-ui-expressions-copy_btn', 'Копировать')
+USAGE_EXAMPLES = I18nString('telegram-ui-expressions-usage_examples', 'Примеры')
 PARAMETERS = I18nString('telegram-ui-expressions-parameters', 'Параметры')
 
 PARAMETER_KINDS = {
@@ -182,11 +183,23 @@ def _category_path(envelope: ExpressionEnvelope) -> tuple[str, ...]:
     return envelope.category.path if envelope.category is not None else ()
 
 
-def _situation_block(situation: SituationNode) -> I18nMultiString:
+def _fill_call_key(text: str, call_key: str) -> str:
+    """Fills ``{expression_call_key}`` in a docs text.
+
+    In translations it is available as ``{ $expression_call_key }``.
+    """
+    if isinstance(text, I18nString):
+        return I18nString(
+            text.key, text.fallback, {**text.kwargs, 'expression_call_key': call_key}
+        )
+    return text.replace('{expression_call_key}', call_key)
+
+
+def _situation_block(situation: SituationNode, *, description: bool = True) -> I18nMultiString:
     block = I18nMultiString(
         f'<p>{SITUATION_EMOJI} <b>', SITUATION_LABEL, ':</b> ', situation.info.name, '</p>'
     )
-    if situation.info.description:
+    if description and situation.info.description:
         block += I18nMultiString('<p><i>', situation.info.description, '</i></p>')
     return block
 
@@ -352,12 +365,14 @@ class ExpressionDocsMenuBuilder:
             menu_spec.body_text = I18nMultiString('<p>', EXPRESSION_NOT_FOUND, '</p>')
             return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
-        menu_spec.header_text += _situation_block(situation)
-        if envelope.category is not None:
-            menu_spec.header_text += _category_block(envelope.category)
+        menu_spec.header_text += _situation_block(situation, description=False)
 
         docs = envelope.expression.docs
-        menu_spec.body_text = docs.overview
+        menu_spec.body_text = I18nMultiString(_fill_call_key(docs.overview, call_key))
+        if docs.usage_examples:
+            menu_spec.body_text += I18nMultiString('<hr /><h3>', USAGE_EXAMPLES, '</h3>')
+            for example in docs.usage_examples:
+                menu_spec.body_text += self.build_usage_example(example, call_key)
         if docs.args_docs:
             menu_spec.body_text += I18nMultiString('<hr /><h3>', PARAMETERS, '</h3>')
             for arg in docs.args_docs.values():
@@ -372,6 +387,15 @@ class ExpressionDocsMenuBuilder:
             )
         )
         return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
+
+    def build_usage_example(self, example: UsageExample, call_key: str) -> I18nMultiString:
+        return I18nMultiString(
+            '<p><code>',
+            _fill_call_key(example.example, call_key),
+            '</code></p><p><i>',
+            _fill_call_key(example.description, call_key),
+            '</i></p>',
+        )
 
     def build_arg_doc(self, arg_doc: ArgDocs) -> I18nMultiString:
         rows = [

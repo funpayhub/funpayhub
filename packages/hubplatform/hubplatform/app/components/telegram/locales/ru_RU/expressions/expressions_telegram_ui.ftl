@@ -24,3 +24,4 @@ telegram-ui-expressions-situations_hint = Выберите, когда испо�
 telegram-ui-expressions-situation_label = Когда
 telegram-ui-expressions-situation_not_found = Этой ситуации больше нет
 telegram-ui-expressions-category_not_found = Этой категории больше нет
+telegram-ui-expressions-usage_examples = Примеры

@@ -24,3 +24,4 @@ telegram-ui-expressions-situations_hint = Choose when the text is used to see th
 telegram-ui-expressions-situation_label = When
 telegram-ui-expressions-situation_not_found = This situation no longer exists
 telegram-ui-expressions-category_not_found = This category no longer exists
+telegram-ui-expressions-usage_examples = Examples
