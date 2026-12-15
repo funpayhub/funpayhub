@@ -66,3 +66,32 @@ class TestTraitsContainer:
         assert container.get_all_candidates(trait_type_d) == (trait_d,)
         assert container.get_all_candidates(Trait) == (trait_a, trait_b, trait_c, trait_d)
         assert container.get_all_candidates(trait_type_e) == tuple()
+        assert container.get_all_candidates(int) == tuple()  # type: ignore[arg-type]
+
+    def test_contains_method(self) -> None:
+        trait_type_a = type('A', (Trait,), {})
+        trait_type_b = type('B', (Trait,), {})
+
+        container = TraitsContainer(trait_type_a())
+
+        assert Trait in container
+        assert trait_type_a in container
+        assert trait_type_b not in container
+        assert 123 not in container
+
+    def test_len_method(self) -> None:
+        container = TraitsContainer(Trait(), Trait(), Trait())
+        assert len(container) == 3
+
+    def test_iter_method(self) -> None:
+        traits = [Trait(), Trait(), Trait()]
+        container = TraitsContainer(*traits)
+
+        assert all(i is j for i, j in zip(container, traits, strict=True))
+
+    def test_traits_prop(self) -> None:
+        traits = [Trait(), Trait(), Trait()]
+
+        container = TraitsContainer(*traits)
+
+        assert all(i is j for i, j in zip(container.traits, traits, strict=True))

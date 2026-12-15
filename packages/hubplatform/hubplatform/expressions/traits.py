@@ -42,11 +42,11 @@ class TraitsContainer:
             raise KeyError(f'There is no {trait_type.__qualname__} in the container.')
         return min(candidates, key=lambda i: type(i).__mro__.index(trait_type))
 
-    def __contains__(self, trait_type: type[Trait]) -> bool:
-        if not isinstance(trait_type, type) or not issubclass(trait_type, Trait):
+    def __contains__(self, value: object) -> bool:
+        if not isinstance(value, type) or not issubclass(value, Trait):
             return False
 
-        return bool(self.get_all_candidates(trait_type))
+        return bool(self.get_all_candidates(value))
 
     def __iter__(self) -> Iterator[Trait]:
         return iter(self._traits)
@@ -59,11 +59,9 @@ class TraitsContainer:
 
         Subclass instances are included. Order matches insertion order; the result
         is empty if nothing matches.
-
-        :raises TypeError: If ``trait_type`` is not a subclass of :class:`Trait`.
         """
         if not isinstance(trait_type, type) or not issubclass(trait_type, Trait):
-            raise TypeError(f'{trait_type!r} is not a subclass of `Trait`.')
+            return ()
 
         return tuple(i for i in self._traits if isinstance(i, trait_type))
 
