@@ -10,6 +10,7 @@ __all__ = [
     'available_expressions',
 ]
 
+import html
 from typing import Annotated
 from math import ceil
 from collections.abc import Mapping, Sequence
@@ -45,6 +46,7 @@ EXPRESSIONS_PAGE_ID = 'expressions'
 
 CATEGORY_EMOJI = '📁'
 SITUATION_EMOJI = '🕑'
+SIGNATURE_EMOJI = '✏️'
 
 expressions_ui_registry = UIRegistry()
 
@@ -71,6 +73,7 @@ EXPRESSION_NOT_FOUND = I18nString(
     'telegram-ui-expressions-expression_not_found', 'Здесь это выражение недоступно'
 )
 EXPRESSION_TITLE = I18nString('telegram-ui-expressions-expression_title', 'Выражение')
+SIGNATURE_LABEL = I18nString('telegram-ui-expressions-signature_label', 'Синтаксис')
 COPY_BUTTON = I18nString('telegram-ui-expressions-copy_btn', 'Копировать')
 USAGE_EXAMPLES = I18nString('telegram-ui-expressions-usage_examples', 'Примеры')
 PARAMETERS = I18nString('telegram-ui-expressions-parameters', 'Параметры')
@@ -84,6 +87,9 @@ PARAMETER_KINDS = {
     ),
     'keyword_only': I18nString(
         'telegram-ui-expressions-parameter_kind-kw_only', 'Только по имени'
+    ),
+    'variadic': I18nString(
+        'telegram-ui-expressions-parameter_kind-variadic', 'По порядку, сколько угодно'
     ),
 }
 PARAMS_TABLE_PROPERTY = I18nString('telegram-ui-expressions-params_table-property', 'Свойство')
@@ -365,9 +371,13 @@ class ExpressionDocsMenuBuilder:
             menu_spec.body_text = I18nMultiString('<p>', EXPRESSION_NOT_FOUND, '</p>')
             return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
 
+        docs = envelope.expression.docs
+        signature = html.escape(_fill_call_key(docs.signature, call_key), quote=False)
+        menu_spec.header_text += I18nMultiString(
+            f'<p>{SIGNATURE_EMOJI} <b>', SIGNATURE_LABEL, f':</b> <code>{signature}</code></p>'
+        )
         menu_spec.header_text += _situation_block(situation, description=False)
 
-        docs = envelope.expression.docs
         menu_spec.body_text = I18nMultiString(
             '<blockquote>', _fill_call_key(docs.overview, call_key), '</blockquote>'
         )
@@ -406,9 +416,7 @@ class ExpressionDocsMenuBuilder:
             (PARAMS_TABLE_NAME, f'<code>{arg_doc.key}</code>'),
             (
                 PARAMS_TABLE_IS_REQUIRED,
-                PARAMS_TABLE_NOT_REQUIRED
-                if arg_doc.default is not None
-                else PARAMS_TABLE_REQUIRED,
+                PARAMS_TABLE_REQUIRED if arg_doc.required else PARAMS_TABLE_NOT_REQUIRED,
             ),
             (PARAMS_TABLE_KIND, PARAMETER_KINDS.get(arg_doc.kind, arg_doc.kind)),
         ]
