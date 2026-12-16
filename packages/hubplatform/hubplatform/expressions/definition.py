@@ -279,9 +279,10 @@ def expression[T: Expression](
         definition = ExpressionDefinition(
             call=expression_obj,
             requirements=frozenset(requires),
-            docs=docs if docs is not None else ExpressionDocs(
-                name='Без имени',
-                overview='Описание к этому выражению еще не написали :('
+            docs=docs
+            if docs is not None
+            else ExpressionDocs(
+                name='Без имени', overview='Описание к этому выражению еще не написали :('
             ),
         )
         setattr(expression_obj, '__hubplatform_expression_definition__', definition)

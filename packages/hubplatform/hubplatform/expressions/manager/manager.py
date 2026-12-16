@@ -304,8 +304,9 @@ class ExpressionsManager:
         # Each merge leaves its structure unchanged when it fails. The graph is merged first
         # and restored if the tree merge fails after it.
         snapshot = self._situations_graph._snapshot()
-        self._situations_graph.merge_from(*(i._situations_graph for i in
-                                            managers), skip_existing=skip_existing_situations)
+        self._situations_graph.merge_from(
+            *(i._situations_graph for i in managers), skip_existing=skip_existing_situations
+        )
         try:
             self._categories_tree.merge_from(
                 *(i._categories_tree for i in managers), skip_existing=skip_existing_categories

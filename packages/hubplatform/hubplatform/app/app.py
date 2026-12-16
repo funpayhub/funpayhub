@@ -68,7 +68,9 @@ class HubPlatformApp:
 
         self._goods_manager = goods_manager if goods_manager is not None else GoodsSourcesManager()
         self._expressions_manager = (
-            expressions_manager if expressions_manager is not None else ExpressionsManager(self._app_context)
+            expressions_manager
+            if expressions_manager is not None
+            else ExpressionsManager(self._app_context)
         )
         self._translator = translator if translator is not None else FluentTranslator()
         self._router = Router(name='HubPlatformApp')
