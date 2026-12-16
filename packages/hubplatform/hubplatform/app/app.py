@@ -55,6 +55,8 @@ class HubPlatformApp:
     ):
         self._version = version if isinstance(version, Version) else Version(version)
         self._properties = properties
+        self._app_context = AppContext()
+        self._env = app_environment()
 
         self._components: dict[str, HubPlatformAppComponent] = {}
         for component in components:
@@ -66,11 +68,9 @@ class HubPlatformApp:
 
         self._goods_manager = goods_manager if goods_manager is not None else GoodsSourcesManager()
         self._expressions_manager = (
-            expressions_manager if expressions_manager is not None else ExpressionsManager({})
+            expressions_manager if expressions_manager is not None else ExpressionsManager(self._app_context)
         )
         self._translator = translator if translator is not None else FluentTranslator()
-        self._app_context = AppContext()
-        self._env = app_environment()
         self._router = Router(name='HubPlatformApp')
         self._dispatcher = Dispatcher(router=self._router, event_context=self._app_context)
 
