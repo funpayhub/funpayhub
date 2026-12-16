@@ -61,6 +61,7 @@ DENY_MESSAGES = (
     'Интерфейс вас не узнаёт. И не хочет.',
 )
 
+
 def access_denied_text() -> str:
     joke = html.escape(random.choice(DENY_MESSAGES))
     return f'<table><tr><td align="center">🔒 {joke}</td></tr></table>{FOOTER}'
@@ -130,7 +131,9 @@ class AccessControlMiddleware(BaseMiddleware):
             await query.bot.send_rich_message(
                 chat_id=None,
                 rich_message=InputRichMessage(html=access_denied_text()),
-                ephemeral_message_parameters=EphemeralMessageParameters(callback_query_id=query.id),
+                ephemeral_message_parameters=EphemeralMessageParameters(
+                    callback_query_id=query.id,
+                ),
             )
         except Exception:
             logger.error('Unable to send an ephemeral denial message.', exc_info=True)

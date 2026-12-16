@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+from asyncio import Future
 
 from funpaybotengine import Router
 from funpaybotengine.types import Message, CurrentlyViewingOfferInfo
 from funpaybotengine.runner import EventsPack
 from funpaybotengine.types.enums import MessageType
-from hubplatform.expressions.manager import ExpressionsManager
+from hubplatform.expressions.manager import EvaluationResult, ExpressionsManager
 from funpaybotengine.dispatching.events import NewMessage, ChatChanged
 
 from dothub.loggers import funpay_component as logger
 from dothub.app.components.telegram_component import TelegramProperties
 
-from ..expressions import FunPayMessageContext
+from ._utils import send_response
+from ..futures import create_futures, resolve_futures
 from ..properties.auto_response import CommandNode
 from ..extensions.telegram.new_message_ui.ui import NewFunPayMessageMenuContext
 from ..extensions.telegram.new_message_ui.menu_ids import NewFunPayMessageUIMenuIDs
@@ -28,7 +30,30 @@ if TYPE_CHECKING:
 router = Router(name='app:on_new_message')
 
 
-@router.on_chat_changed(name='app:new_message_notification')
+NOTIFICATIONS = 'app:funpay_component:new_message_notification:sent_notifications'
+
+AUTO_RESPONSE_GENERATED = 'app:funpay_component:auto_response:generated_response'
+AUTO_RESPONSE_SENT = 'app:funpay_component:auto_response:sent_response'
+
+FIRST_RESPONSE_GENERATED = 'app:funpay_component:first_response:generated_response'
+FIRST_RESPONSE_SENT = 'app:funpay_component:first_response:sent_response'
+
+
+router.on_chat_changed.manager_inner_middleware.register_middleware(create_futures(NOTIFICATIONS))
+router.on_new_message.manager_inner_middleware.register_middleware(
+    create_futures(
+        AUTO_RESPONSE_GENERATED,
+        AUTO_RESPONSE_SENT,
+        FIRST_RESPONSE_GENERATED,
+        FIRST_RESPONSE_SENT,
+    ),
+)
+
+
+@router.on_chat_changed(
+    name='app:new_message_notification',
+    outer_middlewares=[resolve_futures(NOTIFICATIONS)],
+)
 async def send_new_message_notification(
     event: ChatChanged,
     events_pack: EventsPack,
@@ -86,7 +111,7 @@ async def send_new_message_notification(
     ):
         return
 
-    telegram_component.send_menu_notification(
+    tasks = telegram_component.send_menu_notification(
         menu_id=NewFunPayMessageUIMenuIDs.new_message,
         menu_context=NewFunPayMessageMenuContext(
             funpay_chat_name=event.chat_preview.username,
@@ -95,6 +120,7 @@ async def send_new_message_notification(
         ),
         notifications_channel_path=['funpay', 'new_message'],
     )
+    event[NOTIFICATIONS].set_result(tasks)
 
 
 async def command_filter(
@@ -118,39 +144,37 @@ async def command_filter(
     return {'command_node': node}
 
 
-@router.on_new_message(command_filter, name='app:funpay_component:run_command')
+@router.on_new_message(
+    command_filter,
+    name='app:funpay_component:run_command',
+    outer_middlewares=[resolve_futures(AUTO_RESPONSE_GENERATED, AUTO_RESPONSE_SENT)],
+)
 async def run_command(
     event: NewMessage,
     command_node: CommandNode,
+    funpay_component: FunPayComponent,
     expressions_manager: ExpressionsManager,
-):
-    result = await expressions_manager.evaluate(
+) -> None:
+    generated: Future[EvaluationResult | None] = event[AUTO_RESPONSE_GENERATED]
+    sent: Future[list[Message] | None] = event[AUTO_RESPONSE_SENT]
+
+    response = await expressions_manager.evaluate(
         string=command_node.response_text.value,
-        context=FunPayMessageContext(
-            initiator_id=str(event.message.sender_id),
-            initiator_username=str(event.message.sender_username),
-            message_id=str(event.message.id),
-            message_text=str(event.message.text),
-            funpay_message_obj=event.message,
-        ),
+        event=event,
         ignore_errors=command_node.ignore_expression_errors.value,
     )
+    generated.set_result(response)
 
-    event['app:funpay_component:auto_response:generated_response'] = result
-
-    try:
-        event['app:funpay_component:auto_response:sent_response'] = await event.message.reply(
-            result.text,
-        )  # todo: send by part
-    except Exception as e:
-        event['app:funpay_component:auto_response:error'] = e
-        # todo: logging, notification
+    sent.set_result([i async for i in send_response(event.message, response, funpay_component)])
 
 
 SYSTEM_SENDER_IDS = (0, 500)
 
 
-@router.on_new_message(name='app:funpay_component:first_response')
+@router.on_new_message(
+    name='app:funpay_component:first_response',
+    outer_middlewares=[resolve_futures(FIRST_RESPONSE_GENERATED, FIRST_RESPONSE_SENT)],
+)
 async def send_first_response(
     event: NewMessage,
     events_pack: EventsPack,
@@ -159,6 +183,9 @@ async def send_first_response(
     first_response_cache: FirstResponseCache,
     expressions_manager: ExpressionsManager,
 ) -> None:
+    generated: Future[EvaluationResult | None] = event[FIRST_RESPONSE_GENERATED]
+    sent: Future[list[Message] | None] = event[FIRST_RESPONSE_SENT]
+
     message = event.message
     chat_id = message.chat_id
     sender_id = message.sender_id
@@ -199,24 +226,18 @@ async def send_first_response(
     if not text:
         return
 
-    try:
-        result = await expressions_manager.evaluate(
-            string=text,
-            context=FunPayMessageContext(
-                initiator_id=str(message.sender_id),
-                initiator_username=str(message.sender_username),
-                message_id=str(message.id),
-                message_text=str(message.text),
-                funpay_message_obj=message,
-            ),
-        )
-        sent = await message.reply(result.text)  # todo: send by part
-    except Exception:
-        logger.error('Failed to send first response to chat %s.', chat_id, exc_info=True)
-        return
+    response = await expressions_manager.evaluate(string=text, event=event, ignore_errors=True)
+    generated.set_result(response)
 
-    await funpay_component.mark_message_as_automatic(sent.id)
-    await first_response_cache.update(chat_id)
+    messages: list[Message] = []
+    try:
+        async for i in send_response(message, response, funpay_component):
+            messages.append(i)
+    finally:
+        # Even if only a part of the greeting was sent, do not greet this chat again.
+        if messages:
+            await first_response_cache.update(chat_id)
+    sent.set_result(messages)
 
 
 async def _get_viewing_offer_id(

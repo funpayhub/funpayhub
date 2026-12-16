@@ -4,11 +4,11 @@ import asyncio
 from typing import TYPE_CHECKING, Any
 
 from aiogram.types import CallbackQuery as Query
+from packaging.version import Version
 from hubplatform.runtime import ExitCodes
 from hubplatform.telegram import Router
 from hubplatform.updates.exceptions import VersionManagerError
 from hubplatform.telegram.ui.session import MenuFrame
-from packaging.version import Version
 
 from dothub.loggers import telegram_component as logger
 

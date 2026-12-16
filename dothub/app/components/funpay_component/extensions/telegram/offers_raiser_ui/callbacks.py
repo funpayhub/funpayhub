@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from hubplatform.telegram.ui import SessionCallbackData
-from hubplatform.telegram.callback_data import CallbackData
 
 
 class UpdateProfile(SessionCallbackData, identifier='app.fp.raiser.update_profile'):
@@ -10,4 +9,3 @@ class UpdateProfile(SessionCallbackData, identifier='app.fp.raiser.update_profil
 
 class RerenderMenu(SessionCallbackData, identifier='app.fp.raiser.rerender'):
     pass
-
