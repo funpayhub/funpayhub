@@ -21,7 +21,6 @@ from hubplatform.app.components.telegram.ui.widgets import confirmable_button
 from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
-from hubplatform.app.components.telegram.expressions.builders import ExpressionsListMenuContext
 
 from .callbacks import StopApp
 from ..updates_ui import CheckForUpdates
@@ -207,8 +206,8 @@ async def build_main_menu(
             block_id='app:open_expressions_list',
             text=I18nString('♾️ Выражения'),
             callback_data=OpenMenu(
-                menu_id=PlatformMenuIDs.expressions.expressions_list_menu,
-                context=ExpressionsListMenuContext().dump(),
+                menu_id=PlatformMenuIDs.expressions.situations_list_menu,
+                context=MenuContext().dump(),
             ),
         ),
     )

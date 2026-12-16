@@ -1,4 +1,8 @@
+from __future__ import annotations
+
+
 __all__ = [
+    'FunPayComponentFragment',
     'FunPayImageFragment',
 ]
 
@@ -6,12 +10,16 @@ __all__ = [
 from hubplatform.expressions.fragments import Fragment
 
 
-class FunPayImageFragment(Fragment):
-    def __init__(self, image_id: str) -> None:
+class FunPayComponentFragment(Fragment):
+    ...
+
+
+class FunPayImageFragment(FunPayComponentFragment):
+    def __init__(self, image_id: int) -> None:
         self._image_id = image_id
 
     @property
-    def image_id(self) -> str:
+    def image_id(self) -> int:
         return self._image_id
 
     @property

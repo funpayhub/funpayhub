@@ -18,6 +18,7 @@ from pyconfigtree.parameter.base import ParameterHookTypes
 
 from dothub.loggers import app as logger
 from dothub.app.properties import FunPayHubProperties
+from dothub.app.expressions import get_app_expressions_manager
 from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
 from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
 
@@ -83,6 +84,7 @@ async def main() -> int:
         translator=global_translator(),
         components=[telegram_component, funpay_component],
     )
+    app.expressions_manager.merge_from(get_app_expressions_manager())
 
     app.properties._hooks[ParameterHookTypes.PARAMETER_VALUE_CHANGED] = tmp
 

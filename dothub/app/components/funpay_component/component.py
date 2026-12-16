@@ -29,7 +29,7 @@ from .dispatching import (
     ProfileUpdatedEvent,
     FunPayComponentEvent,
 )
-from .expressions import setup_funpay_component_expressions
+from .expressions import get_funpay_component_expressions_manager
 from .offers_raiser import OffersRaiser
 from .routers.on_review import router as on_review_router
 from .first_response_cache import FirstResponseCache
@@ -111,7 +111,8 @@ class FunPayComponent(HubPlatformAppComponent):
         )(on_auto_raise_toggled)
 
         logger.info(I18nString('Setting up expressions...'))
-        setup_funpay_component_expressions(app.expressions_manager)
+        component_manager = get_funpay_component_expressions_manager()
+        app.expressions_manager.merge_from(component_manager)
 
         logger.info(I18nString('Setting up telegram extension...'))
         app.add_component_extension('hubplatform.telegram', TELEGRAM_COMPONENT_EXTENSION)

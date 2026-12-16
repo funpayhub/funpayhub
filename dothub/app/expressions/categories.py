@@ -1,0 +1,44 @@
+from __future__ import annotations
+
+
+__all__ = ['get_categories_manager']
+
+from hubplatform.expressions.manager import ExpressionsManager
+from hubplatform.expressions.manager.category import ExpressionsCategoryInfo
+
+
+_mgr = ExpressionsManager()
+
+
+_mgr.categories_tree.define_node(
+    ['app.text'],
+    info=ExpressionsCategoryInfo(
+        name='Работа с текстом',
+        description='Выражения для изменения и форматирования текста: '
+        'смена регистра, преобразование слов и подбор правильной формы слова и т.д.',
+    ),
+)
+
+_mgr.categories_tree.define_node(
+    ['app.math'],
+    info=ExpressionsCategoryInfo(
+        name='Математика',
+        description='Выражения для расчётов: арифметика, проценты, скидки и округление.',
+    ),
+)
+
+_mgr.categories_tree.define_node(
+    ['app.other'],
+    info=ExpressionsCategoryInfo(
+        name='Разное',
+        description='Выражения, которые не относятся к другим категориям: '
+        'случайный выбор, приветствие, время и дата.',
+    ),
+)
+
+
+def get_categories_manager() -> ExpressionsManager:
+    mgr = ExpressionsManager()
+    mgr.merge_from(_mgr)
+
+    return mgr

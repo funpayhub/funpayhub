@@ -171,4 +171,3 @@ async def offers_raiser_menu(
     )
 
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
-
