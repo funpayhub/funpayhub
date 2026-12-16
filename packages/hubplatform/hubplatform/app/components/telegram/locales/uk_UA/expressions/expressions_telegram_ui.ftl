@@ -27,3 +27,4 @@ telegram-ui-expressions-situation_not_found = Цієї ситуації біль
 telegram-ui-expressions-category_not_found = Цієї категорії більше немає
 telegram-ui-expressions-usage_examples = Приклади
 telegram-ui-expressions-signature_label = Синтаксис
+telegram-ui-expressions-guide_btn = Як це працює?

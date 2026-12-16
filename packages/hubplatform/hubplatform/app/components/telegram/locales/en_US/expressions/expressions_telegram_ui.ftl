@@ -27,3 +27,4 @@ telegram-ui-expressions-situation_not_found = This situation no longer exists
 telegram-ui-expressions-category_not_found = This category no longer exists
 telegram-ui-expressions-usage_examples = Examples
 telegram-ui-expressions-signature_label = Syntax
+telegram-ui-expressions-guide_btn = How does it work?

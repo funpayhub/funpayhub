@@ -35,6 +35,8 @@ from hubplatform.app.components.telegram.ui.widgets import text_navigation_butto
 from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
+from .guide import GUIDE_TEXT
+
 
 SITUATION_METADATA_KEY = 'hubplatform.expressions.situation'
 """Metadata key of a text parameter: ID of the situation the text is used in."""
@@ -74,6 +76,7 @@ EXPRESSION_NOT_FOUND = I18nString(
 )
 EXPRESSION_TITLE = I18nString('telegram-ui-expressions-expression_title', 'Выражение')
 SIGNATURE_LABEL = I18nString('telegram-ui-expressions-signature_label', 'Синтаксис')
+GUIDE_BUTTON = I18nString('telegram-ui-expressions-guide_btn', 'Как это работает?')
 COPY_BUTTON = I18nString('telegram-ui-expressions-copy_btn', 'Копировать')
 USAGE_EXAMPLES = I18nString('telegram-ui-expressions-usage_examples', 'Примеры')
 PARAMETERS = I18nString('telegram-ui-expressions-parameters', 'Параметры')
@@ -224,6 +227,16 @@ def _category_block(category: ExpressionsCategoryNode) -> I18nMultiString:
     return block
 
 
+def _guide_button() -> KeyboardBlockSpec:
+    return KeyboardBlockSpec.callback_button(
+        block_id='open_guide',
+        text=GUIDE_BUTTON,
+        callback_data=OpenMenu(
+            menu_id=MenuIDs.expressions.guide_menu, context=MenuContext().dump()
+        ),
+    )
+
+
 def _page(items: Sequence[KeyboardBlockSpec], page: int, per_page: int) -> tuple[int, int]:
     """Clamped current page and number of pages."""
     pages = max(1, ceil(len(items) / per_page))
@@ -255,6 +268,7 @@ async def build_situations_list_menu(
             )
         )
 
+    menu_spec.footer_keyboard.append(_guide_button())
     return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
 
 
@@ -340,7 +354,18 @@ async def build_expressions_list_menu(
     if not category_buttons and not expression_buttons:
         menu_spec.body_text = I18nMultiString('<p>', NO_EXPRESSIONS, '</p>')
 
+    menu_spec.footer_keyboard.append(_guide_button())
     return MenuBuildingSpec(menu=menu_spec, finalizer=finalizer)
+
+
+@expressions_ui_registry.add_menu_builder(
+    menu_id=MenuIDs.expressions.guide_menu,
+    context_type=MenuContext,
+)
+async def build_guide_menu(ctx: MenuBuildContext[MenuContext]) -> MenuBuildingSpec:
+    return MenuBuildingSpec(
+        menu=MenuSpec(body_text=GUIDE_TEXT), finalizer=StripAndNavigationFinalizer()
+    )
 
 
 @expressions_ui_registry.add_menu_builder(
