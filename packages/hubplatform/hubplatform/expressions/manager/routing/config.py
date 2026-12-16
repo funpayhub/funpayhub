@@ -48,8 +48,8 @@ async def on_handler(ctx: DispatchingContext, handler_return: Any) -> None:
         )
         return
 
-    traits: set[Trait] = ctx.get(TRAITS_KEY, set())
-    traits.add(handler_return)
+    traits: list[Trait] = ctx.get(TRAITS_KEY, [])
+    traits.append(handler_return)
 
 
 async def on_error(ctx: DispatchingContext, error: Exception) -> None:

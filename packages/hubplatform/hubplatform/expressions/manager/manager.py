@@ -176,9 +176,9 @@ class ExpressionsManager:
 
     async def collect_traits(self, event: Event) -> TraitsContainer:
         result = await self._dispatcher.propagate_event(
-            event, additional_context={TRAITS_KEY: set()}
+            event, additional_context={TRAITS_KEY: []}
         )
-        return TraitsContainer(*result.get(TRAITS_KEY, set()))
+        return TraitsContainer(*result.get(TRAITS_KEY, []))
 
     async def evaluate(
         self,
