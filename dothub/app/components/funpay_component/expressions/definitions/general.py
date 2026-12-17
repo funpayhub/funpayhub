@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from typing import Any
 from pathlib import Path
+from contextlib import suppress
 
 from hubplatform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
 from hubplatform.expressions.traits import TraitsContainer
 from hubplatform.expressions.manager import ExpressionsManager
 from hubplatform.expressions.definition import expression
 
+from dothub.app.components.funpay_component.images_storage import ImagesStorage
 lazy from dothub.app.components import FunPayComponent
 
 from ..traits import FunPayTrait
@@ -66,13 +68,19 @@ _mgr = ExpressionsManager({})
         ],
     ),
 )
-async def funpay_imange(
+async def funpay_image(
     _: TraitsContainer,
     image: int | str,
     funpay_component: FunPayComponent,
+    funpay_images_storage: ImagesStorage,
 ) -> FunPayImageFragment:
     if isinstance(image, int):
         return FunPayImageFragment(image)
+
+    if funpay_component.bot.userid == -1:
+        raise ValueError(
+            'Не удалось выгрузить изображение на сервера FunPay: компонент запущен как анонимный.',
+        )
 
     if not isinstance(image, str):
         raise ValueError(
@@ -84,8 +92,19 @@ async def funpay_imange(
     if not path.is_file():
         raise ValueError(f'Файл {path} не найден.')
 
+    stored_id = await funpay_images_storage.get_image_id_by_path(funpay_component.bot.userid, path)
+    if stored_id is not None:
+        return FunPayImageFragment(stored_id)
+
     try:
         result = await funpay_component.bot.upload_chat_image(str(path))
+
+        with suppress(Exception):
+            await funpay_images_storage.add_image_by_path(
+                funpay_component.bot.userid,
+                path,
+                result,
+            )
     except Exception as exc:
         raise Exception('Произошла ошибка при выгрузке изображения на сервера FunPay.') from exc
 
