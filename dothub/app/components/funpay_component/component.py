@@ -31,6 +31,7 @@ from .dispatching import (
 )
 from .expressions import get_funpay_component_expressions_manager
 from .offers_raiser import OffersRaiser
+from .images_storage import ImagesStorage, JSONImagesStorage
 from .routers.on_review import router as on_review_router
 from .first_response_cache import FirstResponseCache
 from .routers.on_new_message import router as on_new_message_router
@@ -54,6 +55,7 @@ class FunPayComponent(HubPlatformAppComponent):
         properties: FunPayProperties,
         *,
         first_response_cache: FirstResponseCache | None = None,
+        images_storage: ImagesStorage | None = None,
     ) -> None:
         super().__init__()
         self._properties = properties
@@ -77,6 +79,13 @@ class FunPayComponent(HubPlatformAppComponent):
             first_response_cache
             if first_response_cache is not None
             else FirstResponseCache('storage/funpay_component/first_response_cache.db')
+        )
+        self._images_storage = (
+            images_storage
+            if images_storage is not None
+            else JSONImagesStorage(
+                'storage/funpay_component/images.json',
+            )
         )
         self._profile: ProfilePage | None = None
         self._component_router = ComponentRouter(name='app:funpay_component:component_root')
@@ -154,6 +163,7 @@ class FunPayComponent(HubPlatformAppComponent):
         ctx.provide(name, 'funpay_component_router', self._component_router)
         ctx.provide(name, 'funpay_component_dispatcher', self._component_dispatcher)
         ctx.provide(name, 'offers_raiser', self._offers_raiser)
+        ctx.provide(name, 'funpay_images_storage', self._images_storage)
 
     async def _run(self) -> None:
         if self._state is not FunPayComponentState.READY:
