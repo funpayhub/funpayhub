@@ -3,6 +3,7 @@ from __future__ import annotations
 import html
 from typing import TYPE_CHECKING
 from itertools import chain
+from contextlib import suppress
 
 from hubplatform.i18n import I18nString
 from hubplatform.telegram.ui import (
@@ -46,9 +47,12 @@ async def add_rule_menu(
     menu = MenuSpec()
     menu.body_text = I18nString('➕ Выберите лот из списка ниже или введите название вручную.')
 
-    if funpay.bot.userid != -1:
+    profile = None
+    with suppress(Exception):
         profile = await funpay.profile()
-        offers = profile.offers if profile.offers else {}
+
+    if profile is not None:
+        offers = profile.offers or {}
         for offer in chain(k for i in offers.values() for j in i.values() for k in j):
             if offer.title in funpay.properties.auto_delivery.subnodes:
                 continue
