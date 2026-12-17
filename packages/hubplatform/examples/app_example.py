@@ -31,6 +31,13 @@ register_example_expressions(expressions)
 
 
 props = Properties(node_id='root')
+props.metadata[PropertiesNodeMetaKeys.frontend_show_subnode_values] = [
+    ['reply_text'],
+    ['order_text'],
+    ['completed_text'],
+    ['float_param'],
+    ['int_param'],
+]
 
 # Texts with expressions. Their input menus get a button with the expressions of the situation.
 for node_id, name, situation in [

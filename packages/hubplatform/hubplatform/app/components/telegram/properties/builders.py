@@ -122,7 +122,7 @@ async def properties_menu_builder(
     menu_spec.header_text = (
         f'<h2>{escape(tr.translate(node.name or "telegram-ui-properties-default_name"))}</h2>'
     )
-    body_text = f'<i>{escape(tr.translate(node.description))}</i>'
+    body_text = f'<i>{escape(tr.translate(node.description))}</i>' if node.description else ''
 
     show_preview: list[list[str]] = node.metadata.get(
         PropertiesNodeMetaKeys.frontend_show_subnode_values, []
@@ -150,14 +150,20 @@ async def properties_menu_builder(
             if isinstance(i, (ListParameter, Properties)):
                 continue
 
-            text += f'<b><i>{_get_emoji_from_node(i)} {escape(i.name)}: '
             if isinstance(i, (IntParameter, FloatParameter, BoolParameter)):
-                text += f'</b></i><code>{i.value}</code><br /><br />'
+                text += (
+                    f'<p><b><i>{_get_emoji_from_node(i)}{escape(i.name)}: </i></b>'
+                    f'<code>{i.value}</code></p>'
+                )
             else:
-                text += f'<blockquote>{escape(i.value)[:500]}</blockquote><br /><br />'
-
+                if isinstance(i, StringParameter) and not i.value:
+                    continue
+                text += (
+                    f'<br><p><b><i>{_get_emoji_from_node(i)}{escape(i.name)}: </i></b></p>'
+                    f'<blockquote>{escape(i.value)[:500]}</blockquote>'
+                )
         if text:
-            body_text += f'<br /><br />{text}'
+            body_text += f'{"<br>" if body_text else ""}{text}'
 
     except:
         logger.error(
