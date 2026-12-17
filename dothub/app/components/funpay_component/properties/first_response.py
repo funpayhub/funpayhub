@@ -5,6 +5,7 @@ from typing import Any
 from pyconfigtree import Properties, IntParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class FirstResponseProperties(Properties):
@@ -14,7 +15,12 @@ class FirstResponseProperties(Properties):
             name=I18nString('Приветствие'),
             description=I18nString('Настройка ответа на первое сообщение.'),
             source=TOMLSource('config/funpay/first_response.toml'),
-            metadata={'emoji': '✉️'},
+            metadata={
+                'emoji': '✉️',
+                PropertiesNodeMetaKeys.frontend_show_subnode_values: [
+                    ['text'],
+                ],
+            },
         )
 
         self.text = self.attach_node(

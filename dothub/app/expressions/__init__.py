@@ -3,8 +3,8 @@ from __future__ import annotations
 
 __all__ = ['get_app_expressions_manager']
 
-from collections.abc import Mapping
 from typing import Any
+from collections.abc import Mapping
 
 from hubplatform.expressions.manager import ExpressionsManager
 
