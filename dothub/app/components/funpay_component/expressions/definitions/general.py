@@ -9,8 +9,8 @@ from hubplatform.expressions.traits import TraitsContainer
 from hubplatform.expressions.manager import ExpressionsManager
 from hubplatform.expressions.definition import expression
 
-from dothub.app.components.funpay_component.images_storage import ImagesStorage
 lazy from dothub.app.components import FunPayComponent
+lazy from dothub.app.components.funpay_component.images_storage import ImagesStorage
 
 from ..traits import FunPayTrait
 from ..fragments import FunPayImageFragment
