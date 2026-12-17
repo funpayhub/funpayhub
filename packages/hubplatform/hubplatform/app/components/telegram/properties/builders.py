@@ -29,6 +29,7 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+from hubplatform.logging.loggers import telegram as telegram_logger
 from hubplatform.app.properties_meta import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
 from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
 from hubplatform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
@@ -39,6 +40,7 @@ from . import callbacks as cbs
 from ..ui.widgets import cancel_button, confirmable_button
 
 
+logger = telegram_logger.ui
 properties_ui_registry = UIRegistry()
 
 EXPRESSIONS_BUTTON = I18nString('telegram-ui-properties-expressions_btn', '♾️ Выражения')
@@ -104,7 +106,7 @@ async def properties_menu_builder(
     tr: Translator,
     app_context: Mapping[str, Any],
 ) -> MenuBuildingSpec:
-    node = properties.get_node(path=ctx.context.node_path)
+    node = properties.get_properties(path=ctx.context.node_path)
     menu_spec = MenuSpec()
     for subnode in node.subnodes.values():
         if (builder := _get_node_builder(subnode)) is None:
@@ -120,7 +122,51 @@ async def properties_menu_builder(
     menu_spec.header_text = (
         f'<h2>{escape(tr.translate(node.name or "telegram-ui-properties-default_name"))}</h2>'
     )
-    menu_spec.body_text = f'<i>{escape(tr.translate(node.description))}</i>'
+    body_text = f'<i>{escape(tr.translate(node.description))}</i>'
+
+    show_preview: list[list[str]] = node.metadata.get(
+        PropertiesNodeMetaKeys.frontend_show_subnode_values, []
+    )
+
+    try:
+        nodes = []
+        for node_path in show_preview:
+            try:
+                nodes.append(node.get_parameter(node_path))
+            except Exception:
+                logger.warning(
+                    'Unable to build a preview for node %s of node %s.',
+                    node_path,
+                    node.path,
+                    exc_info=True,
+                )
+                continue
+
+        nodes.sort(key=lambda k: not isinstance(k, (IntParameter, FloatParameter, BoolParameter)))
+
+        text = ''
+
+        for i in nodes:
+            if isinstance(i, (ListParameter, Properties)):
+                continue
+
+            text += f'<b><i>{_get_emoji_from_node(i)} {escape(i.name)}: '
+            if isinstance(i, (IntParameter, FloatParameter, BoolParameter)):
+                text += f'</b></i><code>{i.value}</code><br /><br />'
+            else:
+                text += f'<blockquote>{escape(i.value)[:500]}</blockquote><br /><br />'
+
+        if text:
+            body_text += f'<br /><br />{text}'
+
+    except:
+        logger.error(
+            'An error occurred while building parameter previews for node %s.',
+            node.path,
+            exc_info=True,
+        )
+
+    menu_spec.body_text = body_text
 
     if node.metadata.get(PropertiesNodeMetaKeys.frontend_allow_deletion):
         menu_spec.footer_keyboard.append(
