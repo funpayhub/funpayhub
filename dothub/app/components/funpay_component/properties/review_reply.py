@@ -8,11 +8,22 @@ __all__ = [
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class ReviewReplyNode(Properties):
     def __init__(self, node_id: str, name: str, description: str) -> None:
-        super().__init__(node_id=node_id, name=name, description=description)
+        super().__init__(
+            node_id=node_id,
+            name=name,
+            description=description,
+            metadata={
+                PropertiesNodeMetaKeys.frontend_show_subnode_values: [
+                    ['review_reply_text'],
+                    ['chat_reply_text'],
+                ],
+            },
+        )
 
         self.reply_in_review = self.attach_node(
             BoolParameter(

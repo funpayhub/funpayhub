@@ -19,7 +19,7 @@ def create_futures(*keys: str) -> Callable[..., Awaitable[Any]]:
     The futures exist before the first handler of the manager starts, so any handler can await
     the results of the others. Each future must also be passed to :func:`resolve_futures` of
     the handler that sets it, otherwise it can stay pending forever.
-    # """
+    #"""
 
     async def middleware(
         next_call: Callable[..., Awaitable[Any]],

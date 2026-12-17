@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class AutoDeliveryNode(Properties):
@@ -20,6 +21,13 @@ class AutoDeliveryNode(Properties):
             node_id=offer_name,
             name=offer_name,
             description=f'Auto delivery options for {offer_name}',
+            metadata={
+                PropertiesNodeMetaKeys.frontend_allow_deletion: True,
+                PropertiesNodeMetaKeys.frontend_show_subnode_values: [
+                    ['delivery_text'],
+                    ['goods_source'],
+                ],
+            },
         )
 
         self.auto_delivery = self.attach_node(

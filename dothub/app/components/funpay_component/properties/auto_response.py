@@ -12,6 +12,7 @@ from types import MappingProxyType
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class CommandNode(Properties):
@@ -24,6 +25,12 @@ class CommandNode(Properties):
                 fallback=f'Настройки реакции на команду {command}.',
                 kwargs={'command': command},
             ),
+            metadata={
+                PropertiesNodeMetaKeys.frontend_allow_deletion: True,
+                PropertiesNodeMetaKeys.frontend_show_subnode_values: [
+                    ['response_text'],
+                ],
+            },
         )
 
         self.reply = self.attach_node(

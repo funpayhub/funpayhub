@@ -10,8 +10,7 @@ __all__ = [
 from hubplatform.expressions.fragments import Fragment
 
 
-class FunPayComponentFragment(Fragment):
-    ...
+class FunPayComponentFragment(Fragment): ...
 
 
 class FunPayImageFragment(FunPayComponentFragment):

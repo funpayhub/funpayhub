@@ -5,6 +5,7 @@ __all__ = ['OnSaleConfirmation']
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class OnSaleConfirmation(Properties):
@@ -13,7 +14,12 @@ class OnSaleConfirmation(Properties):
             node_id='on_sale_confirmation',
             name=I18nString('Подтверждение заказа'),
             description='Настройки действий связанных с подтверждением заказа.',
-            metadata={'emoji': '✅'},
+            metadata={
+                'emoji': '✅',
+                PropertiesNodeMetaKeys.frontend_show_subnode_values: [
+                    ['response_text'],
+                ],
+            },
         )
 
         self.reply_in_chat = self.attach_node(

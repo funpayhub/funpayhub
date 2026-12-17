@@ -16,7 +16,7 @@ from hubplatform.telegram.ui import (
 )
 from hubplatform.goods_source import GoodsSourcesManager
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
+from hubplatform.app.components.telegram.ui.widgets import cancel_button
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
 
@@ -26,7 +26,6 @@ from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import (
     OpenBindGoodsMenu,
     AddAutoDeliveryRule,
-    DeleteAutoDeliveryRule,
     OpenAddAutoDeliveryRuleMenu,
     BindGoodsSourceToAutoDelivery,
 )
@@ -165,28 +164,4 @@ async def replace_sources_list_button_modification(
         )
         state.menu.main_keyboard[index] = btn
         break
-    return state
-
-
-@registry.add_menu_modification(
-    menu_id=MenuIDs.properties.properties_menu,
-    modification_id='app:auto_delivery.node.add_remove_button',
-    filter=is_ad_node_filter,
-)
-async def add_remove_button_to_ad_node(
-    ctx: MenuBuildContext[NodeMenuContext],
-    state: MenuBuildingState,
-) -> MenuBuildingState:
-    state.menu.footer_keyboard.append(
-        KeyboardBlockSpec.prerendered_block(
-            block_id='delete_rule',
-            block=confirmable_button(
-                id='delete_rule',
-                ctx=ctx.context,
-                text=I18nString('Удалить'),
-                callback_data=DeleteAutoDeliveryRule(rule=ctx.context.node_path[-1]),
-                style='danger',
-            ),
-        ),
-    )
     return state
