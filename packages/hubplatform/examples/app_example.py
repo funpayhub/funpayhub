@@ -4,7 +4,7 @@ import os
 import sys
 import asyncio
 
-from pyconfigtree import Properties, StringParameter
+from pyconfigtree import Properties, IntParameter, FloatParameter, StringParameter
 from aiogram.types import Message
 from trait_examples import register_example_trait_providers
 from aiogram.filters import Command
@@ -47,6 +47,26 @@ for node_id, name, situation in [
             metadata={SITUATION_METADATA_KEY: situation},
         )
     )
+
+
+props.attach_node(
+    FloatParameter(
+        node_id='float_param',
+        name='Float parameter',
+        description='Float parameter description',
+        default_value=1.0,
+    )
+)
+
+
+props.attach_node(
+    IntParameter(
+        node_id='int_param',
+        name='Int parameter',
+        description='Int parameter description',
+        default_value=1,
+    )
+)
 
 telegram_component = TelegramComponent(token=os.environ['HUBPLATFORM_TELEGRAM_TOKEN'])
 
