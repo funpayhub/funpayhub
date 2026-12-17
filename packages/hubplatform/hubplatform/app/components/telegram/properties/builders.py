@@ -17,6 +17,7 @@ from pyconfigtree import (
 )
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
+from hubplatform.app.properties_meta import ParameterNodeMetaKeys
 from hubplatform.i18n.base import Translator
 from hubplatform.i18n.types import I18nString
 from hubplatform.telegram.ui import (
@@ -32,10 +33,7 @@ from hubplatform.telegram.ui import (
 from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
 from hubplatform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.expressions.builders import (
-    SITUATION_METADATA_KEY,
-    open_expressions_list,
-)
+from hubplatform.app.components.telegram.expressions.builders import open_expressions_list
 
 from . import callbacks as cbs
 from ..ui.widgets import cancel_button
@@ -48,9 +46,10 @@ EXPRESSIONS_BUTTON = I18nString('telegram-ui-properties-expressions_btn', 'â™¾ï¸
 
 def _add_expressions_button(menu_spec: MenuSpec, node: Node) -> None:
     """Adds a button that opens, in a new message, the expressions available in the situation
-    the node's text is used in, if the node names one in its metadata (``SITUATION_METADATA_KEY``).
+    the node's text is used in, if the node names one in its metadata
+    (``ParameterNodeMetaKeys.expression_situation``).
     """
-    situation_id = node.metadata.get(SITUATION_METADATA_KEY)
+    situation_id = node.metadata.get(ParameterNodeMetaKeys.expression_situation)
     if not isinstance(situation_id, str):
         return
     menu_spec.footer_keyboard.append(
@@ -372,7 +371,9 @@ async def build_list_input_menu(
 
 
 def _get_emoji_from_node(node: Node) -> str:
-    emoji = node.metadata.get('telegram_ui_emoji')
+    emoji = node.metadata.get('hubplatform:telegram_ui_emoji')
+    if emoji is None:
+        emoji = node.metadata.get('telegram_ui_emoji')
     if emoji is None:
         emoji = node.metadata.get('emoji')
     if emoji is None:

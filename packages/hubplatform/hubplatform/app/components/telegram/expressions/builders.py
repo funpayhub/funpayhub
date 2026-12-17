@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 
 from eventry.asyncio.config import FromContext
 
+from hubplatform.app.properties_meta import ParameterNodeMetaKeys
 from hubplatform.i18n import I18nString, I18nMultiString
 from hubplatform.telegram.ui import (
     MenuSpec,
@@ -38,7 +39,7 @@ from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigation
 from .guide import GUIDE_TEXT
 
 
-SITUATION_METADATA_KEY = 'hubplatform.expressions.situation'
+SITUATION_METADATA_KEY = ParameterNodeMetaKeys.expression_situation
 """Metadata key of a text parameter: ID of the situation the text is used in."""
 
 CATEGORIES_PER_PAGE = 5
