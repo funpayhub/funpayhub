@@ -312,7 +312,11 @@ async def build_value_manual_input_menu(
     {translator.translate('telegram-ui-properties-editing_param')} 
     {escape(translator.translate(node.name))}
 </h2>"""
-    menu_spec.body_text = f'<i>{escape(translator.translate(node.description))}</i>'
+    menu_spec.body_text = f"""<i>{escape(translator.translate(node.description))}</i>
+<br /><br />
+<b><i>Текущее значение</i></b>
+<blockquote>{escape(str(node.value)[:1000])}{'...' if len(str(node.value)) > 1000 else ''}</blockquote>
+"""
     menu_spec.footer_text = translator.translate('telegram-ui-properties-enter_new_param_value')
     _add_expressions_button(menu_spec, node)
     menu_spec.footer_keyboard.append(
