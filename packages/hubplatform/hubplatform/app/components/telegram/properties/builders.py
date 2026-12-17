@@ -395,9 +395,14 @@ async def manual_input_btn_builder(
     node: IntParameter | FloatParameter | StringParameter,
     i18n: Translator,
 ) -> KeyboardBlockSpec:
+    text = _get_emoji_from_node(node) + i18n.translate(node.name)
+
+    if isinstance(node, (IntParameter, FloatParameter)):
+        text += f' 【{node.value}】'
+
     return KeyboardBlockSpec.callback_button(
         block_id=f'hubplatform.properties.{":".join(node.path)}',
-        text=_get_emoji_from_node(node) + i18n.translate(node.name),
+        text=text,
         callback_data=cbs.ManualValueInput(node_path=list(node.path)),
     )
 
