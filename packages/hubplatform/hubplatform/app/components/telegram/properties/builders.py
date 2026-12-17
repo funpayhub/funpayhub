@@ -17,7 +17,6 @@ from pyconfigtree import (
 )
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
-from hubplatform.app.properties_meta import ParameterNodeMetaKeys
 from hubplatform.i18n.base import Translator
 from hubplatform.i18n.types import I18nString
 from hubplatform.telegram.ui import (
@@ -30,13 +29,14 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+from hubplatform.app.properties_meta import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
 from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
 from hubplatform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 from hubplatform.app.components.telegram.expressions.builders import open_expressions_list
 
 from . import callbacks as cbs
-from ..ui.widgets import cancel_button
+from ..ui.widgets import cancel_button, confirmable_button
 
 
 properties_ui_registry = UIRegistry()
@@ -121,6 +121,22 @@ async def properties_menu_builder(
         f'<h2>{escape(tr.translate(node.name or "telegram-ui-properties-default_name"))}</h2>'
     )
     menu_spec.body_text = f'<i>{escape(tr.translate(node.description))}</i>'
+
+    if node.metadata.get(PropertiesNodeMetaKeys.frontend_allow_deletion):
+        menu_spec.footer_keyboard.append(
+            KeyboardBlockSpec.prerendered_block(
+                block_id='hubplatform.properties.remove_node',
+                block=confirmable_button(
+                    id='hubplatform.properties.remove_node',
+                    ctx=ctx.context,
+                    text='Удалить',
+                    style='danger',
+                    cancel_buttons=3,
+                    randomize_confirm_button_pos=True,
+                    callback_data=cbs.RemoveNode(node_path=list(node.path)),
+                ),
+            )
+        )
 
     return MenuBuildingSpec(menu=menu_spec, finalizer=StripAndNavigationFinalizer())
 

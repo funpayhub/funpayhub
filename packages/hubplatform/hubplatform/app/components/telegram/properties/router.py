@@ -12,12 +12,14 @@ from pyconfigtree.exceptions import PyConfigTreeError
 from hubplatform.i18n import Translator
 from hubplatform.telegram import Router
 from hubplatform.telegram.ui import UIManager
+from hubplatform.logging.loggers import telegram as telegram_logger
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
 
 from . import states, builders, callbacks as cbs
 
 
 props_router = Router(name='hubplatform.pyconfigtree')
+logger = telegram_logger.ui
 
 
 @props_router.callback_query(cbs.NextValue.filter())
@@ -30,6 +32,41 @@ async def next_value(
     await param.set_value(not param.value, save=True)
     await ui_manager.rerender_session(session_id=cbd.session_id, trigger=q)
     await q.answer()
+
+
+@props_router.callback_query(cbs.RemoveNode.filter())
+async def remove_node(
+    q: Query, cbd: cbs.RemoveNode, properties: Properties, ui_manager: UIManager
+) -> None:
+    node = properties.get_node(cbd.node_path)
+    if not node.parent:
+        await q.answer('Невозможно удалить корневую ветку параметров.', show_alert=True)
+        return
+
+    parent = node.parent
+    try:
+        await parent.detach_node_with_hooks(node)
+        if parent.source or parent.inherited_source:
+            await parent.save()
+    except Exception:
+        logger.error(
+            'An error occurred while deleting the node %s.', node=node.path, exc_info=True
+        )
+        await q.answer(
+            f'Произошла ошибка при удалении ветки параметров "{node.name}". Подробности в логах.',
+            show_alert=True,
+        )
+
+    await q.answer(f'✅ Ветка параметров {node.name!r} удалена.')
+
+    session = await ui_manager.session_storage.get(cbd.session_id)
+    if not session.history:
+        await ui_manager.close_session(session.id)
+        return
+
+    async with ui_manager.edit_session(cbd.session_id, trigger=q, rerender=True) as s:
+        s.current = s.history[-1]
+        s.history = s.history[:-1]
 
 
 @props_router.callback_query(cbs.ManualValueInput.filter())

@@ -17,7 +17,6 @@ from collections.abc import Mapping, Sequence
 
 from eventry.asyncio.config import FromContext
 
-from hubplatform.app.properties_meta import ParameterNodeMetaKeys
 from hubplatform.i18n import I18nString, I18nMultiString
 from hubplatform.telegram.ui import (
     MenuSpec,
@@ -28,6 +27,7 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from hubplatform.expressions.docs import ArgDocs, UsageExample
+from hubplatform.app.properties_meta import ParameterNodeMetaKeys
 from hubplatform.expressions.manager import ExpressionEnvelope, ExpressionsManager
 from hubplatform.expressions.manager.category import ExpressionsCategoryNode
 from hubplatform.expressions.manager.situation import SituationNode

@@ -15,6 +15,7 @@ from hubplatform.app.app import AppState
 from expressions_examples import define_example_categories, register_example_expressions
 from hubplatform.telegram.ui import UIManager, MenuContext
 from hubplatform.logging.style import setup_logging
+from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 from hubplatform.expressions.manager import ExpressionsManager
 from hubplatform.app.components.telegram import TelegramComponent
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
@@ -67,6 +68,17 @@ props.attach_node(
         default_value=1,
     )
 )
+
+
+props.attach_node(
+    Properties(
+        node_id='removable_node',
+        name='Removable node',
+        description='Removable node',
+        metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
+    )
+)
+
 
 telegram_component = TelegramComponent(token=os.environ['HUBPLATFORM_TELEGRAM_TOKEN'])
 

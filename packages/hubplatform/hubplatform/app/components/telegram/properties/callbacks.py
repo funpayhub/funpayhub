@@ -32,3 +32,7 @@ class InsertItemsInList(SessionCallbackData, identifier='hubplatform.properties.
     index: int | None = None
     before: bool = False
     open_session_id: str = Field(default_factory=session_id_from_context)
+
+
+class RemoveNode(SessionCallbackData, identifier='hubplatform.properties.remove_node'):
+    node_path: list[str]
