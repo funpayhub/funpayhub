@@ -43,4 +43,9 @@ class Intro:
             return
 
         screen = Screen(sys.stdout)
-        self._animation.execute(screen)
+
+        try:
+            screen.hide_cursor()
+            self._animation.execute(screen)
+        finally:
+            screen.show_cursor()

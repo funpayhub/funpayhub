@@ -40,6 +40,10 @@ class Screen:
         self._widgets: list[Widget] = []
         self._height = 0  # rows the previous frame took
 
+    def _write(self, data: str) -> None:
+        self._io.write(data)
+        self._io.flush()
+
     def draw(self) -> None:
         rows = self.render().rows
         out = ''
@@ -47,8 +51,7 @@ class Screen:
             out += f'\033[{self._height}A'  # up to the first row of the previous frame
         out += ''.join(f'\r\033[2K{row}\n' for row in rows)  # rewrite each row in place
         out += '\r\033[J'  # erase what is left of a taller previous frame
-        self._io.write(out)
-        self._io.flush()
+        self._write(out)
         self._height = len(rows)
 
     def render(self) -> Frame:
@@ -138,3 +141,9 @@ class Screen:
                 self._widgets.pop(widget)
         except ValueError, IndexError:
             pass
+
+    def hide_cursor(self) -> None:
+        self._write('\033[?25l')
+
+    def show_cursor(self) -> None:
+        self._write('\033[?25h')

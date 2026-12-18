@@ -1,13 +1,17 @@
 # ruff: noqa: E402
 from __future__ import annotations
 
+import sys
+
 from dothub.intro import Intro
 
 
 # Splash screen: played first, before the heavy imports below and before anything is logged.
+sys.stdout.write('\033]0;.hub\007')
+sys.stdout.flush()
 Intro().play()
 
-import sys
+
 import html
 import tomllib
 from typing import Any
@@ -80,6 +84,9 @@ async def main() -> int:
     await funpay_props.load()
     funpay_component = FunPayComponent(properties=funpay_props)
 
+    translator = global_translator()
+    translator.add_translations('dothub/locales')
+
     async def tmp(param: MutableParameter[Any]) -> None:
         event = ParameterValueChangedEvent(parameter=param)
         await app.dispatcher.propagate_event(event=event)
@@ -88,7 +95,7 @@ async def main() -> int:
         version=read_version(),
         properties=props,
         goods_manager=global_sources_manager(),
-        translator=global_translator(),
+        translator=translator,
         components=[telegram_component, funpay_component],
     )
     app.expressions_manager.merge_from(get_app_expressions_manager())
