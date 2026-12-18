@@ -57,6 +57,12 @@ INFO_BACKGROUND: tuple[RGB, RGB] = ((22, 52, 30), (0, 95, 0))
 WARNING_BACKGROUND: tuple[RGB, RGB] = ((64, 52, 12), (95, 95, 0))
 ERROR_BACKGROUND: tuple[RGB, RGB] = ((70, 20, 24), (95, 0, 0))
 
+# The same for exception frames and stacks: darker. The color cube has nothing darker than
+# the colors above except black, so with 256 colors they are a dark gray, without a tint.
+INFO_TRACEBACK_BACKGROUND: tuple[RGB, RGB] = ((14, 34, 19), (28, 28, 28))
+WARNING_TRACEBACK_BACKGROUND: tuple[RGB, RGB] = ((41, 34, 8), (28, 28, 28))
+ERROR_TRACEBACK_BACKGROUND: tuple[RGB, RGB] = ((46, 13, 16), (28, 28, 28))
+
 TIME_FORMAT = '%H:%M:%S'
 FILE_TIME_FORMAT = '%d.%m.%Y %H:%M:%S'
 _SUBSCRIPT_DIGITS = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
@@ -172,10 +178,10 @@ class TTYFormatter(_BaseFormatter):
             blocks = [self._with_background(record, self._line(record, message, count=1))]
             if exception is not None:
                 frame = render_exception(exception, self._painter, terminal_width())
-                blocks.append(self._with_background(record, frame))
+                blocks.append(self._with_background(record, frame, traceback=True))
             if record.stack_info:
                 stack = self._painter.paint(sanitize(record.stack_info), dim=True)
-                blocks.append(self._with_background(record, stack))
+                blocks.append(self._with_background(record, stack, traceback=True))
             return '\n'.join(blocks)
 
         key = (
@@ -219,30 +225,40 @@ class TTYFormatter(_BaseFormatter):
         counter = painter.paint(f' ({count})', dim=True) if count > 1 else ''
         return f'{emoji} {time} [{self._level(record)}]{tags} {message}{counter}'
 
-    def _background(self, record: logging.LogRecord) -> RGB | None:
+    def _background(self, record: logging.LogRecord, *, traceback: bool = False) -> RGB | None:
         """Background color of the lines of the record, or ``None`` if it has no background.
 
         Only terminals with at least 256 colors have one, and debug records never do.
+
+        :param traceback: Whether the color is for an exception frame or a stack: it is darker.
         """
         if self._painter.depth < ColorDepth.COLORS_256 or record.levelno < logging.INFO:
             return None
 
         if record.levelno >= logging.ERROR:
-            colors = ERROR_BACKGROUND
+            colors = ERROR_TRACEBACK_BACKGROUND if traceback else ERROR_BACKGROUND
         elif record.levelno >= logging.WARNING:
-            colors = WARNING_BACKGROUND
+            colors = WARNING_TRACEBACK_BACKGROUND if traceback else WARNING_BACKGROUND
         else:
-            colors = INFO_BACKGROUND
+            colors = INFO_TRACEBACK_BACKGROUND if traceback else INFO_BACKGROUND
         return colors[0] if self._painter.depth is ColorDepth.TRUECOLOR else colors[1]
 
-    def _with_background(self, record: logging.LogRecord, line: str) -> str:
+    def _with_background(
+        self,
+        record: logging.LogRecord,
+        line: str,
+        *,
+        traceback: bool = False,
+    ) -> str:
         """Colors the background of the whole text by the level, if the terminal can show it.
 
         ``line`` may have several lines (a message, an exception frame). Lines that end exactly
         at the right edge of the terminal are not extended to the end of the row: erasing to
         the end of the row there could erase the last character.
+
+        :param traceback: Whether ``line`` is an exception frame or a stack: it is darker.
         """
-        background = self._background(record)
+        background = self._background(record, traceback=traceback)
         if background is None:
             return line
 
@@ -296,7 +312,7 @@ class ColoredTTYFormatter(TTYFormatter):
     for warnings, red for errors and critical messages, and none for debug. The background
     is extended to the end of the row with the "erase to end of line" sequence, so the
     terminal must fill erased cells with the current background color (most do).
-    The exception frame and the stack have it as well.
+    The exception frame and the stack have it as well, but a bit darker.
 
     :param translator: Translator for translatable messages.
     :param color_depth: How many colors the terminal supports. Colors are reduced to it.
