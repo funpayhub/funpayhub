@@ -149,8 +149,8 @@ def visible_width(text: str) -> int:
 
 
 def terminal_width(default: int = 100) -> int:
-    """Width of the terminal in columns, limited to a sensible range."""
-    return min(max(shutil.get_terminal_size((default, 24)).columns, 40), 120)
+    """Width of the terminal in columns. ``default`` is used if it can't be determined."""
+    return shutil.get_terminal_size((default, 24)).columns
 
 
 def translate_message(message: object, translator: Translator | None) -> str:
@@ -410,24 +410,42 @@ def _exception_lines(exception: traceback.TracebackException, painter: Painter) 
 def render_exception(exception: BaseException, painter: Painter, width: int) -> str:
     """Returns a traceback in a red frame.
 
-    The frame has a bar on the left and rules on top and bottom, and no right border,
-    because lines that are longer than the terminal would break it. Frames of libraries
-    are dimmed, the failing expression of a frame of the project is underlined with ``^``.
-    Chained exceptions and exception groups are included.
+    If the frame fits into ``width``, it is a full rectangle: the text area is as wide as the
+    longest line plus one space, and every line is padded to it. A rectangle that is as wide
+    as the terminal, or wider, would wrap, so it must be strictly narrower than ``width``.
+
+    Otherwise the frame has a bar on the left and rules on top and bottom, and no right
+    border, because lines that are longer than the terminal would break it. Its rules are one
+    column narrower than the terminal, but not wider than 120 columns, and not narrower than
+    the title needs.
+
+    Frames of libraries are dimmed, the failing expression of a frame of the project is
+    underlined with ``^``. Chained exceptions and exception groups are included.
 
     :param exception: The exception to render.
     :param painter: Painter to color the frame. Without colors, the frame is plain text.
-    :param width: Width of the top and bottom rules.
+    :param width: Width of the terminal in columns.
     """
     title = sanitize(type(exception).__name__)
-    width = max(width, len(title) + 8)
-    body = _exception_lines(traceback.TracebackException.from_exception(exception), painter)
-
-    top = (
-        painter.paint('╭─ ', RED)
-        + painter.paint(title, RED, bold=True)
-        + painter.paint(' ' + '─' * (width - len(title) - 4), RED)
-    )
+    title_width = visible_width(title)
+    body = [
+        line.replace('\t', '    ')
+        for line in _exception_lines(
+            traceback.TracebackException.from_exception(exception), painter
+        )
+    ]
     bar = painter.paint('│', RED)
-    bottom = painter.paint('╰' + '─' * (width - 1), RED)
+    heading = painter.paint('╭─ ', RED) + painter.paint(title, RED, bold=True)
+
+    text_width = max(map(visible_width, body), default=0) + 1
+    box_width = max(text_width + 3, title_width + 8)
+    if box_width < width:
+        top = heading + painter.paint(' ' + '─' * (box_width - title_width - 5) + '╮', RED)
+        bottom = painter.paint('╰' + '─' * (box_width - 2) + '╯', RED)
+        rows = (f'{bar} {line}{" " * (box_width - 3 - visible_width(line))}{bar}' for line in body)
+        return '\n'.join([top, *rows, bottom])
+
+    rule_width = max(min(width - 1, 120), title_width + 8)
+    top = heading + painter.paint(' ' + '─' * (rule_width - title_width - 4), RED)
+    bottom = painter.paint('╰' + '─' * (rule_width - 1), RED)
     return '\n'.join([top, *((f'{bar} {line}' if line else bar) for line in body), bottom])
