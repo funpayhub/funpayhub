@@ -25,7 +25,7 @@ from .callbacks import StartChatInput, RemoveChatFromCache, SetChatTimestampToNo
 
 if TYPE_CHECKING:
     from dothub.app.components.funpay_component import FunPayProperties
-    from dothub.app.components.funpay_component.first_response_cache import FirstResponseCache
+    from dothub.app.components.funpay_component.greetings_cache import GreetingsCache
 
 
 TIME_FORMAT = '%d.%m %H.%M.%S'
@@ -68,7 +68,7 @@ registry = UIRegistry()
 @registry.add_menu_builder(menu_id=ExtensionMenuIDs.first_response_cache.chats_list)
 async def chats_list_menu(
     ctx: MenuBuildContext[MenuContext],
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     funpay_props: FunPayProperties,
     hash_service: HashService,
 ) -> MenuBuildingSpec:
@@ -135,7 +135,7 @@ class ChatMenuBuilder:
     async def __call__(
         self,
         ctx: MenuBuildContext[ChatMenuContext],
-        first_response_cache: FirstResponseCache,
+        first_response_cache: GreetingsCache,
         funpay_props: FunPayProperties,
     ) -> MenuBuildingSpec:
         chat_id = ctx.context.chat_id

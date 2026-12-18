@@ -23,7 +23,7 @@ from ..menu_ids import MenuIDs as ExtensionMenuIDs
 
 
 if TYPE_CHECKING:
-    from dothub.app.components.funpay_component.first_response_cache import FirstResponseCache
+    from dothub.app.components.funpay_component.greetings_cache import GreetingsCache
 
 
 router = Router(name='app:funpay_component:telegram_extension:first_response_cache')
@@ -42,7 +42,7 @@ async def open_first_response_cache_menu(m: Message, telegram_ui_manager: UIMana
 async def set_chat_timestamp_to_now(
     q: Query,
     cbd: cbs.SetChatTimestampToNow,
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     telegram_ui_manager: UIManager,
 ) -> None:
     await first_response_cache.update(cbd.chat_id)
@@ -59,7 +59,7 @@ async def set_chat_timestamp_to_now(
 async def remove_chat_from_cache(
     q: Query,
     cbd: cbs.RemoveChatFromCache,
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     telegram_ui_manager: UIManager,
 ) -> None:
     await first_response_cache.remove(cbd.chat_id)
@@ -107,7 +107,7 @@ async def start_chat_input(
 async def add_chat(
     m: Message,
     state: FSMContext,
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     telegram_ui_manager: UIManager,
 ) -> None:
     data = await states.EnteringChatData.get(state)
@@ -129,7 +129,7 @@ async def add_chat(
 async def set_chat_time(
     m: Message,
     state: FSMContext,
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     telegram_ui_manager: UIManager,
 ) -> None:
     data = await states.EnteringChatData.get(state)
