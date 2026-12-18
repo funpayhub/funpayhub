@@ -5,18 +5,14 @@ from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
-from dothub.app.properties import DynamicNode
-
-from .offer_overrides import OfferOverrides
+from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
 
 
-class FirstResponseToOfferNode(DynamicNode, Properties):
-    mark_key = '__offer'
-
-    def __init__(self, offer_id: str | int) -> None:
+class FirstResponseToOfferNode(Properties):
+    def __init__(self, node_id: str, name: str) -> None:
         super().__init__(
-            node_id=str(offer_id),
-            name=str(offer_id),
+            node_id=node_id,
+            name=name,
             description=I18nString('Настройки ответа на первое сообщение для определенного лота.'),
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
@@ -39,8 +35,16 @@ class FirstResponseToOfferNode(DynamicNode, Properties):
         )
 
 
-class FirstResponseOfferOverrides(OfferOverrides[FirstResponseToOfferNode]):
-    dynamic_types = (FirstResponseToOfferNode,)
+class FirstResponseToOfferIdNode(OfferIdNode, FirstResponseToOfferNode): ...
+
+
+class FirstResponseToOfferNameNode(OfferNameNode, FirstResponseToOfferNode): ...
+
+
+class FirstResponseOfferOverrides(
+    OfferOverrides[FirstResponseToOfferIdNode, FirstResponseToOfferNameNode],
+):
+    dynamic_types = (FirstResponseToOfferIdNode, FirstResponseToOfferNameNode)
 
 
 class FirstResponseProperties(Properties):

@@ -17,7 +17,10 @@ from dothub.app.components.funpay_component.extensions.telegram.review_ui.ui imp
 )
 lazy from dothub.app.components import FunPayComponent, TelegramComponent
 lazy from dothub.app.components.funpay_component import FunPayProperties
-lazy from dothub.app.components.funpay_component.properties.review_reply import ReviewReplyNode
+lazy from dothub.app.components.funpay_component.properties.review_reply import (
+    ReviewReplyNode,
+    ReviewReplyRatingNode,
+)
 
 from ._utils import send_response
 from ..futures import create_futures, resolve_futures
@@ -47,6 +50,18 @@ for _manager in (router.on_new_review, router.on_review_changed):
     )
 
 
+def _is_reply_enabled(node: ReviewReplyNode, in_chat: bool) -> bool:
+    return node.reply_in_chat_enabled if in_chat else node.reply_in_review_enabled
+
+
+def _is_any_reply_enabled(node: ReviewReplyRatingNode, in_chat: bool) -> bool:
+    """Whether the reply is enabled for the rating itself or for at least one offer."""
+    return _is_reply_enabled(node, in_chat) or any(
+        isinstance(i, ReviewReplyNode) and _is_reply_enabled(i, in_chat)
+        for i in node.offer_overrides.persistent_subnodes.values()
+    )
+
+
 def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]]:
     async def real_filter(
         event: ReviewEvent,
@@ -56,26 +71,36 @@ def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]
         if event.message.meta.buyer_id == funpay_component.bot.userid:
             return False
 
-        for i in range(1, 6):
-            node = funpay_props.review_reply.get_typed_node([f'review_{i}'], ReviewReplyNode)
-            if (in_chat and node.reply_in_chat_enabled) or (
-                not in_chat and node.reply_in_review_enabled
-            ):
-                break
-        else:
+        # Do not request the order page if there is nothing to reply with.
+        if not any(
+            _is_any_reply_enabled(
+                funpay_props.review_reply.get_typed_node([f'review_{i}'], ReviewReplyRatingNode),
+                in_chat,
+            )
+            for i in range(1, 6)
+        ):
             return False
 
         order_page = await event.get_order_page()
         if not order_page.review or not order_page.review.rating:
             return False
 
-        node = funpay_props.review_reply.get_typed_node(
+        rating_node = funpay_props.review_reply.get_typed_node(
             [f'review_{order_page.review.rating}'],
-            ReviewReplyNode,
+            ReviewReplyRatingNode,
         )
-        if (in_chat and not node.reply_in_chat_enabled) or (
-            not in_chat and not node.reply_in_review_enabled
-        ):
+
+        # Orders have no offer ID, so the offer can only be found by its name.
+        node: ReviewReplyNode | None = None
+        if order_page.short_description:
+            node = rating_node.offer_overrides.get_by_name(
+                order_page.short_description,
+                fullmatch=False,
+            )
+        if node is None:
+            node = rating_node
+
+        if not _is_reply_enabled(node, in_chat):
             return False
 
         return {'review_node': node}

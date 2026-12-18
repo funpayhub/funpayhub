@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from dothub.app.components.telegram_component import TelegramComponent
 
     from ..first_response_cache import FirstResponseCache
+    from ..properties.first_response import FirstResponseToOfferNode
 
 
 router = Router(name='app:on_new_message')
@@ -218,8 +219,12 @@ async def send_first_response(
 
     text = props.text.value
     if props.offer_overrides.has_offers and sender_id is not None:
-        offer_id = await _get_viewing_offer_id(funpay_component, sender_id)
-        offer_props = props.offer_overrides.get_offer(offer_id) if offer_id is not None else None
+        offer = await _get_viewing_offer(funpay_component, sender_id)
+        offer_props: FirstResponseToOfferNode | None = None
+        if offer is not None and offer.id is not None:
+            offer_props = props.offer_overrides.get_by_id(offer.id)
+        if offer_props is None and offer is not None and offer.title:
+            offer_props = props.offer_overrides.get_by_name(offer.title)
         if offer_props is not None:
             text = offer_props.text.value
 
@@ -240,14 +245,14 @@ async def send_first_response(
     sent.set_result(messages)
 
 
-async def _get_viewing_offer_id(
+async def _get_viewing_offer(
     funpay_component: FunPayComponent,
     user_id: int,
-) -> int | str | None:
-    """Returns the ID of the offer the user is currently viewing, or ``None``."""
+) -> CurrentlyViewingOfferInfo | None:
+    """Returns the offer the user is currently viewing, or ``None``."""
     try:
         offer = await funpay_component.bot.get_currently_viewing_offer(user_id=user_id)
     except Exception:
         logger.error('Failed to get currently viewing offer of user %s.', user_id, exc_info=True)
         return None
-    return offer.id if isinstance(offer, CurrentlyViewingOfferInfo) else None
+    return offer if isinstance(offer, CurrentlyViewingOfferInfo) else None

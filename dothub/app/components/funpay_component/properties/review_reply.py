@@ -5,6 +5,8 @@ __all__ = [
     'ReviewReplyNode',
     'ReviewReplyProperties',
     'ReviewReplyRatingNode',
+    'ReviewReplyToOfferIdNode',
+    'ReviewReplyToOfferNameNode',
     'ReviewReplyToOfferNode',
 ]
 
@@ -14,9 +16,7 @@ from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
-from dothub.app.properties import DynamicNode
-
-from .offer_overrides import OfferOverrides
+from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
 
 
 class ReviewReplyNode(Properties):
@@ -82,20 +82,18 @@ class ReviewReplyNode(Properties):
 
     @property
     def reply_in_chat_enabled(self) -> bool:
-        return self.reply_in_review.value and bool(self.review_reply_text.value)
+        return self.reply_in_chat.value and bool(self.chat_reply_text.value)
 
     @property
     def reaction_enabled(self) -> bool:
         return self.reply_in_review_enabled or self.reply_in_chat_enabled
 
 
-class ReviewReplyToOfferNode(DynamicNode, ReviewReplyNode):
-    mark_key = '__offer'
-
-    def __init__(self, offer_id: str | int) -> None:
+class ReviewReplyToOfferNode(ReviewReplyNode):
+    def __init__(self, node_id: str, name: str) -> None:
         super().__init__(
-            node_id=str(offer_id),
-            name=str(offer_id),
+            node_id=node_id,
+            name=name,
             description=I18nString(
                 'Настройки ответа на отзыв / ответного сообщения для определенного лота',
             ),
@@ -103,8 +101,16 @@ class ReviewReplyToOfferNode(DynamicNode, ReviewReplyNode):
         )
 
 
-class ReviewReplyOfferOverrides(OfferOverrides[ReviewReplyToOfferNode]):
-    dynamic_types = (ReviewReplyToOfferNode,)
+class ReviewReplyToOfferIdNode(OfferIdNode, ReviewReplyToOfferNode): ...
+
+
+class ReviewReplyToOfferNameNode(OfferNameNode, ReviewReplyToOfferNode): ...
+
+
+class ReviewReplyOfferOverrides(
+    OfferOverrides[ReviewReplyToOfferIdNode, ReviewReplyToOfferNameNode],
+):
+    dynamic_types = (ReviewReplyToOfferIdNode, ReviewReplyToOfferNameNode)
 
 
 class ReviewReplyRatingNode(ReviewReplyNode):
