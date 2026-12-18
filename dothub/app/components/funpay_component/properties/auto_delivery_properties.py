@@ -11,10 +11,10 @@ from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
-from dothub.app.properties import DynamicNode, DynamicNodesMixin
+from .offer_overrides import OffersByName, OfferNameNode
 
 
-class AutoDeliveryNode(DynamicNode, Properties):
+class AutoDeliveryNode(OfferNameNode, Properties):
     if TYPE_CHECKING:
         parent: AutoDeliveryProperties | None
 
@@ -22,8 +22,7 @@ class AutoDeliveryNode(DynamicNode, Properties):
 
     def __init__(self, offer_name: str) -> None:
         super().__init__(
-            node_id=offer_name,
-            name=offer_name,
+            offer_name,
             description=f'Auto delivery options for {offer_name}',
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
@@ -72,7 +71,7 @@ class AutoDeliveryNode(DynamicNode, Properties):
         )
 
 
-class AutoDeliveryProperties(DynamicNodesMixin, Properties):
+class AutoDeliveryProperties(OffersByName[AutoDeliveryNode], Properties):
     dynamic_types = (AutoDeliveryNode,)
 
     def __init__(self) -> None:
@@ -83,14 +82,3 @@ class AutoDeliveryProperties(DynamicNodesMixin, Properties):
             source=TOMLSource('config/auto_delivery.toml'),
             metadata={'emoji': '📦'},
         )
-
-    async def add_auto_delivery_rule(self, offer_name: str) -> AutoDeliveryNode:
-        return await self.attach_node_with_hooks(AutoDeliveryNode(offer_name))
-
-    def get_auto_delivery_rule_node(self, offer_name: str) -> AutoDeliveryNode | None:
-        key = AutoDeliveryNode.generate_id(offer_name)
-        node = self.get_node([key], _raise=False)
-
-        if not isinstance(node, AutoDeliveryNode):
-            return None
-        return node

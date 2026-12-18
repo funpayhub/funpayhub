@@ -95,7 +95,7 @@ class ReviewReplyToOfferNode(ReviewReplyNode):
             node_id=node_id,
             name=name,
             description=I18nString(
-                'Настройки ответа на отзыв / ответного сообщения для определенного лота',
+                'Настройки ответа на отзыв / ответного сообщения для определенного лота.',
             ),
             metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
         )

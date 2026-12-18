@@ -21,7 +21,9 @@ from .component_ui.router import router as component_ui_router
 from .offers_raiser_ui.ui import registry as offers_raiser_ui_registry
 from .auto_delivery.router import router as auto_delivery_router
 from .auto_response.router import router as commands_router
+from .offer_overrides_ui.ui import registry as offer_overrides_ui_registry
 from .offers_raiser_ui.router import router as offers_raiser_router
+from .offer_overrides_ui.router import router as offer_overrides_router
 from .first_response_cache_ui.ui import registry as first_response_cache_ui_registry
 from .first_response_cache_ui.router import router as first_response_cache_router
 
@@ -40,6 +42,7 @@ EXTENSION = TelegramComponentExtension(
         first_response_cache_ui_registry,
         offers_raiser_ui_registry,
         component_ui_registry,
+        offer_overrides_ui_registry,
     ],
     commands=[
         Command(
@@ -62,6 +65,7 @@ EXTENSION = TelegramComponentExtension(
         first_response_cache_router,
         offers_raiser_router,
         component_ui_router,
+        offer_overrides_router,
     ],
     setup_call=_setup_call,
 )

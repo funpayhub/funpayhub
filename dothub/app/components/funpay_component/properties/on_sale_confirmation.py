@@ -68,7 +68,7 @@ class SaleConfirmationToOfferNode(SaleConfirmationNode):
             node_id=node_id,
             name=name,
             description=I18nString(
-                'Настройки действий при подтверждении заказа для определенного лота',
+                'Настройки действий при подтверждении заказа для определенного лота.',
             ),
             metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
         )
