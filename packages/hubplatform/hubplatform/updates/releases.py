@@ -95,14 +95,14 @@ class UpdateResult(BaseModel):
 class UpdateInfo(BaseModel):
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
-    schema: int = Field(default=1, lt=2, gt=0)
+    schema_version: int = Field(default=1, lt=2, gt=0)
     version: VERSION_TYPE
 
 
 class InstalledMarker(BaseModel):
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
-    schema: int = Field(default=1, lt=2, gt=0)
+    schema_version: int = Field(default=1, lt=2, gt=0)
     version: VERSION_TYPE
     sha256: str | None = None
     installed_at: int = Field(default_factory=lambda: int(time.time()))
