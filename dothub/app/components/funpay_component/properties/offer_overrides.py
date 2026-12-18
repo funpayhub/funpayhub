@@ -31,6 +31,11 @@ class OfferOverrides[T: DynamicNode](DynamicNodesMixin, Properties):
         """Type of the node with the settings of a single offer."""
         return cast('type[T]', self.dynamic_types[0])
 
+    @property
+    def has_offers(self) -> bool:
+        """Whether at least one offer has its own settings."""
+        return bool(self.persistent_subnodes)
+
     async def add_offer(self, offer_id: int | str, save: bool = True) -> T:
         """Create the settings of an offer.
 

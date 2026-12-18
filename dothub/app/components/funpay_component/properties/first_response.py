@@ -83,20 +83,3 @@ class FirstResponseProperties(Properties):
         )
 
         self.offer_overrides = self.attach_node(FirstResponseOfferOverrides())
-
-    async def add_for_offer(
-        self,
-        offer_id: str | int,
-        save: bool = True,
-    ) -> FirstResponseToOfferNode:
-        return await self.offer_overrides.add_offer(offer_id, save=save)
-
-    def has_offer(self, offer_id: int | str) -> bool:
-        return self.offer_overrides.has_offer(offer_id)
-
-    def get_offer(self, offer_id: int | str) -> FirstResponseToOfferNode | None:
-        return self.offer_overrides.get_offer(offer_id)
-
-    @property
-    def has_offer_specific(self) -> bool:
-        return bool(self.offer_overrides.persistent_subnodes)
