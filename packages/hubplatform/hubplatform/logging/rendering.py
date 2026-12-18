@@ -8,6 +8,7 @@ __all__ = [
     'YELLOW',
     'MAGENTA',
     'WHITE',
+    'GRAY',
     'Painter',
     'sanitize',
     'visible_width',
@@ -39,6 +40,7 @@ CYAN: RGB = (0, 215, 215)
 YELLOW: RGB = (255, 215, 95)
 MAGENTA: RGB = (215, 95, 215)
 WHITE: RGB = (238, 238, 238)
+GRAY: RGB = (127, 127, 127)
 
 RESET = '\033[0m'
 
@@ -116,6 +118,16 @@ class Painter:
         if bg is not None:
             prefix += self._mapper.bg(*bg)
         return f'{prefix}{text}{RESET}' if prefix else text
+
+    def gray(self, text: str) -> str:
+        """Returns ``text`` in gray.
+
+        With 8 colors there is no gray, and the nearest color would be white, so the text is
+        dimmed instead.
+        """
+        if self._depth is ColorDepth.COLORS_8:
+            return self.paint(text, dim=True)
+        return self.paint(text, GRAY)
 
 
 def sanitize(text: str) -> str:

@@ -114,9 +114,11 @@ class FileFormatter(_BaseFormatter):
 class TTYFormatter(_BaseFormatter):
     """Compact lines for a terminal, without colors.
 
-    ``📘 HH.MM.SS [I] [component] [logger name] [plugin name] message``
+    ``📘 HH.MM.SS [I] [component] [plugin name] message``
 
     - The level is an emoji and its first letter.
+    - Without a component name, the last two parts of the logger name are shown instead,
+      in gray: ``📘 HH.MM.SS [I] [telegram.ui] message``.
     - A message that repeats the previous one is not printed again. The previous line is
       rewritten instead: with a new time and a counter at the end, ``message (3)``. It uses
       cursor movement, so it works only if nothing else was printed to the terminal
@@ -124,7 +126,6 @@ class TTYFormatter(_BaseFormatter):
     - Exceptions are rendered in a red frame (see :func:`.rendering.render_exception`).
 
     :param translator: Translator for translatable messages.
-    :param show_logger_name: Whether to show the name of the logger.
     :param fold_repeats: Whether to fold repeated messages.
     """
 
@@ -132,11 +133,9 @@ class TTYFormatter(_BaseFormatter):
         self,
         translator: Translator | None = None,
         *,
-        show_logger_name: bool = False,
         fold_repeats: bool = True,
     ) -> None:
         super().__init__(translator)
-        self.show_logger_name = show_logger_name
         self.fold_repeats = fold_repeats
 
         self._painter = Painter()
@@ -187,8 +186,9 @@ class TTYFormatter(_BaseFormatter):
         component = self._component_name(record)
         if component:
             tags += ' ' + painter.paint(f'[{component}]', MAGENTA, bold=True)
-        if self.show_logger_name:
-            tags += ' ' + painter.paint(f'[{record.name}]', dim=True)
+        else:
+            logger_name = sanitize('.'.join(record.name.split('.')[-2:]))
+            tags += ' ' + painter.gray(f'[{logger_name}]')
         plugin = self._plugin_name(record)
         if plugin:
             tags += ' ' + painter.paint(f'[{plugin}]', CYAN, bold=True)
@@ -238,7 +238,6 @@ class ColoredTTYFormatter(TTYFormatter):
 
     :param translator: Translator for translatable messages.
     :param color_depth: How many colors the terminal supports. Colors are reduced to it.
-    :param show_logger_name: Whether to show the name of the logger.
     :param fold_repeats: Whether to fold repeated messages.
     """
 
@@ -247,12 +246,10 @@ class ColoredTTYFormatter(TTYFormatter):
         translator: Translator | None = None,
         *,
         color_depth: ColorDepth,
-        show_logger_name: bool = False,
         fold_repeats: bool = True,
     ) -> None:
         super().__init__(
             translator,
-            show_logger_name=show_logger_name,
             fold_repeats=fold_repeats,
         )
         self._painter = Painter(color_depth)
