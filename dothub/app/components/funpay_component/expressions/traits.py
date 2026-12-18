@@ -3,15 +3,16 @@ from __future__ import annotations
 
 __all__ = [
     'FunPayTrait',
-    'FunPayOrderPreviewTrait',
+    'FunPayOrderTrait',
     'FunPayMessageTrait',
     'FunPayReviewTrait',
 ]
 
 from dataclasses import dataclass
 
-from funpaybotengine.types import Message, OrderPreview
+from funpaybotengine.types import Message
 from funpaybotengine.types.pages import OrderPage
+from funpaybotengine.types.new_api import OrderInfo
 from hubplatform.expressions.traits import Trait
 
 
@@ -20,8 +21,8 @@ class FunPayTrait(Trait):
 
 
 @dataclass(frozen=True)
-class FunPayOrderPreviewTrait(FunPayTrait):
-    order_preview: OrderPreview
+class FunPayOrderTrait(FunPayTrait):
+    order_info: OrderInfo
 
 
 @dataclass(frozen=True)
