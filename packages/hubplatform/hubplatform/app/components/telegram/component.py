@@ -81,7 +81,7 @@ class TelegramComponent(HubPlatformAppComponent):
 
     async def run(self) -> None:
         await self._bot.delete_webhook(drop_pending_updates=True)
-        await self._dispatcher.start_polling(self._bot)
+        await self._dispatcher.start_polling(self._bot, handle_signals=False)
 
     def stop(self) -> None:
         if self._dispatcher._stop_signal is None:

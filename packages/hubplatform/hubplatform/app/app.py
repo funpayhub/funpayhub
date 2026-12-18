@@ -3,10 +3,12 @@ from __future__ import annotations
 
 __all__ = ['HubPlatformApp', 'AppState']
 
+import signal
 import asyncio
 from typing import Any
 from enum import Enum, auto
 from types import MappingProxyType
+from contextlib import suppress
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
@@ -32,6 +34,9 @@ from .dispatching import (
     ParameterValueChangedEvent,
 )
 from .app_component import ComponentExtension, HubPlatformAppComponent
+
+
+STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 
 class AppState(Enum):
@@ -233,6 +238,7 @@ class HubPlatformApp:
         tasks.add(stop_task)
 
         self._state = AppState.RUNNING
+        self._add_signal_handlers()
         try:
             signal_healthy()
         except Exception as e:
@@ -301,6 +307,7 @@ class HubPlatformApp:
         return
 
     def _mark_stopped(self) -> None:
+        self._remove_signal_handlers()
         self._stopped_signal.set()
         self._state = AppState.READY
         app.main.info('App stopped.')
@@ -318,6 +325,26 @@ class HubPlatformApp:
 
     async def wait_stopped(self) -> None:
         await self._stopped_signal.wait()
+
+    def _add_signal_handlers(self) -> None:
+        loop = asyncio.get_running_loop()
+        # Windows does not support signal handlers: Ctrl+C raises KeyboardInterrupt there.
+        with suppress(NotImplementedError):
+            for sig in STOP_SIGNALS:
+                loop.add_signal_handler(sig, self._on_signal, sig)
+
+    def _remove_signal_handlers(self) -> None:
+        loop = asyncio.get_running_loop()
+        with suppress(NotImplementedError):
+            for sig in STOP_SIGNALS:
+                loop.remove_signal_handler(sig)
+
+    def _on_signal(self, sig: signal.Signals) -> None:
+        app.main.warning('Received %s.', sig.name)
+        # The next signal gets the default behavior, so it can stop an app that hangs.
+        self._remove_signal_handlers()
+        if self._state == AppState.RUNNING:
+            self.stop()
 
 
 def _process_done(done: set[asyncio.Task[Any]], stop_task: asyncio.Task[Any]) -> None:
