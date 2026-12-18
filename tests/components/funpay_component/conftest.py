@@ -1,5 +1,7 @@
-from collections.abc import AsyncGenerator
+from __future__ import annotations
+
 from pathlib import Path
+from collections.abc import AsyncGenerator
 
 import pytest_asyncio
 from pytest import fixture

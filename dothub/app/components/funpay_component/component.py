@@ -32,8 +32,8 @@ from .dispatching import (
 from .expressions import get_funpay_component_expressions_manager
 from .offers_raiser import OffersRaiser
 from .images_storage import ImagesStorage, JSONImagesStorage
-from .routers.on_review import router as on_review_router
 from .greetings_cache import GreetingsCache
+from .routers.on_review import router as on_review_router
 from .routers.on_new_message import router as on_new_message_router
 from .component_routers.offers_raiser import (
     router as offers_raiser_router,
