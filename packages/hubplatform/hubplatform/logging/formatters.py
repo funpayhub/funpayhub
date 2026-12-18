@@ -1,0 +1,258 @@
+from __future__ import annotations
+
+
+__all__ = [
+    'LEVEL_EMOJIS',
+    'LEVEL_NAMES',
+    'FileFormatter',
+    'TTYFormatter',
+    'ColoredTTYFormatter',
+]
+
+import shutil
+import logging
+
+from hubplatform.i18n import Translator
+
+from .colors import ColorDepth
+from .rendering import (
+    RED,
+    CYAN,
+    GREEN,
+    WHITE,
+    YELLOW,
+    MAGENTA,
+    Painter,
+    sanitize,
+    visible_width,
+    format_message,
+    terminal_width,
+    render_exception,
+    translate_message,
+)
+
+
+LEVEL_EMOJIS = {
+    logging.DEBUG: '🔎',
+    logging.INFO: '📘',
+    logging.WARNING: '⚠️',
+    logging.ERROR: '‼️',
+    logging.CRITICAL: '🔥',
+}
+UNKNOWN_LEVEL_EMOJI = '📄'
+
+LEVEL_NAMES = {
+    logging.DEBUG: 'DBUG',
+    logging.INFO: 'INFO',
+    logging.WARNING: 'WARN',
+    logging.ERROR: 'ERRR',
+    logging.CRITICAL: 'CRIT',
+}
+
+TIME_FORMAT = '%H.%M.%S'
+FILE_TIME_FORMAT = '%d.%m.%Y %H.%M.%S'
+
+# Moves the cursor up N lines to the start of the line and clears everything below it.
+_REWRITE_PREVIOUS = '\033[{rows}A\r\033[J'
+
+
+class _BaseFormatter(logging.Formatter):
+    def __init__(self, translator: Translator | None = None) -> None:
+        super().__init__()
+        self.translator = translator
+
+    def _message(self, record: logging.LogRecord, painter: Painter) -> str:
+        return format_message(
+            translate_message(record.msg, self.translator),
+            record.args,
+            painter,
+        )
+
+    @staticmethod
+    def _plugin_name(record: logging.LogRecord) -> str:
+        plugin = getattr(record, 'plugin', None)
+        if plugin is None:
+            return ''
+        return sanitize(str(plugin.manifest.name))
+
+    @staticmethod
+    def _component_name(record: logging.LogRecord) -> str:
+        component_name = getattr(record, 'hub_component', None)
+        if not component_name:
+            return ''
+        return sanitize(str(component_name)) + ' component'
+
+    @staticmethod
+    def _exception(record: logging.LogRecord) -> BaseException | None:
+        return record.exc_info[1] if record.exc_info else None
+
+
+class FileFormatter(_BaseFormatter):
+    """Plain text lines with full date and time, for log files.
+
+    ``DD.MM.YYYY HH.MM.SS.mmm [LEVL] [logger name] [plugin name] message``, followed by the
+    standard traceback, if any. There are no colors, emoji or escape sequences.
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        time = f'{self.formatTime(record, FILE_TIME_FORMAT)}.{int(record.msecs):03d}'
+        level = LEVEL_NAMES.get(record.levelno, record.levelname)
+
+        plugin = self._plugin_name(record)
+        plugin_tag = f' [{plugin}]' if plugin else ''
+
+        result = (
+            f'{time} [{level:^6}] [{record.name}]{plugin_tag} {self._message(record, Painter())}'
+        )
+        if self._exception(record) is not None and record.exc_info:
+            result += '\n' + sanitize(self.formatException(record.exc_info))
+        if record.stack_info:
+            result += '\n' + sanitize(self.formatStack(record.stack_info))
+        return result
+
+
+class TTYFormatter(_BaseFormatter):
+    """Compact lines for a terminal, without colors.
+
+    ``📘 HH.MM.SS [I] [component] [logger name] [plugin name] message``
+
+    - The level is an emoji and its first letter.
+    - A message that repeats the previous one is not printed again. The previous line is
+      rewritten instead: with a new time and a counter at the end, ``message (3)``. It uses
+      cursor movement, so it works only if nothing else was printed to the terminal
+      in between, and it is skipped for lines that may wrap and for records with exceptions.
+    - Exceptions are rendered in a red frame (see :func:`.rendering.render_exception`).
+
+    :param translator: Translator for translatable messages.
+    :param show_logger_name: Whether to show the name of the logger.
+    :param fold_repeats: Whether to fold repeated messages.
+    """
+
+    def __init__(
+        self,
+        translator: Translator | None = None,
+        *,
+        show_logger_name: bool = False,
+        fold_repeats: bool = True,
+    ) -> None:
+        super().__init__(translator)
+        self.show_logger_name = show_logger_name
+        self.fold_repeats = fold_repeats
+
+        self._painter = Painter()
+        self._last_key: tuple[object, ...] | None = None
+        self._last_rows = 0
+        self._count = 0
+
+    def format(self, record: logging.LogRecord) -> str:
+        message = self._message(record, self._painter)
+        exception = self._exception(record)
+
+        if exception is not None or record.stack_info:
+            self._forget_last()
+            blocks = [self._line(record, message, count=1)]
+            if exception is not None:
+                blocks.append(render_exception(exception, self._painter, terminal_width()))
+            if record.stack_info:
+                blocks.append(self._painter.paint(sanitize(record.stack_info), dim=True))
+            return '\n'.join(blocks)
+
+        key = (
+            record.levelno,
+            record.name,
+            self._component_name(record),
+            self._plugin_name(record),
+            message,
+        )
+        repeated = self.fold_repeats and self._last_rows > 0 and key == self._last_key
+        count = self._count + 1 if repeated else 1
+
+        line = self._line(record, message, count)
+        prefix = _REWRITE_PREVIOUS.format(rows=self._last_rows) if repeated else ''
+
+        rows = self._rows(line) if self.fold_repeats else None
+        if rows is None:
+            self._forget_last()
+        else:
+            self._last_key, self._last_rows, self._count = key, rows, count
+        return prefix + line
+
+    def _line(self, record: logging.LogRecord, message: str, count: int) -> str:
+        painter = self._painter
+
+        emoji = LEVEL_EMOJIS.get(record.levelno, UNKNOWN_LEVEL_EMOJI)
+        time = painter.paint(self.formatTime(record, TIME_FORMAT), dim=True)
+
+        tags = ''
+        component = self._component_name(record)
+        if component:
+            tags += ' ' + painter.paint(f'[{component}]', MAGENTA, bold=True)
+        if self.show_logger_name:
+            tags += ' ' + painter.paint(f'[{record.name}]', dim=True)
+        plugin = self._plugin_name(record)
+        if plugin:
+            tags += ' ' + painter.paint(f'[{plugin}]', CYAN, bold=True)
+
+        counter = painter.paint(f' ({count})', dim=True) if count > 1 else ''
+        return f'{emoji} {time} [{self._level(record)}]{tags} {message}{counter}'
+
+    def _level(self, record: logging.LogRecord) -> str:
+        letter = record.levelname[:1].upper() or '?'
+        painter = self._painter
+
+        if record.levelno >= logging.CRITICAL:
+            return painter.paint(letter, WHITE, bg=RED, bold=True)
+        if record.levelno >= logging.ERROR:
+            return painter.paint(letter, RED, bold=True)
+        if record.levelno >= logging.WARNING:
+            return painter.paint(letter, YELLOW, bold=True)
+        if record.levelno >= logging.INFO:
+            return painter.paint(letter, GREEN, bold=True)
+        return painter.paint(letter, dim=True)
+
+    def _forget_last(self) -> None:
+        self._last_key = None
+        self._last_rows = 0
+        self._count = 0
+
+    @staticmethod
+    def _rows(text: str) -> int | None:
+        """Number of terminal rows ``text`` takes, or ``None`` if it may wrap.
+
+        Rewriting a line is only safe if the number of rows is certain: a wrong number would
+        erase lines above or leave a copy of the old line.
+        """
+        columns = shutil.get_terminal_size((80, 24)).columns
+        lines = text.split('\n')
+        if any(visible_width(line) >= columns for line in lines):
+            return None
+        return len(lines)
+
+
+class ColoredTTYFormatter(TTYFormatter):
+    """Same as :class:`TTYFormatter`, but colored.
+
+    Values of ``%`` arguments are colored: strings are green, numbers are cyan, ``True`` is
+    green and ``False`` is red. The brackets of lists, tuples and dicts are yellow, cyan
+    and red by nesting depth. The time is dimmed, and the level is colored.
+
+    :param translator: Translator for translatable messages.
+    :param color_depth: How many colors the terminal supports. Colors are reduced to it.
+    :param show_logger_name: Whether to show the name of the logger.
+    :param fold_repeats: Whether to fold repeated messages.
+    """
+
+    def __init__(
+        self,
+        translator: Translator | None = None,
+        *,
+        color_depth: ColorDepth,
+        show_logger_name: bool = False,
+        fold_repeats: bool = True,
+    ) -> None:
+        super().__init__(
+            translator,
+            show_logger_name=show_logger_name,
+            fold_repeats=fold_repeats,
+        )
+        self._painter = Painter(color_depth)
