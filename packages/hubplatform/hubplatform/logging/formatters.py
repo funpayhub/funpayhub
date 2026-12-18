@@ -14,7 +14,7 @@ import logging
 
 from hubplatform.i18n import Translator
 
-from .colors import ColorDepth
+from .colors import RGB, ColorDepth
 from .rendering import (
     RED,
     CYAN,
@@ -48,6 +48,14 @@ LEVEL_NAMES = {
     logging.ERROR: 'ERRR',
     logging.CRITICAL: 'CRIT',
 }
+
+# Dimmed backgrounds of the whole line, for terminals with at least 256 colors: (true color,
+# 256 colors). The 256-color palette has no dim tinted colors: below its first step of 95
+# there is only black and gray, and the dim tints would become the same gray. So it gets
+# the darkest colors of its color cube.
+INFO_BACKGROUND: tuple[RGB, RGB] = ((22, 52, 30), (0, 95, 0))
+WARNING_BACKGROUND: tuple[RGB, RGB] = ((64, 52, 12), (95, 95, 0))
+ERROR_BACKGROUND: tuple[RGB, RGB] = ((70, 20, 24), (95, 0, 0))
 
 TIME_FORMAT = '%H:%M:%S'
 FILE_TIME_FORMAT = '%d.%m.%Y %H:%M:%S'
@@ -151,7 +159,7 @@ class TTYFormatter(_BaseFormatter):
 
         if exception is not None or record.stack_info:
             self._forget_last()
-            blocks = [self._line(record, message, count=1)]
+            blocks = [self._with_background(record, self._line(record, message, count=1))]
             if exception is not None:
                 blocks.append(render_exception(exception, self._painter, terminal_width()))
             if record.stack_info:
@@ -176,7 +184,7 @@ class TTYFormatter(_BaseFormatter):
             self._forget_last()
         else:
             self._last_key, self._last_rows, self._count = key, rows, count
-        return prefix + line
+        return prefix + self._with_background(record, line)
 
     def _line(self, record: logging.LogRecord, message: str, count: int) -> str:
         painter = self._painter
@@ -198,6 +206,30 @@ class TTYFormatter(_BaseFormatter):
 
         counter = painter.paint(f' ({count})', dim=True) if count > 1 else ''
         return f'{emoji} {time} [{self._level(record)}]{tags} {message}{counter}'
+
+    def _with_background(self, record: logging.LogRecord, line: str) -> str:
+        """Colors the background of the whole line by the level, if the terminal can show it.
+
+        Lines that fill the row (or almost) are not extended to the end of it: erasing to the
+        end of the row there could erase the last character.
+        """
+        painter = self._painter
+        if painter.depth < ColorDepth.COLORS_256 or record.levelno < logging.INFO:
+            return line
+
+        if record.levelno >= logging.ERROR:
+            colors = ERROR_BACKGROUND
+        elif record.levelno >= logging.WARNING:
+            colors = WARNING_BACKGROUND
+        else:
+            colors = INFO_BACKGROUND
+        background = colors[0] if painter.depth is ColorDepth.TRUECOLOR else colors[1]
+
+        columns = terminal_width()
+        return '\n'.join(
+            painter.with_background(part, background, fill=visible_width(part) < columns - 1)
+            for part in line.split('\n')
+        )
 
     def _level(self, record: logging.LogRecord) -> str:
         letter = record.levelname[:1].upper() or '?'
@@ -238,6 +270,12 @@ class ColoredTTYFormatter(TTYFormatter):
     Values of ``%`` arguments are colored: strings are green, numbers are cyan, ``True`` is
     green and ``False`` is red. The brackets of lists, tuples and dicts are yellow, cyan
     and red by nesting depth. The time is dimmed, and the level is colored.
+
+    With 256 colors or more, the whole line has a dimmed background: green for info, yellow
+    for warnings, red for errors and critical messages, and none for debug. The background
+    is extended to the end of the row with the "erase to end of line" sequence, so the
+    terminal must fill erased cells with the current background color (most do).
+    An exception frame has no background.
 
     :param translator: Translator for translatable messages.
     :param color_depth: How many colors the terminal supports. Colors are reduced to it.

@@ -91,6 +91,11 @@ class Painter:
         self._mapper = ColorMapper(depth)
 
     @property
+    def depth(self) -> ColorDepth:
+        """How many colors the terminal can show."""
+        return self._depth
+
+    @property
     def enabled(self) -> bool:
         """Whether this painter adds any escape sequences."""
         return self._depth is not ColorDepth.NONE
@@ -118,6 +123,23 @@ class Painter:
         if bg is not None:
             prefix += self._mapper.bg(*bg)
         return f'{prefix}{text}{RESET}' if prefix else text
+
+    def with_background(self, text: str, bg: RGB, *, fill: bool = False) -> str:
+        """Returns ``text`` on a background color.
+
+        Styles inside ``text`` end with a reset, which would also reset the background, so
+        the background is set again after each reset.
+
+        :param text: A single line of text, possibly with escape sequences from this painter.
+        :param bg: The background color.
+        :param fill: Whether to extend the background to the end of the terminal row.
+        """
+        if not self.enabled or not (text or fill):
+            return text
+
+        start = self._mapper.bg(*bg)
+        end = f'\033[K{RESET}' if fill else RESET
+        return f'{start}{text.replace(RESET, RESET + start)}{end}'
 
     def gray(self, text: str) -> str:
         """Returns ``text`` in gray.
