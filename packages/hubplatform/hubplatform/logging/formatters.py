@@ -161,7 +161,8 @@ class TTYFormatter(_BaseFormatter):
             self._forget_last()
             blocks = [self._with_background(record, self._line(record, message, count=1))]
             if exception is not None:
-                blocks.append(render_exception(exception, self._painter, terminal_width()))
+                frame = render_exception(exception, self._painter, terminal_width())
+                blocks.append(self._fill_after(record, frame))
             if record.stack_info:
                 blocks.append(self._painter.paint(sanitize(record.stack_info), dim=True))
             return '\n'.join(blocks)
@@ -207,15 +208,13 @@ class TTYFormatter(_BaseFormatter):
         counter = painter.paint(f' ({count})', dim=True) if count > 1 else ''
         return f'{emoji} {time} [{self._level(record)}]{tags} {message}{counter}'
 
-    def _with_background(self, record: logging.LogRecord, line: str) -> str:
-        """Colors the background of the whole line by the level, if the terminal can show it.
+    def _background(self, record: logging.LogRecord) -> RGB | None:
+        """Background color of the lines of the record, or ``None`` if it has no background.
 
-        Lines that fill the row (or almost) are not extended to the end of it: erasing to the
-        end of the row there could erase the last character.
+        Only terminals with at least 256 colors have one, and debug records never do.
         """
-        painter = self._painter
-        if painter.depth < ColorDepth.COLORS_256 or record.levelno < logging.INFO:
-            return line
+        if self._painter.depth < ColorDepth.COLORS_256 or record.levelno < logging.INFO:
+            return None
 
         if record.levelno >= logging.ERROR:
             colors = ERROR_BACKGROUND
@@ -223,12 +222,39 @@ class TTYFormatter(_BaseFormatter):
             colors = WARNING_BACKGROUND
         else:
             colors = INFO_BACKGROUND
-        background = colors[0] if painter.depth is ColorDepth.TRUECOLOR else colors[1]
+        return colors[0] if self._painter.depth is ColorDepth.TRUECOLOR else colors[1]
+
+    def _with_background(self, record: logging.LogRecord, line: str) -> str:
+        """Colors the background of the whole line by the level, if the terminal can show it.
+
+        Lines that fill the row (or almost) are not extended to the end of it: erasing to the
+        end of the row there could erase the last character.
+        """
+        background = self._background(record)
+        if background is None:
+            return line
 
         columns = terminal_width()
         return '\n'.join(
-            painter.with_background(part, background, fill=visible_width(part) < columns - 1)
+            self._painter.with_background(part, background, fill=visible_width(part) < columns - 1)
             for part in line.split('\n')
+        )
+
+    def _fill_after(self, record: logging.LogRecord, block: str) -> str:
+        """Colors the rest of every row of ``block`` with the background of the record.
+
+        The text of the block itself keeps its own colors and has no background. Rows that
+        fill the terminal (or almost) are left as they are, for the reason described in
+        :meth:`_with_background`.
+        """
+        background = self._background(record)
+        if background is None:
+            return block
+
+        columns = terminal_width()
+        return '\n'.join(
+            self._painter.fill_row(line, background) if visible_width(line) < columns - 1 else line
+            for line in block.split('\n')
         )
 
     def _level(self, record: logging.LogRecord) -> str:
@@ -275,7 +301,7 @@ class ColoredTTYFormatter(TTYFormatter):
     for warnings, red for errors and critical messages, and none for debug. The background
     is extended to the end of the row with the "erase to end of line" sequence, so the
     terminal must fill erased cells with the current background color (most do).
-    An exception frame has no background.
+    An exception frame has no background itself, but the space to the right of it has.
 
     :param translator: Translator for translatable messages.
     :param color_depth: How many colors the terminal supports. Colors are reduced to it.
