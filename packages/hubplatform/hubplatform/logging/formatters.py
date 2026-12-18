@@ -49,8 +49,9 @@ LEVEL_NAMES = {
     logging.CRITICAL: 'CRIT',
 }
 
-TIME_FORMAT = '%H.%M.%S'
-FILE_TIME_FORMAT = '%d.%m.%Y %H.%M.%S'
+TIME_FORMAT = '%H:%M:%S'
+FILE_TIME_FORMAT = '%d.%m.%Y %H:%M:%S'
+_SUBSCRIPT_DIGITS = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
 
 # Moves the cursor up N lines to the start of the line and clears everything below it.
 _REWRITE_PREVIOUS = '\033[{rows}A\r\033[J'
@@ -90,7 +91,7 @@ class _BaseFormatter(logging.Formatter):
 class FileFormatter(_BaseFormatter):
     """Plain text lines with full date and time, for log files.
 
-    ``DD.MM.YYYY HH.MM.SS.mmm [LEVL] [logger name] [plugin name] message``, followed by the
+    ``DD.MM.YYYY HH:MM:SS.mmm [LEVL] [logger name] [plugin name] message``, followed by the
     standard traceback, if any. There are no colors, emoji or escape sequences.
     """
 
@@ -114,11 +115,12 @@ class FileFormatter(_BaseFormatter):
 class TTYFormatter(_BaseFormatter):
     """Compact lines for a terminal, without colors.
 
-    ``📘 HH.MM.SS [I] [component] [plugin name] message``
+    ``📘 HH:MM:SS₀₀₀ [I] [component] [plugin name] message``
 
     - The level is an emoji and its first letter.
+    - The time has milliseconds in small (subscript) digits.
     - Without a component name, the last two parts of the logger name are shown after the
-      plugin name (if any), in gray: ``📘 HH.MM.SS [I] [plugin name] [telegram.ui] message``.
+      plugin name (if any), in gray: ``📘 HH:MM:SS₀₀₀ [I] [plugin name] [telegram.ui] message``.
     - A message that repeats the previous one is not printed again. The previous line is
       rewritten instead: with a new time and a counter at the end, ``message (3)``. It uses
       cursor movement, so it works only if nothing else was printed to the terminal
@@ -180,7 +182,8 @@ class TTYFormatter(_BaseFormatter):
         painter = self._painter
 
         emoji = LEVEL_EMOJIS.get(record.levelno, UNKNOWN_LEVEL_EMOJI)
-        time = painter.paint(self.formatTime(record, TIME_FORMAT), dim=True)
+        milliseconds = f'{int(record.msecs):03d}'.translate(_SUBSCRIPT_DIGITS)
+        time = painter.paint(self.formatTime(record, TIME_FORMAT) + milliseconds, dim=True)
 
         tags = ''
         component = self._component_name(record)
