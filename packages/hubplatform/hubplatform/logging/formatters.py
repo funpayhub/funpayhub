@@ -65,6 +65,16 @@ _SUBSCRIPT_DIGITS = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'
 _REWRITE_PREVIOUS = '\033[{rows}A\r\033[J'
 
 
+def _can_fill(text: str, columns: int) -> bool:
+    """Whether the rest of the last terminal row of ``text`` can be filled with a background.
+
+    It cannot if the text ends exactly at the right edge: the cursor then waits to wrap, and
+    erasing to the end of the row would erase the last character.
+    """
+    width = visible_width(text)
+    return width == 0 or width % columns != 0
+
+
 class _BaseFormatter(logging.Formatter):
     def __init__(self, translator: Translator | None = None) -> None:
         super().__init__()
@@ -164,7 +174,8 @@ class TTYFormatter(_BaseFormatter):
                 frame = render_exception(exception, self._painter, terminal_width())
                 blocks.append(self._fill_after(record, frame))
             if record.stack_info:
-                blocks.append(self._painter.paint(sanitize(record.stack_info), dim=True))
+                stack = self._painter.paint(sanitize(record.stack_info), dim=True)
+                blocks.append(self._fill_after(record, stack))
             return '\n'.join(blocks)
 
         key = (
@@ -227,8 +238,8 @@ class TTYFormatter(_BaseFormatter):
     def _with_background(self, record: logging.LogRecord, line: str) -> str:
         """Colors the background of the whole line by the level, if the terminal can show it.
 
-        Lines that fill the row (or almost) are not extended to the end of it: erasing to the
-        end of the row there could erase the last character.
+        Lines that end exactly at the right edge of the terminal are not extended to the end
+        of the row: erasing to the end of the row there could erase the last character.
         """
         background = self._background(record)
         if background is None:
@@ -236,7 +247,7 @@ class TTYFormatter(_BaseFormatter):
 
         columns = terminal_width()
         return '\n'.join(
-            self._painter.with_background(part, background, fill=visible_width(part) < columns - 1)
+            self._painter.with_background(part, background, fill=_can_fill(part, columns))
             for part in line.split('\n')
         )
 
@@ -244,8 +255,9 @@ class TTYFormatter(_BaseFormatter):
         """Colors the rest of every row of ``block`` with the background of the record.
 
         The text of the block itself keeps its own colors and has no background. Rows that
-        fill the terminal (or almost) are left as they are, for the reason described in
-        :meth:`_with_background`.
+        end exactly at the right edge of the terminal are left as they are, for the reason
+        described in :meth:`_with_background`. Rows longer than the terminal wrap, and the
+        last of their rows is filled.
         """
         background = self._background(record)
         if background is None:
@@ -253,7 +265,7 @@ class TTYFormatter(_BaseFormatter):
 
         columns = terminal_width()
         return '\n'.join(
-            self._painter.fill_row(line, background) if visible_width(line) < columns - 1 else line
+            self._painter.fill_row(line, background) if _can_fill(line, columns) else line
             for line in block.split('\n')
         )
 
