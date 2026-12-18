@@ -4,15 +4,29 @@ from __future__ import annotations
 __all__ = [
     'ReviewReplyNode',
     'ReviewReplyProperties',
+    'ReviewReplyRatingNode',
+    'ReviewReplyToOfferNode',
 ]
+
+from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
+from dothub.app.properties import DynamicNode
+
+from .offer_overrides import OfferOverrides
+
 
 class ReviewReplyNode(Properties):
-    def __init__(self, node_id: str, name: str, description: str) -> None:
+    def __init__(
+        self,
+        node_id: str,
+        name: str,
+        description: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(
             node_id=node_id,
             name=name,
@@ -22,6 +36,7 @@ class ReviewReplyNode(Properties):
                     ['review_reply_text'],
                     ['chat_reply_text'],
                 ],
+                **(metadata or {}),
             },
         )
 
@@ -74,6 +89,31 @@ class ReviewReplyNode(Properties):
         return self.reply_in_review_enabled or self.reply_in_chat_enabled
 
 
+class ReviewReplyToOfferNode(DynamicNode, ReviewReplyNode):
+    mark_key = '__offer'
+
+    def __init__(self, offer_id: str | int) -> None:
+        super().__init__(
+            node_id=str(offer_id),
+            name=str(offer_id),
+            description=I18nString(
+                'Настройки ответа на отзыв / ответного сообщения для определенного лота',
+            ),
+            metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
+        )
+
+
+class ReviewReplyOfferOverrides(OfferOverrides[ReviewReplyToOfferNode]):
+    dynamic_types = (ReviewReplyToOfferNode,)
+
+
+class ReviewReplyRatingNode(ReviewReplyNode):
+    def __init__(self, node_id: str, name: str, description: str) -> None:
+        super().__init__(node_id=node_id, name=name, description=description)
+
+        self.offer_overrides = self.attach_node(ReviewReplyOfferOverrides())
+
+
 class ReviewReplyProperties(Properties):
     def __init__(self) -> None:
         super().__init__(
@@ -83,7 +123,7 @@ class ReviewReplyProperties(Properties):
         )
 
         self.review_5 = self.attach_node(
-            ReviewReplyNode(
+            ReviewReplyRatingNode(
                 node_id='review_5',
                 name=I18nString('⭐⭐⭐⭐⭐'),
                 description=I18nString(
@@ -93,7 +133,7 @@ class ReviewReplyProperties(Properties):
         )
 
         self.review_4 = self.attach_node(
-            ReviewReplyNode(
+            ReviewReplyRatingNode(
                 node_id='review_4',
                 name=I18nString('⭐⭐⭐⭐'),
                 description=I18nString(
@@ -103,7 +143,7 @@ class ReviewReplyProperties(Properties):
         )
 
         self.review_3 = self.attach_node(
-            ReviewReplyNode(
+            ReviewReplyRatingNode(
                 node_id='review_3',
                 name=I18nString('⭐⭐⭐'),
                 description=I18nString(
@@ -113,7 +153,7 @@ class ReviewReplyProperties(Properties):
         )
 
         self.review_2 = self.attach_node(
-            ReviewReplyNode(
+            ReviewReplyRatingNode(
                 node_id='review_2',
                 name=I18nString('⭐⭐'),
                 description=I18nString(
@@ -123,7 +163,7 @@ class ReviewReplyProperties(Properties):
         )
 
         self.review_1 = self.attach_node(
-            ReviewReplyNode(
+            ReviewReplyRatingNode(
                 node_id='review_1',
                 name=I18nString('⭐'),
                 description=I18nString(

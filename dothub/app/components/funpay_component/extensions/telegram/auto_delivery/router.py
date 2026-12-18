@@ -62,7 +62,7 @@ async def add_rule(
         await obj.answer(I18nString('❌ Правило уже существует.'), show_alert=True)
 
     state_obj = await states.AddingAutoDeliveryRule.clear(state)
-    entry = await funpay_props.auto_delivery.add_node(rule)
+    entry = await funpay_props.auto_delivery.add_auto_delivery_rule(rule)
     await funpay_props.auto_delivery.save()
 
     if state_obj.open_session:
