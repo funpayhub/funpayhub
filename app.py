@@ -1,4 +1,11 @@
+# ruff: noqa: E402
 from __future__ import annotations
+
+from dothub.intro import Intro
+
+
+# Splash screen: played first, before the heavy imports below and before anything is logged.
+Intro().play()
 
 import sys
 import html
