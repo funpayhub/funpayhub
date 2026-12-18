@@ -117,8 +117,8 @@ class TTYFormatter(_BaseFormatter):
     ``📘 HH.MM.SS [I] [component] [plugin name] message``
 
     - The level is an emoji and its first letter.
-    - Without a component name, the last two parts of the logger name are shown instead,
-      in gray: ``📘 HH.MM.SS [I] [telegram.ui] message``.
+    - Without a component name, the last two parts of the logger name are shown after the
+      plugin name (if any), in gray: ``📘 HH.MM.SS [I] [plugin name] [telegram.ui] message``.
     - A message that repeats the previous one is not printed again. The previous line is
       rewritten instead: with a new time and a counter at the end, ``message (3)``. It uses
       cursor movement, so it works only if nothing else was printed to the terminal
@@ -186,12 +186,12 @@ class TTYFormatter(_BaseFormatter):
         component = self._component_name(record)
         if component:
             tags += ' ' + painter.paint(f'[{component}]', MAGENTA, bold=True)
-        else:
-            logger_name = sanitize('.'.join(record.name.split('.')[-2:]))
-            tags += ' ' + painter.gray(f'[{logger_name}]')
         plugin = self._plugin_name(record)
         if plugin:
             tags += ' ' + painter.paint(f'[{plugin}]', CYAN, bold=True)
+        if not component:
+            logger_name = sanitize('.'.join(record.name.split('.')[-2:]))
+            tags += ' ' + painter.gray(f'[{logger_name}]')
 
         counter = painter.paint(f' ({count})', dim=True) if count > 1 else ''
         return f'{emoji} {time} [{self._level(record)}]{tags} {message}{counter}'
