@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
     from dothub.app.components.telegram_component import TelegramComponent
 
-    from ..first_response_cache import FirstResponseCache
+    from ..greetings_cache import GreetingsCache
     from ..properties.first_response import FirstResponseToOfferNode
 
 
@@ -183,7 +183,7 @@ async def send_first_response(
     events_pack: EventsPack,
     funpay_props: FunPayProperties,
     funpay_component: FunPayComponent,
-    first_response_cache: FirstResponseCache,
+    first_response_cache: GreetingsCache,
     expressions_manager: ExpressionsManager,
 ) -> None:
     generated: Future[EvaluationResult | None] = event[FIRST_RESPONSE_GENERATED]
