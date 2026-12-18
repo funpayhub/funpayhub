@@ -109,6 +109,34 @@ class DynamicNodesMixin(Node):
     put the longer mark first.
     """
 
+    async def add_dynamic_node[T: DynamicNode](
+        self,
+        node_type: type[T],
+        key: str,
+        save: bool = True,
+    ) -> T:
+        """Create a dynamic subnode and attach it to this node.
+
+        :param node_type: Type of the subnode. It must be in :attr:`dynamic_types`, otherwise the
+            subnode will not be created again while loading.
+        :param key: Node ID without the mark.
+        :param save: Whether to save this node to the source.
+        :raises NodeDuplicateError: If there is already a subnode with the same type and key.
+        """
+        node = await self.attach_node_with_hooks(node_type(key))
+        if save:
+            await self.save()
+        return node
+
+    def get_dynamic_node[T: DynamicNode](self, node_type: type[T], key: str) -> T | None:
+        """Return a dynamic subnode or ``None`` if it does not exist.
+
+        :param node_type: Type of the subnode.
+        :param key: Node ID without the mark. It is always compared exactly.
+        """
+        node = self.get_node([node_type.generate_id(key)], _raise=False)
+        return node if isinstance(node, node_type) else None
+
     async def load_from_dict(self, data_dict, validate=True, run_hook=False) -> None:
         """Create the missing dynamic subnodes and load all values from ``data_dict``.
 

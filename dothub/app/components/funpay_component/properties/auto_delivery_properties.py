@@ -23,7 +23,7 @@ class AutoDeliveryNode(OfferNameNode, Properties):
     def __init__(self, offer_name: str) -> None:
         super().__init__(
             offer_name,
-            description=f'Auto delivery options for {offer_name}',
+            description=I18nString('Настройки автовыдачи для этого лота.'),
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
                 PropertiesNodeMetaKeys.frontend_show_subnode_values: [

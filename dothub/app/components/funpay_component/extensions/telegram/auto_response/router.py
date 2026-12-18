@@ -52,11 +52,10 @@ async def add_auto_response_rule(
     if not message.text:
         return
 
-    if message.text in funpay_props.auto_response.subnodes:
-        to_open = funpay_props.auto_response.subnodes[message.text]
-    else:
-        to_open = await funpay_props.auto_response.add_command_node(message.text)
-        await funpay_props.auto_response.save()
+    commands = funpay_props.auto_response
+    to_open = commands.get_command_node(message.text)
+    if to_open is None:
+        to_open = await commands.add_command_node(message.text)
 
     state_data = await AddingAutoResponseRule.clear(state)
 

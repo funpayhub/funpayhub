@@ -117,13 +117,8 @@ class AutoResponseProperties(DynamicNodesMixin, Properties):
             metadata={'emoji': '💬'},
         )
 
-    async def add_command_node(self, command: str) -> CommandNode:
-        return await self.attach_node_with_hooks(CommandNode(command))
+    async def add_command_node(self, command: str, save: bool = True) -> CommandNode:
+        return await self.add_dynamic_node(CommandNode, command, save=save)
 
     def get_command_node(self, command: str) -> CommandNode | None:
-        key = CommandNode.generate_id(command)
-        node = self.get_node([key], _raise=False)
-
-        if not isinstance(node, CommandNode):
-            return None
-        return node
+        return self.get_dynamic_node(CommandNode, command)

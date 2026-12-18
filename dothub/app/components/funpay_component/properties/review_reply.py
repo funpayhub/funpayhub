@@ -94,10 +94,19 @@ class ReviewReplyToOfferNode(ReviewReplyNode):
         super().__init__(
             node_id=node_id,
             name=name,
-            description=I18nString(
-                'Настройки ответа на отзыв / ответного сообщения для определенного лота.',
-            ),
+            description=I18nString('Настройки ответа на отзывы для этого лота.'),
             metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
+        )
+
+    @property
+    def description(self) -> str:
+        # The node does not know its rating when it is created, only its parent does.
+        if not isinstance(self.parent, ReviewReplyOfferOverrides):
+            return super().description
+
+        return I18nString(
+            f'Настройки ответа на отзывы с оценкой {self.parent.rating} для этого лота. '
+            f'Заменяют общие настройки для этой оценки.',
         )
 
 
@@ -112,12 +121,24 @@ class ReviewReplyOfferOverrides(
 ):
     dynamic_types = (ReviewReplyToOfferIdNode, ReviewReplyToOfferNameNode)
 
+    def __init__(self, rating: str) -> None:
+        super().__init__(
+            node_id='offer_overrides',
+            name=I18nString('Для отдельных лотов'),
+            description=I18nString(
+                f'Настройки ответа на отзывы с оценкой {rating} для отдельных лотов. '
+                f'Заменяют общие настройки для этой оценки.',
+            ),
+            metadata={'emoji': '🎯'},
+        )
+        self.rating = rating
+
 
 class ReviewReplyRatingNode(ReviewReplyNode):
     def __init__(self, node_id: str, name: str, description: str) -> None:
         super().__init__(node_id=node_id, name=name, description=description)
 
-        self.offer_overrides = self.attach_node(ReviewReplyOfferOverrides())
+        self.offer_overrides = self.attach_node(ReviewReplyOfferOverrides(rating=name))
 
 
 class ReviewReplyProperties(Properties):
