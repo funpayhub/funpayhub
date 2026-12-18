@@ -11,7 +11,7 @@ from funpaybotengine.dispatching import (
 )
 from hubplatform.expressions.manager import ExpressionsManager
 
-from .traits import FunPayReviewTrait, FunPayMessageTrait, FunPayOrderPreviewTrait
+from .traits import FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait
 from .categories import _mgr as categories_manager
 from .situations import _mgr as situations_manager
 from .definitions import get_definitions_manager
@@ -30,10 +30,10 @@ async def funpay_message_trait(event: NewMessage) -> FunPayMessageTrait:
 
 @_mgr.traits_provider(
     lambda event: isinstance(event, (NewSale, SaleStatusChanged)),
-    name='FunPayOrderPreviewTrait provider',
+    name='FunPayOrderTrait provider',
 )
-async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderPreviewTrait:
-    return FunPayOrderPreviewTrait(order_preview=await event.get_order_preview())
+async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderTrait:
+    return FunPayOrderTrait(order_info=await event.get_order_info())
 
 
 @_mgr.traits_provider(

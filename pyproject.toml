@@ -7,7 +7,7 @@ requires-python = ">=3.15.2"
 dependencies = [
     "aiosqlite~=0.22.1",
     "eventry~=0.7.2",
-    "funpaybotengine==0.10.0rc7",
+    "funpaybotengine==0.11.0rc1",
     "hubplatform",
     "packaging~=25.0",
 ]
@@ -116,7 +116,7 @@ launcher-protocol = 1
 
 [tool.uv.sources.hubplatform]
 git = "https://github.com/funpayhub/platform"
-rev = "4db104cb46da87ce072dd1456ca5fa11d683e87e"
+rev = "1bb5489d2b9bba1b1b0619cf8b23a7955a472a31"
 subdirectory = "packages/hubplatform"
 
 
