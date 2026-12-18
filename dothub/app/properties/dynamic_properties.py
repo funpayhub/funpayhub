@@ -44,11 +44,11 @@ class DynamicNode(Node):
 
         if not isinstance(cls.mark_key, str):
             raise TypeError(
-                f'`mark_key` must be a non-empty string. Got: {type(cls.mark_key).__name__!r}'
+                f'`mark_key` must be a non-empty string. Got: {type(cls.mark_key).__name__!r}',
             )
         if not cls.mark_key:
             raise ValueError('`mark_key` cannot be empty.')
-        
+
         super().__init_subclass__(**kwargs)
 
     def __init__(self, node_id: str, **kwargs: Any) -> None:

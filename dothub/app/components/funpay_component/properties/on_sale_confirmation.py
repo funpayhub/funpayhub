@@ -4,6 +4,8 @@ from __future__ import annotations
 __all__ = [
     'OnSaleConfirmation',
     'SaleConfirmationNode',
+    'SaleConfirmationToOfferIdNode',
+    'SaleConfirmationToOfferNameNode',
     'SaleConfirmationToOfferNode',
 ]
 
@@ -13,9 +15,7 @@ from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
-from dothub.app.properties import DynamicNode
-
-from .offer_overrides import OfferOverrides
+from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
 
 
 class SaleConfirmationNode(Properties):
@@ -62,13 +62,11 @@ class SaleConfirmationNode(Properties):
         )
 
 
-class SaleConfirmationToOfferNode(DynamicNode, SaleConfirmationNode):
-    mark_key = '__offer'
-
-    def __init__(self, offer_id: str | int) -> None:
+class SaleConfirmationToOfferNode(SaleConfirmationNode):
+    def __init__(self, node_id: str, name: str) -> None:
         super().__init__(
-            node_id=str(offer_id),
-            name=str(offer_id),
+            node_id=node_id,
+            name=name,
             description=I18nString(
                 'Настройки действий при подтверждении заказа для определенного лота',
             ),
@@ -76,8 +74,16 @@ class SaleConfirmationToOfferNode(DynamicNode, SaleConfirmationNode):
         )
 
 
-class SaleConfirmationOfferOverrides(OfferOverrides[SaleConfirmationToOfferNode]):
-    dynamic_types = (SaleConfirmationToOfferNode,)
+class SaleConfirmationToOfferIdNode(OfferIdNode, SaleConfirmationToOfferNode): ...
+
+
+class SaleConfirmationToOfferNameNode(OfferNameNode, SaleConfirmationToOfferNode): ...
+
+
+class SaleConfirmationOfferOverrides(
+    OfferOverrides[SaleConfirmationToOfferIdNode, SaleConfirmationToOfferNameNode],
+):
+    dynamic_types = (SaleConfirmationToOfferIdNode, SaleConfirmationToOfferNameNode)
 
 
 class OnSaleConfirmation(SaleConfirmationNode):

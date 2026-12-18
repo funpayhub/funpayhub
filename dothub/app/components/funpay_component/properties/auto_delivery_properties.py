@@ -5,10 +5,12 @@ __all__ = ['AutoDeliveryNode', 'AutoDeliveryProperties']
 
 
 from typing import TYPE_CHECKING
+
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
+
 from dothub.app.properties import DynamicNode, DynamicNodesMixin
 
 
@@ -71,7 +73,8 @@ class AutoDeliveryNode(DynamicNode, Properties):
 
 
 class AutoDeliveryProperties(DynamicNodesMixin, Properties):
-    dynamic_types = (AutoDeliveryNode, )
+    dynamic_types = (AutoDeliveryNode,)
+
     def __init__(self) -> None:
         super().__init__(
             node_id='auto_delivery',
