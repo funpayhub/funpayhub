@@ -12,7 +12,7 @@ from hubplatform.i18n import global_translator
 from hubplatform.runtime import LauncherEnvironment
 from hubplatform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
 from hubplatform.goods_source import global_sources_manager
-from hubplatform.logging.style import setup_logging
+from hubplatform.logging.setup import setup_logging
 from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
 
