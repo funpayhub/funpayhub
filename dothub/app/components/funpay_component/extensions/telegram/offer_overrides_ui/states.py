@@ -1,0 +1,18 @@
+from __future__ import annotations
+
+
+__all__ = ['AddingOfferOverride']
+
+from dataclasses import dataclass
+
+from hubplatform.telegram.fsm import State
+
+
+@dataclass
+class AddingOfferOverride(
+    State,
+    identifier='app:funpay_component:telegram_extension:offer_overrides:adding_offer',
+):
+    node_path: list[str]
+    session_id: str
+    from_session_id: str
