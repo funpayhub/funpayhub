@@ -193,7 +193,7 @@ async def send_first_response(
 
     if not isinstance(chat_id, int):
         return
-    if not props.text.value and not props.has_offer_specific:
+    if not props.text.value and not props.offer_overrides.has_offers:
         return
 
     # A chat with a new order gets no greeting: it is just marked as not new.
@@ -217,9 +217,9 @@ async def send_first_response(
         return
 
     text = props.text.value
-    if props.has_offer_specific and sender_id is not None:
+    if props.offer_overrides.has_offers and sender_id is not None:
         offer_id = await _get_viewing_offer_id(funpay_component, sender_id)
-        offer_props = props.get_offer(offer_id) if offer_id is not None else None
+        offer_props = props.offer_overrides.get_offer(offer_id) if offer_id is not None else None
         if offer_props is not None:
             text = offer_props.text.value
 
