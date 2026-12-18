@@ -5,7 +5,6 @@ __all__ = ['MenuIDs']
 
 
 class AutoDeliveryMenuIDs:
-    add_rule_menu = 'app:funpay_component:auto_delivery.add_rule'
     bind_source_list_menu = 'app:funpay_component:auto_delivery.bind_sources_list'
 
 
@@ -32,6 +31,10 @@ class OffersRaiserMenuIDs:
     main = 'app:funpay_component:telegram_extension:offers_raiser:main'
 
 
+class OfferOverridesMenuIDs:
+    add_offer_menu = 'app:funpay_component:telegram_extension:offer_overrides:add_offer'
+
+
 class ComponentMenuIDs:
     main = 'app:funpay_component:telegram_extension:component:main'
 
@@ -43,3 +46,4 @@ class MenuIDs:
     review = ReviewMenuIDs
     first_response_cache = FirstResponseCacheMenuIDs
     offers_raiser = OffersRaiserMenuIDs
+    offer_overrides = OfferOverridesMenuIDs
