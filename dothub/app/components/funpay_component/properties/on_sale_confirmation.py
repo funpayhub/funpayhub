@@ -68,7 +68,8 @@ class SaleConfirmationToOfferNode(SaleConfirmationNode):
             node_id=node_id,
             name=name,
             description=I18nString(
-                'Настройки действий при подтверждении заказа для определенного лота.',
+                'Настройки подтверждения заказа для этого лота. '
+                'Заменяют общие настройки из раздела «Подтверждение заказа».',
             ),
             metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
         )
@@ -84,6 +85,17 @@ class SaleConfirmationOfferOverrides(
     OfferOverrides[SaleConfirmationToOfferIdNode, SaleConfirmationToOfferNameNode],
 ):
     dynamic_types = (SaleConfirmationToOfferIdNode, SaleConfirmationToOfferNameNode)
+
+    def __init__(self) -> None:
+        super().__init__(
+            node_id='offer_overrides',
+            name=I18nString('Для отдельных лотов'),
+            description=I18nString(
+                'Настройки подтверждения заказа для отдельных лотов. '
+                'Заменяют общие настройки из раздела «Подтверждение заказа».',
+            ),
+            metadata={'emoji': '🎯'},
+        )
 
 
 class OnSaleConfirmation(SaleConfirmationNode):

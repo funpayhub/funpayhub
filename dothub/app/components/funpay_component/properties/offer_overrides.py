@@ -1,3 +1,49 @@
+"""Base classes for settings that apply to specific offers.
+
+The nodes of the offers are created at runtime, when the user adds an offer or when the saved
+settings are loaded (see :class:`~dothub.app.properties.DynamicNode`).
+
+An offer is identified in one of two ways:
+
+* by its ID (:class:`OfferIdNode`): always points to exactly one offer;
+* by its name (:class:`OfferNameNode`): can match several offers, because the saved name can be
+  only a part of the real one.
+
+There are two base classes for the node that stores the offers:
+
+* :class:`OffersByName`: stores offers by name only. Use it when the offer ID is not known at the
+  time of the lookup;
+* :class:`OfferOverrides`: stores offers both by ID and by name. Use it when the settings of an
+  offer replace the general settings of the parent node.
+
+To add such settings, combine the base classes with your own node::
+
+    class GreetingNode(Properties):
+        def __init__(self, node_id: str, name: str) -> None:
+            super().__init__(node_id=node_id, name=name)
+            self.text = self.attach_node(StringParameter(node_id='text', default_value=''))
+
+    class GreetingIdNode(OfferIdNode, GreetingNode): ...
+
+    class GreetingNameNode(OfferNameNode, GreetingNode): ...
+
+    class GreetingOverrides(OfferOverrides[GreetingIdNode, GreetingNameNode]):
+        dynamic_types = (GreetingIdNode, GreetingNameNode)
+
+        def __init__(self) -> None:
+            super().__init__(node_id='offer_overrides', name='For specific offers')
+
+Then add offers and look them up::
+
+    await overrides.add_by_id(123)
+    await overrides.add_by_name('Robux')
+
+    overrides.get_by_id(123)  # GreetingIdNode
+    overrides.get_by_name('Robux')  # GreetingNameNode
+    overrides.get_by_name('1000 Robux')  # None
+    overrides.get_by_name('1000 Robux', fullmatch=False)  # GreetingNameNode
+"""
+
 from __future__ import annotations
 
 
@@ -11,7 +57,6 @@ __all__ = [
 from typing import Any, cast
 
 from pyconfigtree import Properties
-from hubplatform.i18n import I18nString
 
 from dothub.app.properties import DynamicNode, DynamicNodesMixin
 
@@ -64,10 +109,7 @@ class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
         :param save: Whether to save the settings to the source.
         :raises NodeDuplicateError: If there are already settings for this name.
         """
-        node = await self.attach_node_with_hooks(self.name_type(offer_name))
-        if save:
-            await self.save()
-        return node
+        return await self.add_dynamic_node(self.name_type, offer_name, save=save)
 
     def get_by_name(self, offer_name: str, *, fullmatch: bool = True) -> NameNode | None:
         """Return the settings saved for an offer name or ``None`` if there are none.
@@ -77,12 +119,9 @@ class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
             If ``False``, it is enough for ``offer_name`` to contain the saved name. An exact
             match is still preferred, then the longest saved name.
         """
-        node = self.get_node([self.name_type.generate_id(offer_name)], _raise=False)
-        if isinstance(node, self.name_type):
+        node = self.get_dynamic_node(self.name_type, offer_name)
+        if node is not None or fullmatch:
             return node
-
-        if fullmatch:
-            return None
 
         matches = [
             i
@@ -113,14 +152,6 @@ class OfferOverrides[IdNode: OfferIdNode, NameNode: OfferNameNode](
     :class:`OfferIdNode`, then a subclass of :class:`OfferNameNode`.
     """
 
-    def __init__(self) -> None:
-        super().__init__(
-            node_id='offer_overrides',
-            name=I18nString('Для отдельных лотов'),
-            description=I18nString('Настройки, которые заменяют общие для выбранных лотов.'),
-            metadata={'emoji': '🎯'},
-        )
-
     @property
     def id_type(self) -> type[IdNode]:
         """Type of the node with the settings of an offer identified by its ID."""
@@ -138,18 +169,14 @@ class OfferOverrides[IdNode: OfferIdNode, NameNode: OfferNameNode](
         :param save: Whether to save the settings to the source.
         :raises NodeDuplicateError: If there are already settings for this ID.
         """
-        node = await self.attach_node_with_hooks(self.id_type(str(offer_id)))
-        if save:
-            await self.save()
-        return node
+        return await self.add_dynamic_node(self.id_type, str(offer_id), save=save)
 
     def get_by_id(self, offer_id: int | str) -> IdNode | None:
         """Return the settings saved for an offer ID or ``None`` if there are none.
 
         :param offer_id: Offer ID. It is always compared exactly.
         """
-        node = self.get_node([self.id_type.generate_id(str(offer_id))], _raise=False)
-        return node if isinstance(node, self.id_type) else None
+        return self.get_dynamic_node(self.id_type, str(offer_id))
 
     def has_id(self, offer_id: int | str) -> bool:
         """Check whether there are settings for an offer ID.

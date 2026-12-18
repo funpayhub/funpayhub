@@ -13,7 +13,10 @@ class FirstResponseToOfferNode(Properties):
         super().__init__(
             node_id=node_id,
             name=name,
-            description=I18nString('Настройки ответа на первое сообщение для определенного лота.'),
+            description=I18nString(
+                'Настройки приветствия для этого лота. '
+                'Заменяют общие настройки из раздела «Приветствие».',
+            ),
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
                 PropertiesNodeMetaKeys.frontend_show_subnode_values: [
@@ -45,6 +48,17 @@ class FirstResponseOfferOverrides(
     OfferOverrides[FirstResponseToOfferIdNode, FirstResponseToOfferNameNode],
 ):
     dynamic_types = (FirstResponseToOfferIdNode, FirstResponseToOfferNameNode)
+
+    def __init__(self) -> None:
+        super().__init__(
+            node_id='offer_overrides',
+            name=I18nString('Для отдельных лотов'),
+            description=I18nString(
+                'Настройки приветствия для отдельных лотов. '
+                'Заменяют общие настройки из раздела «Приветствие».',
+            ),
+            metadata={'emoji': '🎯'},
+        )
 
 
 class FirstResponseProperties(Properties):

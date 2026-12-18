@@ -131,10 +131,12 @@ async def command_filter(
     if event.message.sender_id in [0, 500]:
         return False
 
-    if not event.message.text or event.message.text not in funpay_props.auto_response.subnodes:
+    if not event.message.text:
         return False
 
     node = funpay_props.auto_response.get_command_node(event.message.text)
+    if node is None:
+        return False
 
     if event.message.from_me and not node.react_on_me.value:
         return False
