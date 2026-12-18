@@ -14,7 +14,7 @@ from situation_examples import Situations, define_example_situations
 from hubplatform.app.app import AppState
 from expressions_examples import define_example_categories, register_example_expressions
 from hubplatform.telegram.ui import UIManager, MenuContext
-from hubplatform.logging.style import setup_logging
+from hubplatform.logging.setup import setup_logging
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 from hubplatform.expressions.manager import ExpressionsManager
 from hubplatform.app.components.telegram import TelegramComponent
