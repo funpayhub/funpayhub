@@ -99,7 +99,12 @@ class OffersRaiser:
     async def start(self, profile: ProfilePage) -> None:
         async with self._modifying_lock:
             self._running = True
-            logger.info(I18nString('Offers raiser has been started.'))
+            logger.info(
+                I18nString(
+                    'fp_component-logs-offers_raiser-started',
+                    'Offers raiser has been started.',
+                ),
+            )
             await self._sync(profile)
 
     async def update(self, profile: ProfilePage) -> None:
@@ -113,7 +118,12 @@ class OffersRaiser:
                 return
             self._running = False
             await self._stop_loops(*self._categories)
-            logger.info(I18nString('Offers raiser has been stopped.'))
+            logger.info(
+                I18nString(
+                    'fp_component-logs-offers_raiser-stopped',
+                    'Offers raiser has been stopped.',
+                ),
+            )
 
     async def _sync(self, profile: ProfilePage) -> None:
         raisable = await get_raisable_categories(profile, self._bot)
@@ -156,6 +166,7 @@ class OffersRaiser:
             except RateLimitExceededError:
                 logger.warning(
                     I18nString(
+                        'fp_component-logs-offers_raiser-429',
                         'A 429 error occurred while raising offers of category %s. '
                         'Waiting for %d seconds.',
                     ),
@@ -166,7 +177,13 @@ class OffersRaiser:
 
     async def _raising_loop(self, state: RaisingCategory) -> None:
         name = state.category.full_name
-        logger.info(I18nString('Offers raising loop for category %s has been started.'), name)
+        logger.info(
+            I18nString(
+                'fp_component-logs-offers_raiser-loop_started',
+                'Offers raising loop for category %s has been started.',
+            ),
+            name,
+        )
         try:
             while True:
                 state.next_raise_at = None
@@ -175,13 +192,19 @@ class OffersRaiser:
                         result = await self._raise_until_complete(state)
                 except UnauthorizedError:
                     logger.error(
-                        I18nString('Unable to raise offers of category %s: not authorized.'),
+                        I18nString(
+                            'fp_component-logs-offers_raiser-unable_to_raise-unauthorized',
+                            'Unable to raise offers of category %s: not authorized.',
+                        ),
                         name,
                     )
                     return
                 except FunPayServerError:
                     logger.warning(
-                        I18nString('A server error occurred while raising offers of category %s.'),
+                        I18nString(
+                            'fp_component-logs-offers_raiser-unable_to_raise-server_error',
+                            'A server error occurred while raising offers of category %s.',
+                        ),
                         name,
                     )
                     state.next_raise_at = time.time() + SERVER_ERROR_DELAY
@@ -190,6 +213,7 @@ class OffersRaiser:
                 except Exception:
                     logger.error(
                         I18nString(
+                            'fp_component-logs-offers_raiser-unable_to_raise-unexpected_error',
                             'An unexpected error occurred while raising offers of category %s.',
                         ),
                         name,
@@ -202,21 +226,33 @@ class OffersRaiser:
                 if not result.error:
                     state.last_raised_at = time.time()
                     logger.info(
-                        I18nString('Offers of category %s have been raised. Next try in %d.'),
+                        I18nString(
+                            'fp_component-logs-offers_raiser-raised',
+                            'Offers of category %s have been raised. Next try in %d.',
+                        ),
                         name,
                         wait,
                     )
                     self._propagate_raised_event(state)
                 else:
                     logger.info(
-                        I18nString('Unable to raise offers of category %s: need to wait for %d.'),
+                        I18nString(
+                            'fp_component-logs-offers_raiser-unable_to_raise-wait',
+                            'Unable to raise offers of category %s: need to wait for %d.',
+                        ),
                         name,
                         wait,
                     )
 
                 await asyncio.sleep(wait)
         except asyncio.CancelledError:
-            logger.info(I18nString('Offers raising loop for category %s has been stopped.'), name)
+            logger.info(
+                I18nString(
+                    'fp_component-logs-offers_raiser-loop_stopped',
+                    'Offers raising loop for category %s has been stopped.',
+                ),
+                name,
+            )
             raise
         finally:
             if self._categories.get(state.category.id) is state:

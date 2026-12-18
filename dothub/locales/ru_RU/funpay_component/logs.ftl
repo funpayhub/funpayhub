@@ -14,4 +14,13 @@ fp_component-logs-fp_auth_username = Имя пользователя: %s
 fp_component-logs-locale = Язык: %s
 fp_component-logs-cant_start_component_not_ready = FunPay компонент не готов к запуску.
 
-
+fp_component-logs-offers_raiser-started = Подниматор предложений запущен.
+fp_component-logs-offers_raiser-stopped = Подниматор предложений остановлен.
+fp_component-logs-offers_raiser-429 = Не удалось поднять предложения категории %s: слишком частые запросы. Ожидаю %d сек.
+fp_component-logs-offers_raiser-loop_started = Цикл поднятия предложений категории %s запущен.
+fp_component-logs-offers_raiser-loop_stopped = Цикл поднятия предложения категории %s остановлен.
+fp_component-logs-offers_raiser-unable_to_raise-unauthorized = Не удалось поднять предложения категории %s: аккаунт не авторизирован.
+fp_component-logs-offers_raiser-unable_to_raise-server_error = Не удалось поднять предложения категории %s: ошибка на стороне FunPay.
+fp_component-logs-offers_raiser-unable_to_raise-unexpected_error = Произошла непредвиденная ошибка при попытке поднять предложения категории %s.
+fp_component-logs-offers_raiser-raised = Предложения категории %s подняты! Следущая попытка через %d сек.
+fp_component-logs-offers_raiser-unable_to_raise-wait = Не удалось поднять предложения категории %s: необходимо подождать %d сек.
