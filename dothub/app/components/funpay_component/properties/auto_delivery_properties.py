@@ -4,17 +4,19 @@ from __future__ import annotations
 __all__ = ['AutoDeliveryNode', 'AutoDeliveryProperties']
 
 
-from typing import TYPE_CHECKING, Any
-
+from typing import TYPE_CHECKING
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
+from dothub.app.properties import DynamicNode, DynamicNodesMixin
 
 
-class AutoDeliveryNode(Properties):
+class AutoDeliveryNode(DynamicNode, Properties):
     if TYPE_CHECKING:
         parent: AutoDeliveryProperties | None
+
+    mark_key = '__auto_delivery_node__'
 
     def __init__(self, offer_name: str) -> None:
         super().__init__(
@@ -68,7 +70,8 @@ class AutoDeliveryNode(Properties):
         )
 
 
-class AutoDeliveryProperties(Properties):
+class AutoDeliveryProperties(DynamicNodesMixin, Properties):
+    dynamic_types = (AutoDeliveryNode, )
     def __init__(self) -> None:
         super().__init__(
             node_id='auto_delivery',
@@ -78,16 +81,13 @@ class AutoDeliveryProperties(Properties):
             metadata={'emoji': '📦'},
         )
 
-    async def load_from_dict(
-        self,
-        data_dict: dict[str, Any],
-        validate: bool = True,
-        run_hook: bool = False,
-    ) -> None:
-        for i in data_dict:
-            obj = AutoDeliveryNode(offer_name=i)
-            await obj.load_from_dict(data_dict[i], validate=validate, run_hook=run_hook)
-            self.attach_node(obj)
-
-    async def add_node(self, offer_name: str) -> AutoDeliveryNode:
+    async def add_auto_delivery_rule(self, offer_name: str) -> AutoDeliveryNode:
         return await self.attach_node_with_hooks(AutoDeliveryNode(offer_name))
+
+    def get_auto_delivery_rule_node(self, offer_name: str) -> AutoDeliveryNode | None:
+        key = AutoDeliveryNode.generate_id(offer_name)
+        node = self.get_node([key], _raise=False)
+
+        if not isinstance(node, AutoDeliveryNode):
+            return None
+        return node

@@ -1,24 +1,40 @@
 from __future__ import annotations
 
 
-__all__ = ['OnSaleConfirmation']
+__all__ = [
+    'OnSaleConfirmation',
+    'SaleConfirmationNode',
+    'SaleConfirmationToOfferNode',
+]
+
+from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
+from dothub.app.properties import DynamicNode
 
-class OnSaleConfirmation(Properties):
-    def __init__(self) -> None:
+from .offer_overrides import OfferOverrides
+
+
+class SaleConfirmationNode(Properties):
+    def __init__(
+        self,
+        node_id: str,
+        name: str,
+        description: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(
-            node_id='on_sale_confirmation',
-            name=I18nString('Подтверждение заказа'),
-            description='Настройки действий связанных с подтверждением заказа.',
+            node_id=node_id,
+            name=name,
+            description=description,
             metadata={
-                'emoji': '✅',
                 PropertiesNodeMetaKeys.frontend_show_subnode_values: [
                     ['response_text'],
                 ],
+                **(metadata or {}),
             },
         )
 
@@ -44,3 +60,33 @@ class OnSaleConfirmation(Properties):
                 metadata={'emoji': '📝'},
             ),
         )
+
+
+class SaleConfirmationToOfferNode(DynamicNode, SaleConfirmationNode):
+    mark_key = '__offer'
+
+    def __init__(self, offer_id: str | int) -> None:
+        super().__init__(
+            node_id=str(offer_id),
+            name=str(offer_id),
+            description=I18nString(
+                'Настройки действий при подтверждении заказа для определенного лота',
+            ),
+            metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
+        )
+
+
+class SaleConfirmationOfferOverrides(OfferOverrides[SaleConfirmationToOfferNode]):
+    dynamic_types = (SaleConfirmationToOfferNode,)
+
+
+class OnSaleConfirmation(SaleConfirmationNode):
+    def __init__(self) -> None:
+        super().__init__(
+            node_id='on_sale_confirmation',
+            name=I18nString('Подтверждение заказа'),
+            description='Настройки действий связанных с подтверждением заказа.',
+            metadata={'emoji': '✅'},
+        )
+
+        self.offer_overrides = self.attach_node(SaleConfirmationOfferOverrides())

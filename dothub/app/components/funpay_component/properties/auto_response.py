@@ -6,16 +6,17 @@ __all__ = [
     'CommandNode',
 ]
 
-from typing import Any
-from types import MappingProxyType
-
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from hubplatform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
 from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
 
+from dothub.app.properties import DynamicNode, DynamicNodesMixin
 
-class CommandNode(Properties):
+
+class CommandNode(DynamicNode, Properties):
+    mark_key = '__command_node__'
+
     def __init__(self, command: str) -> None:
         super().__init__(
             node_id=command,
@@ -104,7 +105,9 @@ class CommandNode(Properties):
         )
 
 
-class AutoResponseProperties(Properties):
+class AutoResponseProperties(DynamicNodesMixin, Properties):
+    dynamic_types = (CommandNode,)
+
     def __init__(self) -> None:
         super().__init__(
             node_id='auto_response',
@@ -114,26 +117,13 @@ class AutoResponseProperties(Properties):
             metadata={'emoji': '💬'},
         )
 
-    @property
-    def entries(self) -> MappingProxyType[str, CommandNode]:
-        return super().entries  # type: ignore
-
-    async def load_from_dict(
-        self,
-        data_dict: dict[str, Any],
-        validate: bool = True,
-        run_hook: bool = False,
-    ) -> None:
-        for i in data_dict:
-            obj = CommandNode(command=i)
-            await obj.load_from_dict(data_dict[i], validate=validate, run_hook=run_hook)
-            self.attach_node(obj)
-
     async def add_command_node(self, command: str) -> CommandNode:
-        obj = CommandNode(command)
-        return await self.attach_node_with_hooks(obj)
+        return await self.attach_node_with_hooks(CommandNode(command))
 
-    def get_command_node(self, command: str) -> CommandNode:
-        if command not in self._subnodes or not isinstance(self._subnodes[command], CommandNode):
-            raise KeyError(f'Command {command} not found.')
-        return self._subnodes[command]
+    def get_command_node(self, command: str) -> CommandNode | None:
+        key = CommandNode.generate_id(command)
+        node = self.get_node([key], _raise=False)
+
+        if not isinstance(node, CommandNode):
+            return None
+        return node
