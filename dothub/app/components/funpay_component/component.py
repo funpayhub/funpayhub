@@ -13,6 +13,7 @@ from funpaybotengine import Bot, Router, Dispatcher
 from hubplatform.app import HubPlatformApp
 from hubplatform.i18n import I18nString
 from hubplatform.app.context import AppContext
+from funpaybotengine.exceptions import BotUnauthenticatedError
 from funpaybotengine.types.pages import ProfilePage
 from hubplatform.app.dispatching import Dispatcher as ComponentDispatcher
 from hubplatform.app.app_component import HubPlatformAppComponent
@@ -97,14 +98,22 @@ class FunPayComponent(HubPlatformAppComponent):
         self._component_router.attach_router(offers_raiser_router)
 
     async def setup(self, app: HubPlatformApp) -> None:
-        logger.info(I18nString('Setting up component...'))
-        logger.info(I18nString('Setting up properties...'))
+        logger.info(
+            I18nString('fp_component-logs-setting_up_component', 'Setting up component...'),
+        )
+        logger.info(
+            I18nString('fp_component-logs-setting_up_properties', 'Setting up properties...'),
+        )
         app.properties.attach_node(self._properties)
 
-        logger.info(I18nString('Loading first response cache...'))
+        logger.info(
+            I18nString('fp_component-logs-loading_greetings_cache', 'Loading greetings cache...'),
+        )
         await self._first_response_cache.load()
 
-        logger.info(I18nString('Setting up context...'))
+        logger.info(
+            I18nString('fp_component-logs-setting_up_context', 'Setting up context...'),
+        )
         self._setup_context(app.app_context)
         self._dispatcher._event_context = app.app_context
         self._dispatcher._event_context_proxy = MappingProxyType(self._dispatcher._event_context)
@@ -113,42 +122,82 @@ class FunPayComponent(HubPlatformAppComponent):
             self._component_dispatcher._event_context,
         )
 
-        logger.info(I18nString('Setting up app event handlers...'))
+        logger.info(
+            I18nString(
+                'fp_component-logs-setting_up_handlers',
+                'Setting up app event handlers...',
+            ),
+        )
         app.router.on_parameter_value_changed(
             lambda parameter, funpay_props: parameter is funpay_props.auto_raise,
             name='app:funpay_component:toggle_auto_raise',
         )(on_auto_raise_toggled)
 
-        logger.info(I18nString('Setting up expressions...'))
+        logger.info(
+            I18nString('fp_component-logs-setting_up_expressions', 'Setting up expressions...'),
+        )
         component_manager = get_funpay_component_expressions_manager()
         app.expressions_manager.merge_from(component_manager)
 
-        logger.info(I18nString('Setting up telegram extension...'))
+        logger.info(
+            I18nString(
+                'fp_component-logs-setting_up_telegram_extension',
+                'Setting up telegram extension...',
+            ),
+        )
         app.add_component_extension('hubplatform.telegram', TELEGRAM_COMPONENT_EXTENSION)
 
-        logger.info(I18nString('Checking golden_key...'))
+        logger.info(I18nString('fp_component-logs-checking_golden_key', 'Checking golden_key...'))
         await self._check_golden_key()
 
     async def _check_golden_key(self) -> None:
         try:
             await self._bot.update()
+        except BotUnauthenticatedError:
+            logger.warning(
+                I18nString(
+                    'fp_component-logs-auth_failed_invalid_golden_key',
+                    'FunPay authentication failed: invalid golden key.',
+                ),
+            )
+            self._state = FunPayComponentState.NOT_AUTHENTICATED
+            return
         except Exception:
             logger.error(
-                I18nString('An error occurred while checking golden key.'),
+                I18nString(
+                    'fp_component-logs-error_while_checking_golden_key',
+                    'An error occurred while checking golden key.',
+                ),
                 exc_info=True,
             )
             self._state = FunPayComponentState.GOLDEN_KEY_CHECK_FAILED
             return
 
         if self._bot.userid == -1:
-            logger.warning(I18nString('FunPay authentication failed: invalid golden key.'))
+            logger.warning(
+                I18nString(
+                    'fp_component-logs-auth_failed_invalid_golden_key',
+                    'FunPay authentication failed: invalid golden key.',
+                ),
+            )
             self._state = FunPayComponentState.NOT_AUTHENTICATED
             return
 
-        logger.info(I18nString('FunPay successfully authenticated!.'))
-        logger.info(I18nString('User ID: %d'), self._bot.userid)
-        logger.info(I18nString('User name: %s'), self._bot.username)
-        logger.info(I18nString('Locale: %s'), self._bot.locale.name)
+        logger.info(
+            I18nString(
+                'fp_component-logs-fp_auth_succeeded',
+                'FunPay successfully authenticated!',
+            ),
+        )
+        logger.info(
+            I18nString('fp_component-logs-fp_auth_userid', 'User ID: %d'),
+            self._bot.userid,
+        )
+        logger.info(
+            I18nString('fp_component-logs-fp_auth_username', 'Username: %s'),
+            self._bot.username,
+        )
+        logger.info(I18nString('fp_component-logs-locale', 'Locale: %s'), self._bot.locale.name)
         self._state = FunPayComponentState.READY
 
     def _setup_context(self, ctx: AppContext) -> None:
@@ -167,7 +216,12 @@ class FunPayComponent(HubPlatformAppComponent):
 
     async def _run(self) -> None:
         if self._state is not FunPayComponentState.READY:
-            logger.warning(I18nString('Cannot start FunPay component: not ready.'))
+            logger.warning(
+                I18nString(
+                    'fp_component-logs-cant_start_component_not_ready',
+                    'Cannot start FunPay component: not ready.',
+                ),
+            )
             return
 
         self._state = FunPayComponentState.RUNNING
