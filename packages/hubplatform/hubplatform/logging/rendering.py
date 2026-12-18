@@ -141,18 +141,6 @@ class Painter:
         end = f'\033[K{RESET}' if fill else RESET
         return f'{start}{text.replace(RESET, RESET + start)}{end}'
 
-    def fill_row(self, text: str, bg: RGB) -> str:
-        """Returns ``text`` followed by the rest of its terminal row in a background color.
-
-        Unlike :meth:`with_background`, ``text`` itself keeps its own style and has no background.
-
-        :param text: A single line of text, possibly with escape sequences from this painter.
-        :param bg: The background color.
-        """
-        if not self.enabled:
-            return text
-        return f'{text}{self._mapper.bg(*bg)}\033[K{RESET}'
-
     def gray(self, text: str) -> str:
         """Returns ``text`` in gray.
 

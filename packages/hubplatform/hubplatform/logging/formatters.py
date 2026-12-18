@@ -172,10 +172,10 @@ class TTYFormatter(_BaseFormatter):
             blocks = [self._with_background(record, self._line(record, message, count=1))]
             if exception is not None:
                 frame = render_exception(exception, self._painter, terminal_width())
-                blocks.append(self._fill_after(record, frame))
+                blocks.append(self._with_background(record, frame))
             if record.stack_info:
                 stack = self._painter.paint(sanitize(record.stack_info), dim=True)
-                blocks.append(self._fill_after(record, stack))
+                blocks.append(self._with_background(record, stack))
             return '\n'.join(blocks)
 
         key = (
@@ -236,10 +236,11 @@ class TTYFormatter(_BaseFormatter):
         return colors[0] if self._painter.depth is ColorDepth.TRUECOLOR else colors[1]
 
     def _with_background(self, record: logging.LogRecord, line: str) -> str:
-        """Colors the background of the whole line by the level, if the terminal can show it.
+        """Colors the background of the whole text by the level, if the terminal can show it.
 
-        Lines that end exactly at the right edge of the terminal are not extended to the end
-        of the row: erasing to the end of the row there could erase the last character.
+        ``line`` may have several lines (a message, an exception frame). Lines that end exactly
+        at the right edge of the terminal are not extended to the end of the row: erasing to
+        the end of the row there could erase the last character.
         """
         background = self._background(record)
         if background is None:
@@ -249,24 +250,6 @@ class TTYFormatter(_BaseFormatter):
         return '\n'.join(
             self._painter.with_background(part, background, fill=_can_fill(part, columns))
             for part in line.split('\n')
-        )
-
-    def _fill_after(self, record: logging.LogRecord, block: str) -> str:
-        """Colors the rest of every row of ``block`` with the background of the record.
-
-        The text of the block itself keeps its own colors and has no background. Rows that
-        end exactly at the right edge of the terminal are left as they are, for the reason
-        described in :meth:`_with_background`. Rows longer than the terminal wrap, and the
-        last of their rows is filled.
-        """
-        background = self._background(record)
-        if background is None:
-            return block
-
-        columns = terminal_width()
-        return '\n'.join(
-            self._painter.fill_row(line, background) if _can_fill(line, columns) else line
-            for line in block.split('\n')
         )
 
     def _level(self, record: logging.LogRecord) -> str:
@@ -313,7 +296,7 @@ class ColoredTTYFormatter(TTYFormatter):
     for warnings, red for errors and critical messages, and none for debug. The background
     is extended to the end of the row with the "erase to end of line" sequence, so the
     terminal must fill erased cells with the current background color (most do).
-    An exception frame has no background itself, but the space to the right of it has.
+    The exception frame and the stack have it as well.
 
     :param translator: Translator for translatable messages.
     :param color_depth: How many colors the terminal supports. Colors are reduced to it.
