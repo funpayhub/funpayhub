@@ -8,7 +8,7 @@ __all__ = [
 
 from typing import TYPE_CHECKING, Any
 from dataclasses import replace, dataclass
-from collections.abc import Mapping, Callable, Sequence
+from collections.abc import Mapping, Callable, Iterable, Sequence
 
 from eventry.asyncio import Event
 from eventry.asyncio.handler_manager.base import HandlerManagerAnyType
@@ -17,7 +17,7 @@ from ..syntax import Call, StringWithCalls, call_decoder
 from ..traits import Trait, TraitsContainer
 from .category import ExpressionsCategoryNode
 from .envelope import ExpressionEnvelope
-from .situation import SituationsGraph
+from .situation import SituationNode, SituationsGraph
 from ..fragments import Fragment, EvaluatedPart, fragment_to_text
 from ..definition import (
     Expression,
@@ -115,8 +115,18 @@ class ExpressionsManager:
         expression: Expression | ExpressionDefinition,
         call_key: str,
         category: tuple[str, ...] | list[str] = (),
-        situation: str | None = None,
+        situations: str | Iterable[str] | None = None,
     ) -> None:
+        """Registers an expression under ``call_key``.
+
+        :param expression: An expression decorated with :func:`expression`, or its definition.
+        :param call_key: The name the expression is called by.
+        :param category: Path of the category to show the expression in.
+        :param situations: ID of the situation the expression is available in, or IDs of
+            several. ``None`` is the root situation.
+        :raises ValueError: If ``situations`` is empty, or if an expression with the same
+            requirements is already registered under ``call_key``.
+        """
         definition = extract_expression_definition(expression)
         registered = self._expressions.setdefault(call_key, {})
         if definition.requirements in registered:
@@ -129,26 +139,69 @@ class ExpressionsManager:
             expression=definition,
             call_key=call_key,
             category=self._categories_tree.create_node(category) if category else None,
-            situation=(
-                self._situations_graph.create_situation(situation)
-                if situation is not None
-                else self._situations_graph.root
-            ),
+            situations=self._create_situations(situations),
         )
+
+    def add_situations(
+        self,
+        expression: Expression | ExpressionDefinition,
+        call_key: str,
+        situations: str | Iterable[str],
+    ) -> None:
+        """Makes a registered expression available in more situations.
+
+        The registration is replaced with a copy that has the new situations after the
+        existing ones. Situations it already has are skipped, so calling this twice with the
+        same situations changes nothing. An envelope obtained earlier is not updated: get
+        it again with :meth:`get_registrations`.
+
+        :param expression: The expression that was registered under ``call_key``.
+        :param call_key: The name the expression is registered under.
+        :param situations: ID of a situation or IDs of several.
+        :raises ValueError: If ``situations`` is empty, or if ``expression`` is not registered
+            under ``call_key``.
+        """
+        definition = extract_expression_definition(expression)
+        envelope = self._expressions.get(call_key, {}).get(definition.requirements)
+        if envelope is None or envelope.expression is not definition:
+            raise ValueError(
+                f'Expression {call_key!r} with requirements '
+                f'({self._names(definition.requirements)}) is not registered.'
+            )
+
+        if isinstance(situations, str):
+            situations = (situations,)
+        new = self._create_situations(situations)
+        known = set(envelope.situations)
+        self._expressions[call_key][definition.requirements] = replace(
+            envelope,
+            situations=(*envelope.situations, *(i for i in new if i not in known)),
+        )
+
+    def _create_situations(self, ids: str | Iterable[str] | None) -> tuple[SituationNode, ...]:
+        if ids is None:
+            return (self._situations_graph.root,)
+        if isinstance(ids, str):
+            ids = (ids,)
+
+        unique = tuple(dict.fromkeys(ids))
+        if not unique:
+            raise ValueError('An expression must be registered in at least one situation.')
+        return tuple(self._situations_graph.create_situation(i) for i in unique)
 
     def register[T: Expression | ExpressionDefinition](
         self,
         *,
         call_key: str,
         category: tuple[str, ...] | list[str] = (),
-        situation: str | None = None,
+        situations: str | Iterable[str] | None = None,
     ) -> Callable[[T], T]:
         def inner(expr: T) -> T:
             self.add_expression(
                 expression=expr,
                 call_key=call_key,
                 category=category,
-                situation=situation,
+                situations=situations,
             )
             return expr
 
@@ -283,10 +336,12 @@ class ExpressionsManager:
                     if requirements not in own:
                         own[requirements] = envelope
                         merged.append((call_key, requirements, envelope))
-                    elif (
-                        own[requirements].expression is not envelope.expression
-                        and not skip_existing_expressions
-                    ):
+                    elif own[requirements].expression is envelope.expression:
+                        union = self._with_situations_of(own[requirements], envelope)
+                        if union is not own[requirements]:
+                            own[requirements] = union
+                            merged.append((call_key, requirements, union))
+                    elif not skip_existing_expressions:
                         raise RuntimeError(
                             f'Expression {call_key!r} with requirements '
                             f'({self._names(requirements)}) is already registered.'
@@ -321,8 +376,8 @@ class ExpressionsManager:
         self._expressions = expressions
 
     def _relink(self, envelope: ExpressionEnvelope) -> ExpressionEnvelope:
-        """A copy of ``envelope`` from another manager, linked to this manager's situation and
-        category with the same ID and path."""
+        """A copy of ``envelope`` from another manager, linked to this manager's situations and
+        category with the same IDs and path."""
         category = envelope.category
         if category is not None:
             category = (
@@ -332,9 +387,24 @@ class ExpressionsManager:
             )
         return replace(
             envelope,
-            situation=self._situations_graph.create_situation(envelope.situation.id),
+            situations=self._create_situations(i.id for i in envelope.situations),
             category=category,
         )
+
+    @staticmethod
+    def _with_situations_of(
+        envelope: ExpressionEnvelope, other: ExpressionEnvelope
+    ) -> ExpressionEnvelope:
+        """``envelope`` with the situations of ``other`` added to its own.
+
+        Situations are compared by ID, as they may belong to different managers. If
+        ``other`` adds nothing, ``envelope`` itself is returned.
+        """
+        known = {i.id for i in envelope.situations}
+        added = tuple(i for i in other.situations if i.id not in known)
+        if not added:
+            return envelope
+        return replace(envelope, situations=(*envelope.situations, *added))
 
     @staticmethod
     def _names(requirements: Requirements) -> str:

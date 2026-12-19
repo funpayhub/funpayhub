@@ -12,5 +12,7 @@ from .situation import SituationNode
 class ExpressionEnvelope:
     expression: ExpressionDefinition
     call_key: str
-    situation: SituationNode
+    situations: tuple[SituationNode, ...]
+    """Situations the expression is registered in, without duplicates. Not empty."""
+
     category: ExpressionsCategoryNode | None = None

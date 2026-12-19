@@ -154,15 +154,20 @@ def available_expressions(
 ) -> dict[str, ExpressionEnvelope]:
     """Expressions available in ``situation``, by call key.
 
-    A registration is available if its situation is in the linearization of ``situation``. If
-    several registrations of a call key are, the one whose situation comes first in it wins.
+    A registration is available if any of its situations is in the linearization of
+    ``situation``. If several registrations of a call key are, the one with the situation that
+    comes first in it wins.
     """
     order = {node: index for index, node in enumerate(situation.linearization)}
+
+    def position(envelope: ExpressionEnvelope) -> int:
+        return min((order[i] for i in envelope.situations if i in order), default=len(order))
+
     result: dict[str, ExpressionEnvelope] = {}
     for call_key in sorted(manager.call_keys):
-        candidates = [i for i in manager.get_registrations(call_key) if i.situation in order]
+        candidates = [i for i in manager.get_registrations(call_key) if position(i) < len(order)]
         if candidates:
-            result[call_key] = min(candidates, key=lambda i: order[i.situation])
+            result[call_key] = min(candidates, key=position)
     return result
 
 

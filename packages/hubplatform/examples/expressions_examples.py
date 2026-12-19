@@ -229,7 +229,7 @@ def register_example_expressions(manager: ExpressionsManager) -> None:
 
     add(now, 'now')
     add(greeting, 'greeting')
-    add(user_greeting, 'greeting', situation=Situations.NEW_MESSAGE)
+    add(user_greeting, 'greeting', situations=Situations.NEW_MESSAGE)
 
     add(upper, 'upper', category=('text',))
     add(lower, 'lower', category=('text',))
@@ -245,10 +245,10 @@ def register_example_expressions(manager: ExpressionsManager) -> None:
     add(randint, 'randint', category=('random',))
     add(choice, 'choice', category=('random',))
 
-    add(username, 'username', category=('user',), situation=Situations.NEW_MESSAGE)
-    add(user_id, 'user_id', category=('user',), situation=Situations.NEW_MESSAGE)
-    add(message_text, 'message', category=('message',), situation=Situations.NEW_MESSAGE)
+    add(username, 'username', category=('user',), situations=Situations.NEW_MESSAGE)
+    add(user_id, 'user_id', category=('user',), situations=Situations.NEW_MESSAGE)
+    add(message_text, 'message', category=('message',), situations=Situations.NEW_MESSAGE)
 
-    add(order_id, 'order_id', category=('order',), situation=Situations.NEW_ORDER)
-    add(order_title, 'order_title', category=('order',), situation=Situations.NEW_ORDER)
-    add(OrderPrice, 'order_price', category=('order',), situation=Situations.NEW_ORDER)
+    add(order_id, 'order_id', category=('order',), situations=Situations.NEW_ORDER)
+    add(order_title, 'order_title', category=('order',), situations=Situations.NEW_ORDER)
+    add(OrderPrice, 'order_price', category=('order',), situations=Situations.NEW_ORDER)
