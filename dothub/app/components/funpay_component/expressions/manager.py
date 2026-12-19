@@ -6,7 +6,9 @@ from funpaybotengine.dispatching import (
     NewSale,
     NewReview,
     NewMessage,
+    ReviewEvent,
     ReviewChanged,
+    OrderRelatedEvent,
     SaleStatusChanged,
 )
 from hubplatform.expressions.manager import ExpressionsManager
@@ -29,7 +31,7 @@ async def funpay_message_trait(event: NewMessage) -> FunPayMessageTrait:
 
 
 @_mgr.traits_provider(
-    lambda event: isinstance(event, (NewSale, SaleStatusChanged)),
+    lambda event: isinstance(event, OrderRelatedEvent),
     name='FunPayOrderTrait provider',
 )
 async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderTrait:
@@ -37,7 +39,7 @@ async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderT
 
 
 @_mgr.traits_provider(
-    lambda event: isinstance(event, (NewReview, ReviewChanged)),
+    lambda event: isinstance(event, ReviewEvent),
     name='FunPayReviewTrait provider',
 )
 async def funpay_review_trait(event: NewReview | ReviewChanged) -> FunPayReviewTrait:

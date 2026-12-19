@@ -9,6 +9,14 @@ from hubplatform.expressions.manager.category import ExpressionsCategoryInfo
 
 _mgr = ExpressionsManager()
 
+_mgr.categories_tree.define_node(
+    ['app.profile_info'],
+    info=ExpressionsCategoryInfo(
+        name='Данные профиля',
+        description='Выражения, которые подставляют данные профилей разных интеграций.',
+    ),
+)
+
 
 _mgr.categories_tree.define_node(
     ['app.text'],
@@ -33,6 +41,24 @@ _mgr.categories_tree.define_node(
         name='Разное',
         description='Выражения, которые не относятся к другим категориям: '
         'случайный выбор, приветствие, время и дата.',
+    ),
+)
+
+_mgr.categories_tree.define_node(
+    ['app.event_info'],
+    info=ExpressionsCategoryInfo(
+        name='Данные событий',
+        description='Выражения, которые подставляют данные о разных событиях: '
+        'данные о заказе, данные об отзыве и т.д.',
+    ),
+)
+
+_mgr.categories_tree.define_node(
+    ['app.attachments'],
+    info=ExpressionsCategoryInfo(
+        name='Вложения',
+        description='Выражения, которые позволяют прикреплять к сообщениям медиа: '
+        'изображения, аудио и пр.',
     ),
 )
 
