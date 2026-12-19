@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import html
-from typing import TYPE_CHECKING
+import asyncio
+from typing import TYPE_CHECKING, Any
 
+from aiohttp import ClientTimeout
+from aiogram.types import InputMediaPhoto, BufferedInputFile, InputRichMessageMedia
 from hubplatform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -13,6 +16,7 @@ from hubplatform.telegram.ui import (
     MenuBuildingState,
 )
 from hubplatform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
+from funpaybotengine.client.session.aiohttp_session import AioHttpSession
 from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
@@ -25,6 +29,7 @@ lazy from dothub.app.components.funpay_component.component import FunPayComponen
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import UpdateProfile
+from .profile_card import render_profile_card
 
 
 if TYPE_CHECKING:
@@ -33,6 +38,47 @@ if TYPE_CHECKING:
     from funpaybotengine.types.common import MoneyValue
 
     from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
+
+
+PROFILE_CARD_MEDIA_ID = 'funpay_profile_card'
+
+_profile_card: tuple[tuple[Any, ...], bytes] | None = None
+"""The last drawn profile card: ``(profile fields drawn on it, PNG)``."""
+
+
+async def _profile_card_png(profile: ProfilePage, bot: Bot) -> bytes:
+    """Returns the profile card, drawing it again only if the profile has changed."""
+    global _profile_card
+
+    header = profile.header
+    key = (
+        profile.username,
+        profile.user_id,
+        profile.avatar_url,
+        profile.registration_date_text,
+        profile.rating,
+        header.balance,
+        header.sales,
+        header.purchases,
+    )
+    if _profile_card is not None and _profile_card[0] == key:
+        return _profile_card[1]
+
+    avatar = None
+    if isinstance(bot.session, AioHttpSession):  # reuses the bot's proxy
+        try:
+            async with (
+                await bot.session.session() as http,
+                http.get(profile.avatar_url, timeout=ClientTimeout(total=10)) as response,
+            ):
+                response.raise_for_status()
+                avatar = await response.read()
+        except Exception:
+            logger.warning('Unable to download FunPay avatar for the profile card.', exc_info=True)
+
+    png = await asyncio.to_thread(render_profile_card, profile, avatar)
+    _profile_card = key, png
+    return png
 
 
 def _format_money(money: MoneyValue | None) -> str:
@@ -59,19 +105,37 @@ async def _count_categories(profile: ProfilePage, bot: Bot) -> tuple[int, int]:
     return len(categories), len(subcategories)
 
 
-async def _profile_text(funpay_component: FunPayComponent) -> str:
+async def _add_profile(menu: MenuSpec, funpay_component: FunPayComponent) -> None:
+    """Adds the profile card and the profile table to the menu body."""
     state = funpay_component.state
     if state is FunPayComponentState.NOT_AUTHENTICATED:
-        return '<p>🔴 Не удалось войти в аккаунт: неверный golden key</p>'
+        menu.body_text = '<p>🔴 Не удалось войти в аккаунт: неверный golden key</p>'
+        return
     if state is FunPayComponentState.GOLDEN_KEY_CHECK_FAILED:
-        return '<p>⚠️ Не удалось подключиться к FunPay</p>'
+        menu.body_text = '<p>⚠️ Не удалось подключиться к FunPay</p>'
+        return
 
     try:
         profile = await funpay_component.profile()
         categories, subcategories = await _count_categories(profile, funpay_component.bot)
     except Exception:
         logger.error('Unable to get profile for FunPay component menu.', exc_info=True)
-        return '<p>❌ Не удалось получить профиль FunPay</p>'
+        menu.body_text = '<p>❌ Не удалось получить профиль FunPay</p>'
+        return
+
+    card = ''
+    try:
+        png = await _profile_card_png(profile, funpay_component.bot)
+    except Exception:
+        logger.error('Unable to draw FunPay profile card.', exc_info=True)
+    else:
+        card = f'<img src="tg://photo?id={PROFILE_CARD_MEDIA_ID}"/>'
+        menu.media.append(
+            InputRichMessageMedia(
+                id=PROFILE_CARD_MEDIA_ID,
+                media=InputMediaPhoto(media=BufferedInputFile(png, 'profile_card.png')),
+            ),
+        )
 
     header = profile.header
     user_id = header.user_id if header.user_id is not None else funpay_component.bot.userid
@@ -79,7 +143,8 @@ async def _profile_text(funpay_component: FunPayComponent) -> str:
     profile_url = f'https://funpay.com/users/{user_id}/'
     sales = header.sales if header.sales is not None else '—'
 
-    return (
+    menu.body_text = (
+        f'{card}'
         '<table bordered compact>'
         f'<tr><td>👤 Аккаунт</td><td><a href="{profile_url}">{username}</a></td></tr>'
         f'<tr><td>🪪 ID</td><td><a href="{profile_url}">{user_id}</a></td></tr>'
@@ -102,7 +167,7 @@ async def funpay_component_menu(
 ) -> MenuBuildingSpec:
     menu = MenuSpec()
     menu.header_text = '<h2>🔷 FunPay</h2>'
-    menu.body_text = await _profile_text(funpay_component)
+    await _add_profile(menu, funpay_component)
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(

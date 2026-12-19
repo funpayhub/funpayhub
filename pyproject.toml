@@ -10,6 +10,7 @@ dependencies = [
     "funpaybotengine==0.11.0rc3",
     "hubplatform",
     "packaging~=25.0",
+    "pillow~=13.0",
 ]
 
 authors = [
@@ -116,7 +117,7 @@ launcher-protocol = 1
 
 [tool.uv.sources.hubplatform]
 git = "https://github.com/funpayhub/platform"
-rev = "53bf22aacd716e5c598c8ccc6e926de103408fa1"
+rev = "fa00ca068324404f2cb9cf7989245d2c86d168e3"
 subdirectory = "packages/hubplatform"
 
 
