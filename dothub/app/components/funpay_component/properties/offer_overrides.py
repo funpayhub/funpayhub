@@ -86,7 +86,7 @@ class OfferNameNode(DynamicNode):
         super().__init__(offer_name, name=offer_name, **kwargs)
 
 
-class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
+class OffersByName[NameNode_T: OfferNameNode](DynamicNodesMixin):
     """Adds the settings of offers that are identified by their name to a node.
 
     Put it before the class of the node::
@@ -97,12 +97,12 @@ class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
     """
 
     @property
-    def name_type(self) -> type[NameNode]:
+    def name_type(self) -> type[NameNode_T]:
         """Type of the node with the settings of offers identified by their name."""
         node_type = next(i for i in self.dynamic_types if issubclass(i, OfferNameNode))
-        return cast('type[NameNode]', node_type)
+        return node_type
 
-    async def add_by_name(self, offer_name: str, save: bool = True) -> NameNode:
+    async def add_by_name(self, offer_name: str, save: bool = True) -> NameNode_T:
         """Create the settings of offers with the given name.
 
         :param offer_name: Offer name or a part of it.
@@ -111,7 +111,7 @@ class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
         """
         return await self.add_dynamic_node(self.name_type, offer_name, save=save)
 
-    def get_by_name(self, offer_name: str, *, fullmatch: bool = True) -> NameNode | None:
+    def get_by_name(self, offer_name: str, *, fullmatch: bool = True) -> NameNode_T | None:
         """Return the settings saved for an offer name or ``None`` if there are none.
 
         :param offer_name: Offer name.
@@ -139,8 +139,8 @@ class OffersByName[NameNode: OfferNameNode](DynamicNodesMixin):
         return self.get_by_name(offer_name, fullmatch=fullmatch) is not None
 
 
-class OfferOverrides[IdNode: OfferIdNode, NameNode: OfferNameNode](
-    OffersByName[NameNode],
+class OfferOverrides[IdNode_T: OfferIdNode, NameNode_T: OfferNameNode](
+    OffersByName[NameNode_T],
     Properties,
 ):
     """Settings of specific offers that replace the general settings of the parent node.
@@ -153,16 +153,16 @@ class OfferOverrides[IdNode: OfferIdNode, NameNode: OfferNameNode](
     """
 
     @property
-    def id_type(self) -> type[IdNode]:
+    def id_type(self) -> type[IdNode_T]:
         """Type of the node with the settings of an offer identified by its ID."""
-        return cast('type[IdNode]', self.dynamic_types[0])
+        return cast('type[IdNode_T]', self.dynamic_types[0])
 
     @property
     def has_offers(self) -> bool:
         """Whether at least one offer has its own settings."""
         return bool(self.persistent_subnodes)
 
-    async def add_by_id(self, offer_id: int | str, save: bool = True) -> IdNode:
+    async def add_by_id(self, offer_id: int | str, save: bool = True) -> IdNode_T:
         """Create the settings of an offer with the given ID.
 
         :param offer_id: Offer ID.
@@ -171,7 +171,7 @@ class OfferOverrides[IdNode: OfferIdNode, NameNode: OfferNameNode](
         """
         return await self.add_dynamic_node(self.id_type, str(offer_id), save=save)
 
-    def get_by_id(self, offer_id: int | str) -> IdNode | None:
+    def get_by_id(self, offer_id: int | str) -> IdNode_T | None:
         """Return the settings saved for an offer ID or ``None`` if there are none.
 
         :param offer_id: Offer ID. It is always compared exactly.

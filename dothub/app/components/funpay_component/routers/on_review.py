@@ -26,7 +26,7 @@ from ._utils import send_response
 from ..futures import create_futures, resolve_futures
 
 
-r = router = Router('app:funpay_component:on_review')
+r = router = Router('app:on_review')
 
 
 CHAT_REPLY_GENERATED = 'app:funpay_component:review_reply:in_chat:generated_response'

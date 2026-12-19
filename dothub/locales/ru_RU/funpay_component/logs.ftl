@@ -24,3 +24,10 @@ fp_component-logs-offers_raiser-unable_to_raise-server_error = Не удалос
 fp_component-logs-offers_raiser-unable_to_raise-unexpected_error = Произошла непредвиденная ошибка при попытке поднять предложения категории %s.
 fp_component-logs-offers_raiser-raised = Предложения категории %s подняты! Следущая попытка через %d сек.
 fp_component-logs-offers_raiser-unable_to_raise-wait = Не удалось поднять предложения категории %s: необходимо подождать %d сек.
+
+fp_component-on_sale_confirmation-detected = Проверяю, возможно ли отправить сообщение пользователю %s в ответ на подтверждение заказа %s (%s).
+fp_component-on_sale_confirmation-override_disabled = Нашел настройки приветствия для лота %s, но в них отключено приветствие. Сообщение не отправлено.
+fp_component-on_sale_confirmation-override_found = Нашел настройки приветствия для лота %s.
+fp_component-on_sale_confirmation-using_default = Не нашел отдельные настройки, которые бы подошли к лоту %s. Использую настройки по умолчанию.
+fp_component-on_sale_confirmation-disabled = Не нашел отдельные настройки, которые бы подошли к лоту %s, а настройки по умолчанию отключены. Сообщение не отправлено.
+fp_component-on_sale_confirmation-done = Сообщение в ответ на подтверждение заказа отправлено.
