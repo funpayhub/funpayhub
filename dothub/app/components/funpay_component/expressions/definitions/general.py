@@ -19,7 +19,7 @@ from ..fragments import FunPayImageFragment
 _mgr = ExpressionsManager({})
 
 
-@_mgr.register(call_key='image', category=('attachments',), situation='app.funpay')
+@_mgr.register(call_key='image', category=('app.attachments',), situations=['app.funpay'])
 @expression(
     FunPayTrait,
     docs=ExpressionDocs(
@@ -111,7 +111,7 @@ async def funpay_image(
     return FunPayImageFragment(result)
 
 
-@_mgr.register(call_key='my_funpay', category=('app.funpay',))
+@_mgr.register(call_key='my_funpay', category=('app.profile_info',))
 @expression(
     docs=ExpressionDocs(
         name='Мой аккаунт FunPay',

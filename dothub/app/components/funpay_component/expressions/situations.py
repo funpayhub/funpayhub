@@ -24,6 +24,7 @@ _mgr.situations_graph.define_situation(
     parents=('app.funpay',),
 )
 
+
 _mgr.situations_graph.define_situation(
     situation_id='app.funpay.order',
     info=SituationInfo(
