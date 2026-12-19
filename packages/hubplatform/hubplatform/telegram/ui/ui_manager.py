@@ -199,7 +199,7 @@ class UIManager:
         telegram_result = await bot.edit_message_text(
             chat_id=session.chat_id,
             message_id=session.message_id,
-            rich_message=InputRichMessage(html=menu.text),
+            rich_message=InputRichMessage(html=menu.text, media=menu.media or None),
             reply_markup=InlineKeyboardMarkup(inline_keyboard=menu.keyboard),
         )
         return MenuDeliveryResult(
@@ -242,7 +242,7 @@ class UIManager:
             sent_message = await bot.send_rich_message(
                 chat_id=environment.chat_id,
                 message_thread_id=environment.thread_id,
-                rich_message=InputRichMessage(html=menu.text),
+                rich_message=InputRichMessage(html=menu.text, media=menu.media or None),
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=menu.keyboard),
             )
             session = await self.session_storage.bind_message(

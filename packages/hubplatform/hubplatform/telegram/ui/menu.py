@@ -16,7 +16,7 @@ from dataclasses import field as dataclass_field
 from string.templatelib import Template
 
 from pydantic import Field, BaseModel, JsonValue, ConfigDict, InstanceOf
-from aiogram.types import InlineKeyboardButton
+from aiogram.types import InlineKeyboardButton, InputRichMessageMedia
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from hubplatform.i18n import Translator, translate
@@ -39,6 +39,8 @@ class MenuSpec:
     header_keyboard: MutableSequence[KeyboardBlockSpec] = dataclass_field(default_factory=list)
     main_keyboard: MutableSequence[KeyboardBlockSpec] = dataclass_field(default_factory=list)
     footer_keyboard: MutableSequence[KeyboardBlockSpec] = dataclass_field(default_factory=list)
+    media: MutableSequence[InputRichMessageMedia] = dataclass_field(default_factory=list)
+    """Media used in the menu text via ``tg://photo?id=...`` (and alike) links."""
 
     @property
     def total_blocks(self) -> list[KeyboardBlockSpec]:
@@ -115,6 +117,7 @@ class MenuSpec:
 
         return MenuRenderResult(
             text=text,
+            media=list(self.media),
             building_errors=building_errors,
             render_errors=render_errors,
         )
@@ -124,6 +127,7 @@ class MenuSpec:
 class MenuRenderResult:
     text: str
     keyboard: list[list[InlineKeyboardButton]] = Field(default_factory=list)
+    media: list[InputRichMessageMedia] = Field(default_factory=list)
     building_errors: list[KeyboardBlockBuildingError] = Field(default_factory=list)
     render_errors: list[ButtonRenderError] = Field(default_factory=list)
 
