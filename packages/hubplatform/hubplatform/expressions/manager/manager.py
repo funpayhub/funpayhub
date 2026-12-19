@@ -211,14 +211,12 @@ class ExpressionsManager:
         candidates = [
             envelope
             for envelope in self._expressions.get(call_key, {}).values()
-            if envelope.expression.check_requirements(*traits)
+            if envelope.check_requirements(*traits)
         ]
         most_specific = [
             envelope
             for envelope in candidates
-            if not any(
-                other.expression.is_more_specific(envelope.expression) for other in candidates
-            )
+            if not any(other.is_more_specific(envelope) for other in candidates)
         ]
 
         if not most_specific:
@@ -336,11 +334,6 @@ class ExpressionsManager:
                     if requirements not in own:
                         own[requirements] = envelope
                         merged.append((call_key, requirements, envelope))
-                    elif own[requirements].expression is envelope.expression:
-                        union = self._with_situations_of(own[requirements], envelope)
-                        if union is not own[requirements]:
-                            own[requirements] = union
-                            merged.append((call_key, requirements, union))
                     elif not skip_existing_expressions:
                         raise RuntimeError(
                             f'Expression {call_key!r} with requirements '
@@ -390,21 +383,6 @@ class ExpressionsManager:
             situations=self._create_situations(i.id for i in envelope.situations),
             category=category,
         )
-
-    @staticmethod
-    def _with_situations_of(
-        envelope: ExpressionEnvelope, other: ExpressionEnvelope
-    ) -> ExpressionEnvelope:
-        """``envelope`` with the situations of ``other`` added to its own.
-
-        Situations are compared by ID, as they may belong to different managers. If
-        ``other`` adds nothing, ``envelope`` itself is returned.
-        """
-        known = {i.id for i in envelope.situations}
-        added = tuple(i for i in other.situations if i.id not in known)
-        if not added:
-            return envelope
-        return replace(envelope, situations=(*envelope.situations, *added))
 
     @staticmethod
     def _names(requirements: Requirements) -> str:
