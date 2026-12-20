@@ -20,6 +20,7 @@ from hubplatform.app.app_component import HubPlatformAppComponent
 
 from dothub.loggers import funpay_component as logger
 
+from .futures import futures_middleware
 from .session import FPBESession
 from .extensions import TELEGRAM_COMPONENT_EXTENSION
 from .properties import FunPayProperties
@@ -76,6 +77,7 @@ class FunPayComponent(HubPlatformAppComponent):
             session=self._session,
         )
         self._router = Router(name='app:funpay_component:root')
+        self._router.outer_middleware.register_middleware(futures_middleware)
         self._dispatcher = Dispatcher(self._router)
         self._state = FunPayComponentState.STOPPED
         self._first_response_cache = (

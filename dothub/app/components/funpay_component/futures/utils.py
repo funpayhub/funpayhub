@@ -1,36 +1,13 @@
-"""Futures that handlers put into events, so that other handlers can await their results."""
+"""Helper that resolves the futures of a handler after it finishes."""
 
 from __future__ import annotations
 
 
-__all__ = [
-    'create_futures',
-    'resolve_futures',
-]
+__all__ = ['resolve_futures']
 
 import asyncio
 from typing import Any
 from collections.abc import Callable, Awaitable
-
-
-def create_futures(*keys: str) -> Callable[..., Awaitable[Any]]:
-    """Makes a manager inner middleware that puts a new future into the event under each key.
-
-    The futures exist before the first handler of the manager starts, so any handler can await
-    the results of the others. Each future must also be passed to :func:`resolve_futures` of
-    the handler that sets it, otherwise it can stay pending forever.
-    #"""
-
-    async def middleware(
-        next_call: Callable[..., Awaitable[Any]],
-        context: dict[str, Any],
-        event: Any,
-    ) -> Any:
-        for key in keys:
-            event[key] = asyncio.get_running_loop().create_future()
-        return await next_call(context)
-
-    return middleware
 
 
 def resolve_futures(*keys: str) -> Callable[..., Awaitable[Any]]:

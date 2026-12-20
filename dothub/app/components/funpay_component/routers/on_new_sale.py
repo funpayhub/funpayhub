@@ -1,26 +1,23 @@
 from __future__ import annotations
 
 
-__all__ = [
-    'AUTO_DELIVERY_GENERATED',
-    'AUTO_DELIVERY_GOODS',
-    'AUTO_DELIVERY_SENT',
-    'router',
-]
+__all__ = ['router']
 
 from typing import TYPE_CHECKING
-from asyncio import Future
 
 from funpaybotengine import Router
 from hubplatform.i18n import i
 from hubplatform.goods_source import GoodsSourcesManager
-from hubplatform.expressions.manager import EvaluationResult, ExpressionsManager
+from hubplatform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import NewSale
 
 from dothub.loggers import funpay_component as logger
 
 from ._utils import send_response
-from ..futures import create_futures, resolve_futures
+from ..futures import (
+    HandlersFuturesKeys as Keys,
+    resolve_futures,
+)
 
 
 if TYPE_CHECKING:
@@ -32,21 +29,15 @@ if TYPE_CHECKING:
 router = Router(name='app:on_new_sale')
 
 
-AUTO_DELIVERY_GOODS = '__hubplatform_autodelivery_goods__'
-"""Event key with the goods taken from the goods source for this sale (``list[str]``)."""
-
-AUTO_DELIVERY_GENERATED = 'app:funpay_component:auto_delivery:generated_response'
-AUTO_DELIVERY_SENT = 'app:funpay_component:auto_delivery:sent_response'
-
-
-router.on_new_sale.manager_inner_middleware.register_middleware(
-    create_futures(AUTO_DELIVERY_GENERATED, AUTO_DELIVERY_SENT),
-)
-
-
 @router.on_new_sale(
     name='app:funpay_component:auto_delivery',
-    outer_middlewares=[resolve_futures(AUTO_DELIVERY_GENERATED, AUTO_DELIVERY_SENT)],
+    outer_middlewares=[
+        resolve_futures(
+            Keys.auto_delivery.goods,
+            Keys.auto_delivery.generated_response,
+            Keys.auto_delivery.sent_messages,
+        ),
+    ],
 )
 async def deliver_goods(
     event: NewSale,
@@ -55,8 +46,6 @@ async def deliver_goods(
     goods_manager: GoodsSourcesManager,
     expressions_manager: ExpressionsManager,
 ) -> None:
-    generated: Future[EvaluationResult | None] = event[AUTO_DELIVERY_GENERATED]
-    sent: Future[list[Message] | None] = event[AUTO_DELIVERY_SENT]
 
     order = await event.get_order_info()
     node = funpay_properties.auto_delivery.get_by_name(order.description, fullmatch=False)
@@ -102,12 +91,12 @@ async def deliver_goods(
                 exc_info=True,
             )
             raise
-    event[AUTO_DELIVERY_GOODS] = goods
+    Keys.auto_delivery.goods.set_result(event, goods)
 
     messages: list[Message] = []
     try:
         response = await expressions_manager.evaluate(string=node.delivery_text.value, event=event)
-        generated.set_result(response)
+        Keys.auto_delivery.generated_response.set_result(event, response)
         async for msg in send_response(event.message, response, funpay_component):
             messages.append(msg)
     except Exception:
@@ -135,7 +124,7 @@ async def deliver_goods(
                     exc_info=True,
                 )
         raise
-    sent.set_result(messages)
+    Keys.auto_delivery.sent_messages.set_result(event, messages)
 
     logger.info(
         i(
