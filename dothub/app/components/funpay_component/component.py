@@ -35,6 +35,7 @@ from .offers_raiser import OffersRaiser
 from .images_storage import ImagesStorage, JSONImagesStorage
 from .greetings_cache import GreetingsCache
 from .routers.on_review import router as on_review_router
+from .routers.on_new_sale import router as on_new_sale_router
 from .routers.on_new_message import router as on_new_message_router
 from .routers.on_order_confirmation import router as on_order_router
 from .component_routers.offers_raiser import (
@@ -97,6 +98,7 @@ class FunPayComponent(HubPlatformAppComponent):
         self._router.attach_router(on_new_message_router)
         self._router.attach_router(on_review_router)
         self._router.attach_router(on_order_router)
+        self._router.attach_router(on_new_sale_router)
         self._component_router.attach_router(offers_raiser_router)
 
     async def setup(self, app: HubPlatformApp) -> None:
