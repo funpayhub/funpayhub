@@ -7,7 +7,7 @@ requires-python = ">=3.15.2"
 dependencies = [
     "aiosqlite~=0.22.1",
     "eventry~=0.7.2",
-    "funpaybotengine==0.11.0rc3",
+    "funpaybotengine==0.11.0rc5",
     "hubplatform",
     "packaging~=25.0",
     "pillow~=13.0",
