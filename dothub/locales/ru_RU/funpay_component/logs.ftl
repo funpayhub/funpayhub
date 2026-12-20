@@ -14,6 +14,9 @@ fp_component-logs-fp_auth_username = Имя пользователя: %s
 fp_component-logs-locale = Язык: %s
 fp_component-logs-cant_start_component_not_ready = FunPay компонент не готов к запуску.
 
+fp_component-logs-session-429_paused = FunPay ответил на %s кодом 429 (слишком частые запросы). Приостанавливаю такие запросы на %.1f сек.
+fp_component-logs-session-429_gave_up = FunPay ответил на %s кодом 429 (слишком частые запросы) %d раз подряд. Больше не повторяю.
+
 fp_component-logs-offers_raiser-started = Подниматор предложений запущен.
 fp_component-logs-offers_raiser-stopped = Подниматор предложений остановлен.
 fp_component-logs-offers_raiser-429 = Не удалось поднять предложения категории %s: слишком частые запросы. Ожидаю %d сек.
