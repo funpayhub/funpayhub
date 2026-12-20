@@ -24,10 +24,12 @@ from .components.main_menu_ui import (
     registry as main_menu_ui_registry,
 )
 from .components.components_ui import registry as components_ui_registry
+from .middlewares.unknown_sesion import UnknownSessionMiddleware
 from .components.notifications_ui import (
     router as notifications_ui_router,
     registry as notifications_ui_registry,
 )
+from .middlewares.unexpected_error import UnexpectedErrorMiddleware
 
 
 class TelegramComponent(BaseTelegramComponent):
@@ -42,6 +44,8 @@ class TelegramComponent(BaseTelegramComponent):
         access_control_mdw = AccessControlMiddleware(properties)
         self.dispatcher.message.outer_middleware._middlewares.insert(0, access_control_mdw)
         self.dispatcher.callback_query.outer_middleware._middlewares.insert(0, access_control_mdw)
+        self.dispatcher.callback_query.outer_middleware(UnexpectedErrorMiddleware())
+        self.dispatcher.callback_query.outer_middleware(UnknownSessionMiddleware())
 
         self.dispatcher.include_routers(
             commands_router,
