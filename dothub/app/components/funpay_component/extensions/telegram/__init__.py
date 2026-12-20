@@ -1,3 +1,6 @@
 from __future__ import annotations
 
-from .extension import EXTENSION
+
+__all__ = ['make_telegram_extension']
+
+from .extension import make_telegram_extension

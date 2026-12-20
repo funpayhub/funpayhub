@@ -22,7 +22,7 @@ from dothub.loggers import funpay_component as logger
 
 from .futures import futures_middleware
 from .session import FPBESession
-from .extensions import TELEGRAM_COMPONENT_EXTENSION
+from .extensions import make_telegram_extension
 from .properties import FunPayProperties
 from .dispatching import (
     ComponentRouter,
@@ -151,7 +151,7 @@ class FunPayComponent(HubPlatformAppComponent):
                 'Setting up telegram extension...',
             ),
         )
-        app.add_component_extension('hubplatform.telegram', TELEGRAM_COMPONENT_EXTENSION)
+        app.add_component_extension('hubplatform.telegram', make_telegram_extension(self))
 
         logger.info(I18nString('fp_component-logs-checking_golden_key', 'Checking golden_key...'))
         await self._check_golden_key()

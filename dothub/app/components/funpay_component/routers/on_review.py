@@ -1,20 +1,13 @@
 from __future__ import annotations
 
 from typing import Any
-from asyncio import Future
 from collections.abc import Callable, Awaitable
 
 from funpaybotengine import Router
 from funpaybotengine.dispatching import ReviewEvent
-from hubplatform.expressions.manager import EvaluationResult, ExpressionsManager
+from hubplatform.expressions.manager import ExpressionsManager
 
-from dothub.app.components.funpay_component.extensions.telegram.menu_ids import (
-    MenuIDs as ExtensionMenuIDs,
-)
-from dothub.app.components.funpay_component.extensions.telegram.review_ui.ui import (
-    ReviewNotificationContext,
-)
-lazy from dothub.app.components import FunPayComponent, TelegramComponent
+lazy from dothub.app.components import FunPayComponent
 lazy from dothub.app.components.funpay_component import FunPayProperties
 lazy from dothub.app.components.funpay_component.properties.review_reply import (
     ReviewReplyNode,
@@ -171,52 +164,4 @@ async def reply_in_review(
     Keys.review_reply_in_review.sent.set_result(
         event,
         await funpay_component.bot.review(order_page.order_id, response.text, 0),
-    )
-
-
-async def _reply_result(
-    generated: Future[EvaluationResult | None],
-    sent: Future[Any],
-) -> tuple[str | None, bool]:
-    """Waits for a reply and returns its text and whether it failed.
-
-    If there was nothing to reply with, returns ``(None, False)``.
-    """
-    try:
-        response = await generated
-        await sent
-    except Exception:
-        return None, True
-    return response.text if response is not None else None, False
-
-
-@router.on_new_review(as_task=True)
-@router.on_review_changed(as_task=True)
-async def send_notification(
-    event: ReviewEvent,
-    telegram_component: TelegramComponent,
-) -> None:
-    order_page = await event.get_order_page()
-
-    reply, reply_errored = await _reply_result(
-        Keys.review_reply_in_review.generated_response.get(event),
-        Keys.review_reply_in_review.sent.get(event),
-    )
-    chat_reply, chat_reply_errored = await _reply_result(
-        Keys.review_reply_in_chat.generated_response.get(event),
-        Keys.review_reply_in_chat.sent_messages.get(event),
-    )
-
-    telegram_component.send_menu_notification(
-        notifications_channel_path=['funpay', f'review_{order_page.review.rating}'],
-        menu_id=ExtensionMenuIDs.review.review_notification_menu,
-        menu_context=ReviewNotificationContext(
-            order_page=order_page,
-            buyer_id=event.message.meta.buyer_id or 0,
-            buyer_username=event.message.meta.buyer_username or '',
-            app_reply=reply,
-            app_reply_errored=reply_errored,
-            app_chat_reply=chat_reply,
-            app_chat_reply_errored=chat_reply_errored,
-        ),
     )

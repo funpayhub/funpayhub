@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 
-__all__ = ['EXTENSION']
+__all__ = ['make_telegram_extension']
+
+from typing import TYPE_CHECKING
+from functools import partial
 
 from hubplatform.telegram.commands import Command
 from hubplatform.app.components.telegram.component import TelegramComponentExtension
@@ -12,6 +15,7 @@ from dothub.app.components.funpay_component.properties.telegram_notifications im
 )
 
 from .review_ui.ui import registry as review_ui_registry
+from .notifications import router as notifications_router
 from .component_ui.ui import registry as component_ui_registry
 from .auto_delivery.ui import registry as auto_delivery_ui_registry
 from .auto_response.ui import registry as commands_ui_registry
@@ -28,44 +32,53 @@ from .first_response_cache_ui.ui import registry as first_response_cache_ui_regi
 from .first_response_cache_ui.router import router as first_response_cache_router
 
 
-async def _setup_call(component: TelegramComponent) -> None:
-    component.properties.notifications.attach_node(FunPayNotificationsCategory())
-    await component.properties.notifications.load()
+if TYPE_CHECKING:
+    from dothub.app.components.funpay_component import FunPayComponent
 
 
-EXTENSION = TelegramComponentExtension(
-    ui=[
-        auto_delivery_ui_registry,
-        new_message_ui_registry,
-        commands_ui_registry,
-        review_ui_registry,
-        first_response_cache_ui_registry,
-        offers_raiser_ui_registry,
-        component_ui_registry,
-        offer_overrides_ui_registry,
-    ],
-    commands=[
-        Command(
-            command='funpay_component',
-            description='FunPay компонент',
-        ),
-        Command(
-            command='first_response_cache',
-            description='Кэш приветствий',
-        ),
-        Command(
-            command='auto_raise_ui',
-            description='Автоподнятие лотов',
-        ),
-    ],
-    routers=[
-        auto_delivery_router,
-        commands_router,
-        review_ui_router,
-        first_response_cache_router,
-        offers_raiser_router,
-        component_ui_router,
-        offer_overrides_router,
-    ],
-    setup_call=_setup_call,
-)
+async def _setup_call(
+    funpay_component: FunPayComponent,
+    telegram_component: TelegramComponent,
+) -> None:
+    telegram_component.properties.notifications.attach_node(FunPayNotificationsCategory())
+    await telegram_component.properties.notifications.load()
+    funpay_component.router.attach_router(notifications_router)
+
+
+def make_telegram_extension(funpay_component: FunPayComponent) -> TelegramComponentExtension:
+    return TelegramComponentExtension(
+        ui=[
+            auto_delivery_ui_registry,
+            new_message_ui_registry,
+            commands_ui_registry,
+            review_ui_registry,
+            first_response_cache_ui_registry,
+            offers_raiser_ui_registry,
+            component_ui_registry,
+            offer_overrides_ui_registry,
+        ],
+        commands=[
+            Command(
+                command='funpay_component',
+                description='FunPay компонент',
+            ),
+            Command(
+                command='first_response_cache',
+                description='Кэш приветствий',
+            ),
+            Command(
+                command='auto_raise_ui',
+                description='Автоподнятие лотов',
+            ),
+        ],
+        routers=[
+            auto_delivery_router,
+            commands_router,
+            review_ui_router,
+            first_response_cache_router,
+            offers_raiser_router,
+            component_ui_router,
+            offer_overrides_router,
+        ],
+        setup_call=partial(_setup_call, funpay_component),
+    )
