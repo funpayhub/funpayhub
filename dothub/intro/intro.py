@@ -2,6 +2,8 @@ from __future__ import annotations
 
 
 __all__ = ['Intro']
+
+import os
 import sys
 
 from .canvas import Screen
@@ -39,6 +41,8 @@ class Intro:
         )
 
     def play(self) -> None:
+        if os.environ.get('NO_INTRO'):
+            return
         if not sys.stdout.isatty():
             return
 
