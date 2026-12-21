@@ -7,7 +7,7 @@ The component that connects the app to FunPay.
 - `expressions/` - FunPay-related expressions and their context classes.
 - `properties/` - the component's property declarations.
 - `dispatching/` - FunPay Component router and events definitions.
-- `routers/` - routers and handlers for FunPay events.
+- `bot_routers` - routers and handlers for FunPay events.
 - `component_routers/` - routers and handlers for `FunPayComponent` events 
     (e.g.: component start, component stop, profile updated, offers raised, etc.).
 - `extensions/` - built-in extensions for other components (currently for Telegram component only).

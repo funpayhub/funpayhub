@@ -13,7 +13,7 @@ from hubplatform.expressions.manager import ExpressionsManager
 
 from dothub.app.components import FunPayComponent
 from dothub.app.components.funpay_component import FunPayProperties
-from dothub.app.components.funpay_component.routers.on_order_confirmation import send_thank_you
+from dothub.app.components.funpay_component.bot_routers.on_order_confirmation import send_thank_you
 
 
 def _as_mock(val: Any) -> MagicMock:
