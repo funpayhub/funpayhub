@@ -23,6 +23,7 @@ from aiogram.types import CallbackQuery
 from aiogram.utils.magic_filter import MagicFilter
 
 from hubplatform.core.pydantic_serializable import pydantic_fallback_serializer
+from hubplatform.telegram.compact_encoder import dumps_compact, loads_compact
 
 from .compress import CompressionCodecsRegistry, ZLibBase85CompressionCodec
 from .exceptions import (
@@ -33,7 +34,6 @@ from .exceptions import (
     InvalidCallbackDataFormatError,
     CallbackIdentifierMismatchError,
 )
-from .compact_encoder import dumps_compact, loads_compact
 
 
 if TYPE_CHECKING:

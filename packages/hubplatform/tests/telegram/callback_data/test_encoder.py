@@ -6,7 +6,7 @@ from itertools import chain
 from collections.abc import Generator
 
 import pytest
-from hubplatform.telegram.callback_data.compact_encoder import dumps_compact, loads_compact
+from hubplatform.telegram.compact_encoder import dumps_compact, loads_compact
 
 
 logger = logging.getLogger('tests')
