@@ -42,7 +42,7 @@ async def _setup_call(
 ) -> None:
     telegram_component.properties.notifications.attach_node(FunPayNotificationsCategory())
     await telegram_component.properties.notifications.load()
-    funpay_component.router.attach_router(notifications_router)
+    funpay_component.bot_router.attach_router(notifications_router)
 
 
 def make_telegram_extension(funpay_component: FunPayComponent) -> TelegramComponentExtension:

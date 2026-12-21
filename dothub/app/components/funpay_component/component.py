@@ -35,14 +35,12 @@ from .expressions import get_funpay_component_expressions_manager
 from .offers_raiser import OffersRaiser
 from .images_storage import ImagesStorage, JSONImagesStorage
 from .greetings_cache import GreetingsCache
-from .bot_routers.on_review import router as on_review_router
-from .bot_routers.on_new_sale import router as on_new_sale_router
-from .bot_routers.on_new_message import router as on_new_message_router
-from .component_routers.offers_raiser import (
-    router as offers_raiser_router,
-    on_auto_raise_toggled,
-)
-from .bot_routers.on_order_confirmation import router as on_order_router
+from .bot_routers.on_review import router as on_review_bot_router
+from .bot_routers.on_new_sale import router as on_new_sale_bot_router
+from .bot_routers.on_new_message import router as on_new_message_bot_router
+from .app_routers.on_param_change import router as on_param_change_app_router
+from .component_routers.offers_raiser import router as offers_raiser_component_router
+from .bot_routers.on_order_confirmation import router as on_order_bot_router
 
 
 class FunPayComponentState(Enum):
@@ -76,9 +74,9 @@ class FunPayComponent(HubPlatformAppComponent):
             ),
             session=self._session,
         )
-        self._router = Router(name='app:funpay_component:root')
-        self._router.outer_middleware.register_middleware(futures_middleware)
-        self._dispatcher = Dispatcher(self._router)
+        self._bot_router = Router(name='app:funpay_component:root')
+        self._bot_router.outer_middleware.register_middleware(futures_middleware)
+        self._dispatcher = Dispatcher(self._bot_router)
         self._state = FunPayComponentState.STOPPED
         self._first_response_cache = (
             first_response_cache
@@ -97,11 +95,11 @@ class FunPayComponent(HubPlatformAppComponent):
         self._component_dispatcher = ComponentDispatcher(router=self._component_router)
         self._offers_raiser = OffersRaiser(self._bot, self._component_dispatcher)
 
-        self._router.attach_router(on_new_message_router)
-        self._router.attach_router(on_review_router)
-        self._router.attach_router(on_order_router)
-        self._router.attach_router(on_new_sale_router)
-        self._component_router.attach_router(offers_raiser_router)
+        self._bot_router.attach_router(on_new_message_bot_router)
+        self._bot_router.attach_router(on_review_bot_router)
+        self._bot_router.attach_router(on_order_bot_router)
+        self._bot_router.attach_router(on_new_sale_bot_router)
+        self._component_router.attach_router(offers_raiser_component_router)
 
     async def setup(self, app: HubPlatformApp) -> None:
         logger.info(
@@ -134,10 +132,7 @@ class FunPayComponent(HubPlatformAppComponent):
                 'Setting up app event handlers...',
             ),
         )
-        app.router.on_parameter_value_changed(
-            lambda parameter, funpay_props: parameter is funpay_props.auto_raise,
-            name='app:funpay_component:toggle_auto_raise',
-        )(on_auto_raise_toggled)
+        app.router.attach_router(on_param_change_app_router)
 
         logger.info(
             I18nString('fp_component-logs-setting_up_expressions', 'Setting up expressions...'),
@@ -214,7 +209,7 @@ class FunPayComponent(HubPlatformAppComponent):
         ctx.provide(name, 'funpay_properties', self._properties)
         ctx.provide(name, 'funpay_bot', self._bot)
         ctx.provide(name, 'funpay_dispatcher', self._dispatcher)
-        ctx.provide(name, 'funpay_router', self._router)
+        ctx.provide(name, 'funpay_router', self._bot_router)
         ctx.provide(name, 'first_response_cache', self._first_response_cache)
         ctx.provide(name, 'funpay_component_router', self._component_router)
         ctx.provide(name, 'funpay_component_dispatcher', self._component_dispatcher)
@@ -252,11 +247,6 @@ class FunPayComponent(HubPlatformAppComponent):
         await self._bot._stopped_event.wait()
 
     async def profile(self, update: bool = False, propagate_event: bool = True) -> ProfilePage:
-        """
-        Returns the cached profile page, fetching it if there is none or ``update`` is set.
-
-        :param propagate_event: propagate ``ProfileUpdatedEvent`` if the profile was fetched.
-        """
         if self._profile is not None and not update:
             return self._profile
 
@@ -292,8 +282,12 @@ class FunPayComponent(HubPlatformAppComponent):
         return self._dispatcher
 
     @property
-    def router(self) -> Router:
-        return self._router
+    def bot_router(self) -> Router:
+        return self._bot_router
+
+    @property
+    def component_router(self) -> ComponentRouter:
+        return self._component_router
 
     @property
     def properties(self) -> FunPayProperties:
@@ -302,10 +296,6 @@ class FunPayComponent(HubPlatformAppComponent):
     @property
     def first_response_cache(self) -> GreetingsCache:
         return self._first_response_cache
-
-    @property
-    def component_router(self) -> ComponentRouter:
-        return self._component_router
 
     @property
     def component_dispatcher(self) -> ComponentDispatcher:
