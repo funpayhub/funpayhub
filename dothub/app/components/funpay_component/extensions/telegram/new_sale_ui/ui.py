@@ -3,7 +3,7 @@ from __future__ import annotations
 
 __all__ = ['NewSaleNotificationContext', 'registry']
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from html import escape
 
 from hubplatform.telegram.ui import (
@@ -18,8 +18,13 @@ from hubplatform.telegram.ui import (
 from funpaybotengine.types.new_api import OrderInfo
 
 from ..metas import FunPayChatMeta
+from ..hints.ui import hint_html
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from ..review_ui.callbacks import AskRefund, ReplyInChat
+
+
+if TYPE_CHECKING:
+    from dothub.app.components.telegram_component import TelegramProperties
 
 
 registry = UIRegistry()
@@ -58,6 +63,7 @@ def _goods_text(ctx: NewSaleNotificationContext) -> str | None:
 )
 async def build_new_sale_notification(
     ctx: MenuBuildContext[NewSaleNotificationContext],
+    telegram_properties: TelegramProperties,
 ) -> MenuBuildingSpec:
     context = ctx.context
     order = context.order
@@ -77,6 +83,7 @@ async def build_new_sale_notification(
     if goods_text is not None:
         lines.append(goods_text)
     menu.body_text = '<br/>'.join(lines)
+    menu.footer_text = hint_html(telegram_properties, 'new_sale') or ''
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.prerendered_block(

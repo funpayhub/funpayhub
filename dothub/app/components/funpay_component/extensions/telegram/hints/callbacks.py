@@ -1,0 +1,8 @@
+from __future__ import annotations
+
+from hubplatform.telegram.callback_data import CallbackData
+
+
+class HideHint(CallbackData, identifier='app.fp.hide_hint'):
+    node_id: str
+    """ID of the toggle in the hints section."""

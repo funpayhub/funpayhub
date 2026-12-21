@@ -1,6 +1,13 @@
 # ruff: noqa: E402
 from __future__ import annotations
 
+
+try:
+    import monkeypatch
+except ImportError:
+    pass
+
+
 import sys
 import tomllib
 from pathlib import Path

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from html import escape
 
 from hubplatform.i18n import i, im
@@ -18,8 +18,13 @@ from hubplatform.app.components.telegram.ui.widgets import cancel_button, confir
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from ..metas import FunPayChatMeta
+from ..hints.ui import hint_html
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import Refund, AskRefund, ReplyInChat, ReplyInReview
+
+
+if TYPE_CHECKING:
+    from dothub.app.components.telegram_component import TelegramProperties
 
 
 class ReviewNotificationContext(MenuContext):
@@ -47,6 +52,7 @@ class ReviewNotificationBuilder:
     async def __call__(
         self,
         ctx: MenuBuildContext[ReviewNotificationContext],
+        telegram_properties: TelegramProperties,
     ) -> MenuBuildingSpec:
         menu = MenuSpec()
 
@@ -123,6 +129,7 @@ class ReviewNotificationBuilder:
             )
 
         menu.body_text = comment + details_html
+        menu.footer_text = hint_html(telegram_properties, 'new_review') or ''
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.prerendered_block(

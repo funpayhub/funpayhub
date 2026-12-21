@@ -17,10 +17,12 @@ from funpaybotengine.types.enums import BadgeType
 
 from ..metas import FunPayChatMeta
 from .menu_ids import NewFunPayMessageUIMenuIDs
+from ..hints.ui import hint_html
 
 
 if TYPE_CHECKING:
     from dothub.app.components import FunPayComponent
+    from dothub.app.components.telegram_component import TelegramProperties
 
 
 registry = UIRegistry()
@@ -61,6 +63,7 @@ async def gen_user_info(msg: Message, funpay_component: FunPayComponent) -> str:
 async def build_new_funpay_message_menu(
     ctx: MenuBuildContext[NewFunPayMessageMenuContext],
     funpay_component: FunPayComponent,
+    telegram_properties: TelegramProperties,
 ) -> MenuBuildingSpec:
     menu = MenuSpec()
     if not ctx.context.messages:
@@ -93,5 +96,8 @@ async def build_new_funpay_message_menu(
         f'{ctx.context.funpay_chat_name} ({ctx.context.funpay_chat_id})'
         f'</a></i>',
     )
+    hint = hint_html(telegram_properties, 'new_message')
+    if hint is not None:
+        menu.footer_text += f'<br/><br/>{hint}'
     menu.metas.add(FunPayChatMeta(chat_id=ctx.context.funpay_chat_id))
     return MenuBuildingSpec(menu=menu)
