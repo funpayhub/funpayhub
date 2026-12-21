@@ -29,11 +29,12 @@ fp_component-logs-offers_raiser-raised = Предложения категори
 fp_component-logs-offers_raiser-unable_to_raise-wait = Не удалось поднять предложения категории %s: необходимо подождать %d сек.
 
 fp_component-on_sale_confirmation-detected = Проверяю, возможно ли отправить сообщение пользователю %s в ответ на подтверждение заказа %s (%s).
-fp_component-on_sale_confirmation-override_disabled = Нашел настройки приветствия для лота %s, но в них отключено приветствие. Сообщение не отправлено.
-fp_component-on_sale_confirmation-override_found = Нашел настройки приветствия для лота %s.
+fp_component-on_sale_confirmation-override_disabled = Нашел настройки ответа на подтверждение заказа для лота %s, но в них отключен ответ. Сообщение не отправлено.
+fp_component-on_sale_confirmation-override_found = Нашел настройки ответа на подтверждение заказа для лота %s.
 fp_component-on_sale_confirmation-using_default = Не нашел отдельные настройки, которые бы подошли к лоту %s. Использую настройки по умолчанию.
 fp_component-on_sale_confirmation-disabled = Не нашел отдельные настройки, которые бы подошли к лоту %s, а настройки по умолчанию отключены. Сообщение не отправлено.
 fp_component-on_sale_confirmation-done = Сообщение в ответ на подтверждение заказа отправлено.
+
 fp_component-auto_delivery-no_rule = Не нашел правило автовыдачи для заказа %s (%s). Товар не выдан.
 fp_component-auto_delivery-disabled = Правило автовыдачи %s для заказа %s отключено. Товар не выдан.
 fp_component-auto_delivery-unable_to_get_goods = Не удалось взять %d шт. товара из источника %s для заказа %s.
