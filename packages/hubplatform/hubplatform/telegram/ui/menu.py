@@ -20,6 +20,7 @@ from aiogram.types import InlineKeyboardButton, InputRichMessageMedia
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from hubplatform.i18n import Translator, translate
+from hubplatform.telegram.ui.metas import MenuMetas
 from hubplatform.telegram.ui.session import MenuFrame
 from hubplatform.telegram.ui.keyboard import Keyboard, KeyboardBlockSpec
 from hubplatform.telegram.ui.exceptions import ButtonRenderError, KeyboardBlockBuildingError
@@ -41,6 +42,8 @@ class MenuSpec:
     footer_keyboard: MutableSequence[KeyboardBlockSpec] = dataclass_field(default_factory=list)
     media: MutableSequence[InputRichMessageMedia] = dataclass_field(default_factory=list)
     """Media used in the menu text via ``tg://photo?id=...`` (and alike) links."""
+    metas: MenuMetas = dataclass_field(default_factory=MenuMetas)
+    """Metas added on top of the menu text."""
 
     @property
     def total_blocks(self) -> list[KeyboardBlockSpec]:
@@ -111,6 +114,8 @@ class MenuSpec:
 
         if keyboard_html:
             text += '\n' + keyboard_html
+
+        text = ''.join(meta.pack() for meta in self.metas) + text
 
         if not text:
             text = '.'

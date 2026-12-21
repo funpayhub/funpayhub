@@ -9,9 +9,11 @@ __all__ = [
     'KeyboardBlockBuildingError',
     'KeyboardBlockModificationError',
     'ButtonRenderError',
+    'DuplicateMetaError',
 ]
 
 from hubplatform.exceptions import HubPlatformError
+from hubplatform.telegram.meta import MetaError
 
 
 class TelegramUIError(HubPlatformError): ...
@@ -66,3 +68,7 @@ class ButtonRenderError(TelegramUIError):
         self.button_id = button_id
         message = message if message is not None else f'Failed to render button {button_id!r}.'
         super().__init__(message)
+
+
+class DuplicateMetaError(TelegramUIError, MetaError):
+    """Raised when a menu already has a meta with the same identifier."""
