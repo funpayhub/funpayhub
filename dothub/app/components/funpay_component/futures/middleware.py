@@ -1,5 +1,3 @@
-"""Router middleware that puts the futures of the FunPay handlers into events."""
-
 from __future__ import annotations
 
 
@@ -52,8 +50,6 @@ EVENTS_FUTURES: tuple[
         ),
     ),
 )
-"""Which futures each event gets. An event gets the futures of every type it is an instance of,
-the same way handler managers with an instance check receive subclasses of their event."""
 
 
 async def futures_middleware(
@@ -65,8 +61,8 @@ async def futures_middleware(
 
     Register it as an outer middleware of the root router: then the futures exist before any
     handler starts, so a handler can await the results of the others. Each future must also be
-    passed to :func:`~.utils.resolve_futures` of the handler that sets it, otherwise it can stay
-    pending forever.
+    passed to :func:`~dothub.app.futures.resolve_futures` of the handler that sets it, otherwise
+    it can stay pending forever.
     """
     for event_types, keys in EVENTS_FUTURES:
         if isinstance(event, event_types):

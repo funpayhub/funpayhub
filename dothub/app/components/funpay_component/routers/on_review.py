@@ -7,6 +7,7 @@ from funpaybotengine import Router
 from funpaybotengine.dispatching import ReviewEvent
 from hubplatform.expressions.manager import ExpressionsManager
 
+from dothub.app.futures import resolve_futures
 lazy from dothub.app.components import FunPayComponent
 lazy from dothub.app.components.funpay_component import FunPayProperties
 lazy from dothub.app.components.funpay_component.properties.review_reply import (
@@ -15,10 +16,7 @@ lazy from dothub.app.components.funpay_component.properties.review_reply import 
 )
 
 from ._utils import send_response
-from ..futures import (
-    HandlersFuturesKeys as Keys,
-    resolve_futures,
-)
+from ..futures import HandlersFuturesKeys as Keys
 
 
 r = router = Router('app:on_review')

@@ -10,12 +10,10 @@ from hubplatform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import NewMessage
 
 from dothub.loggers import funpay_component as logger
+from dothub.app.futures import resolve_futures
 
 from ._utils import send_response
-from ..futures import (
-    HandlersFuturesKeys as Keys,
-    resolve_futures,
-)
+from ..futures import HandlersFuturesKeys as Keys
 from ..properties.auto_response import CommandNode
 
 
