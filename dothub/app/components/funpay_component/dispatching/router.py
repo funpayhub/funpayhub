@@ -35,8 +35,8 @@ class ComponentRouter(EventryRouter[Callable[..., Any]]):
             ),
         )
 
-        self.middleware['bot_router.outer'] = MiddlewareStorage()
-        self.middleware['bot_router.inner'] = MiddlewareStorage()
+        self.middleware['router.outer'] = MiddlewareStorage()
+        self.middleware['router.inner'] = MiddlewareStorage()
 
         self.on_component_start = self.add_handler_manager(
             DefaultHandlerManager(
@@ -82,8 +82,8 @@ class ComponentRouter(EventryRouter[Callable[..., Any]]):
 
     @property
     def outer_middleware(self) -> MiddlewareStorage:
-        return self.middleware['bot_router.outer']
+        return self.middleware['router.outer']
 
     @property
     def inner_middleware(self) -> MiddlewareStorage:
-        return self.middleware['bot_router.inner']
+        return self.middleware['router.inner']

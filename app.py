@@ -22,16 +22,16 @@ from hubplatform.app import HubPlatformApp
 from hubplatform.i18n import global_translator
 from hubplatform.runtime import LauncherEnvironment
 from hubplatform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
-from hubplatform.goods_source import global_sources_manager
+from hubplatform.goods_source import global_sources_manager, GoodsSourcesManager, FileGoodsSource
 from hubplatform.logging.setup import setup_logging
 from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
 
-from dothub.loggers import app as logger
 from dothub.app.properties import FunPayHubProperties
 from dothub.app.expressions import get_app_expressions_manager
 from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
 from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
+from dothub.loggers import app as logger
 
 
 setup_logging(global_translator())
@@ -72,21 +72,49 @@ def _update_result_text(result: UpdateResult) -> str:
             return f'❌ <b>Не удалось перейти на версию {version}.</b>{message}'
 
 
+async def load_file_goods_sources(goods_manager: GoodsSourcesManager) -> None:
+    goods_path = Path('storage/goods_sources')
+    if not goods_path.is_dir():
+        return
+
+    for i in goods_path.iterdir():
+        if not i.is_file():
+            continue
+        if not i.suffix == '.txt':
+            continue
+
+        try:
+            logger.info('Загружаю товарный файл %s', i)
+            await goods_manager.add_source(FileGoodsSource, i)
+        except Exception:
+            logger.error('Произошла ошибка при загрузке товарного файла %s.', i, exc_info=True)
+            continue
+
+
 async def main() -> int:
+    logger.info('Загружаю переводчик...')
+    translator = global_translator()
+    translator.add_translations('dothub/locales')
+
+    logger.info('Загружаю настройки приложения...')
     props = FunPayHubProperties()
     await props.load()
 
+    logger.info('Загружаю настройки Telegram компонента...')
     telegram_props = TelegramProperties()
     await telegram_props.load()
     telegram_component = TelegramComponent(properties=telegram_props)
 
+    logger.info('Загружаю настройки FunPay компонента...')
     funpay_props = FunPayProperties()
     await funpay_props.load()
     funpay_component = FunPayComponent(properties=funpay_props)
 
-    translator = global_translator()
-    translator.add_translations('dothub/locales')
+    logger.info('Загружаю товарные файлы...')
+    goods_manager = global_sources_manager()
+    await load_file_goods_sources(goods_manager)
 
+    logger.info('Делаю всякое...')
     async def tmp(param: MutableParameter[Any]) -> None:
         event = ParameterValueChangedEvent(parameter=param)
         await app.dispatcher.propagate_event(event=event)
@@ -94,7 +122,7 @@ async def main() -> int:
     app = HubPlatformApp(
         version=read_version(),
         properties=props,
-        goods_manager=global_sources_manager(),
+        goods_manager=goods_manager,
         translator=translator,
         components=[telegram_component, funpay_component],
     )
@@ -115,6 +143,8 @@ async def main() -> int:
         await app.setup()
         if installer is not None:
             notify_update_result(installer, telegram_component)
+
+        logger.info('Запускаю приложение...')
         await app.run()
 
     return app.exit_code
