@@ -25,7 +25,7 @@ from dothub.loggers import funpay_component as logger
 from dothub.app.components.telegram_component.components.components_ui import (
     ComponentsUIMenuIDs,
 )
-lazy from dothub.app.components.funpay_component.component import FunPayComponentState
+lazy from dothub.app.components.funpay_component.component import FunPayBotState
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import UpdateProfile
@@ -107,11 +107,11 @@ async def _count_categories(profile: ProfilePage, bot: Bot) -> tuple[int, int]:
 
 async def _add_profile(menu: MenuSpec, funpay_component: FunPayComponent) -> None:
     """Adds the profile card and the profile table to the menu body."""
-    state = funpay_component.state
-    if state is FunPayComponentState.NOT_AUTHENTICATED:
+    state = funpay_component.bot_state
+    if state is FunPayBotState.NOT_AUTHENTICATED:
         menu.body_text = '<p>🔴 Не удалось войти в аккаунт: неверный golden key</p>'
         return
-    if state is FunPayComponentState.GOLDEN_KEY_CHECK_FAILED:
+    if state is FunPayBotState.GOLDEN_KEY_CHECK_FAILED:
         menu.body_text = '<p>⚠️ Не удалось подключиться к FunPay</p>'
         return
 
@@ -200,7 +200,7 @@ async def funpay_component_menu(
         ),
     )
 
-    if funpay_component.state is FunPayComponentState.RUNNING:
+    if funpay_component.bot_state is FunPayBotState.RUNNING:
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
                 block_id='app:funpay_component:component:update_profile',

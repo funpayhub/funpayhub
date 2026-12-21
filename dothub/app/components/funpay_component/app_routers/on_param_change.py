@@ -6,7 +6,7 @@ from hubplatform.app.dispatching import Router
 
 from dothub.loggers import funpay_component as logger
 lazy from dothub.app.components.funpay_component import FunPayComponent
-lazy from dothub.app.components.funpay_component.component import FunPayComponentState
+lazy from dothub.app.components.funpay_component.component import FunPayBotState
 lazy from dothub.app.components.funpay_component.offers_raiser import OffersRaiser
 
 
@@ -26,7 +26,7 @@ async def on_auto_raise_toggled(
         await offers_raiser.stop()
         return
 
-    if funpay_component.state is not FunPayComponentState.RUNNING:
-        logger.info(I18nString('Auto raise has been enabled, it will start with the component.'))
+    if funpay_component.bot_state is not FunPayBotState.RUNNING:
+        logger.info(I18nString('Auto raise has been enabled, it will start with the bot.'))
         return
     await offers_raiser.start(await funpay_component.profile(update=True))

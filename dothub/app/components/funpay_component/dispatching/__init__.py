@@ -6,11 +6,15 @@ __all__ = [
     'FunPayComponentEvent',
     'ComponentStartEvent',
     'ComponentStopEvent',
+    'BotStartedEvent',
+    'BotStoppedEvent',
     'ProfileUpdatedEvent',
     'OffersRaisedEvent',
 ]
 
 from .events import (
+    BotStartedEvent,
+    BotStoppedEvent,
     OffersRaisedEvent,
     ComponentStopEvent,
     ComponentStartEvent,

@@ -12,7 +12,7 @@ lazy from dothub.app.components.funpay_component.offers_raiser import OffersRais
 router = ComponentRouter(name='app:funpay_component:offers_raiser')
 
 
-@router.on_component_start(
+@router.on_bot_started(
     lambda funpay_props: funpay_props.auto_raise.value,
     name='app:funpay_component:start_auto_raise',
     as_task=True,
@@ -22,7 +22,7 @@ async def start_auto_raise(funpay_component: FunPayComponent, offers_raiser: Off
     await offers_raiser.start(await funpay_component.profile(update=True))
 
 
-@router.on_component_stop(name='app:funpay_component:stop_auto_raise')
+@router.on_bot_stopped(name='app:funpay_component:stop_auto_raise')
 async def stop_auto_raise(offers_raiser: OffersRaiser) -> None:
     await offers_raiser.stop()
 

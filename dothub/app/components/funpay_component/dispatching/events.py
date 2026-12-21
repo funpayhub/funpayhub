@@ -5,6 +5,8 @@ __all__ = [
     'FunPayComponentEvent',
     'ComponentStartEvent',
     'ComponentStopEvent',
+    'BotStartedEvent',
+    'BotStoppedEvent',
     'ProfileUpdatedEvent',
     'OffersRaisedEvent',
 ]
@@ -26,6 +28,14 @@ class ComponentStartEvent(FunPayComponentEvent, event_name='funpay_component_sta
 
 
 class ComponentStopEvent(FunPayComponentEvent, event_name='funpay_component_stop'):
+    pass
+
+
+class BotStartedEvent(FunPayComponentEvent, event_name='funpay_component_bot_started'):
+    pass
+
+
+class BotStoppedEvent(FunPayComponentEvent, event_name='funpay_component_bot_stopped'):
     pass
 
 

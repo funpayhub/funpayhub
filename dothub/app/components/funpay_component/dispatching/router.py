@@ -16,6 +16,8 @@ from eventry.asyncio import (
 )
 
 from .events import (
+    BotStartedEvent,
+    BotStoppedEvent,
     OffersRaisedEvent,
     ComponentStopEvent,
     ComponentStartEvent,
@@ -61,6 +63,20 @@ class ComponentRouter(EventryRouter[Callable[..., Any]]):
             DefaultHandlerManager(
                 'on_offers_raised',
                 OffersRaisedEvent.__event_name__,
+            ),
+        )
+
+        self.on_bot_started = self.add_handler_manager(
+            DefaultHandlerManager(
+                'on_bot_started',
+                BotStartedEvent.__event_name__,
+            ),
+        )
+
+        self.on_bot_stopped = self.add_handler_manager(
+            DefaultHandlerManager(
+                'on_bot_stopped',
+                BotStoppedEvent.__event_name__,
             ),
         )
 
