@@ -21,6 +21,10 @@ class ReviewMenuIDs:
     )
 
 
+class NewSaleMenuIDs:
+    new_sale_notification = 'app:funpay_component:telegram_extension:new_sale:notification'
+
+
 class FirstResponseCacheMenuIDs:
     chats_list = 'app:funpay_component:telegram_extension:first_response_cache:chats_list'
     chat = 'app:funpay_component:telegram_extension:first_response_cache:chat'
@@ -44,6 +48,7 @@ class MenuIDs:
     auto_delivery = AutoDeliveryMenuIDs
     auto_response = AutoResponseMenuIDs
     review = ReviewMenuIDs
+    new_sale = NewSaleMenuIDs
     first_response_cache = FirstResponseCacheMenuIDs
     offers_raiser = OffersRaiserMenuIDs
     offer_overrides = OfferOverridesMenuIDs

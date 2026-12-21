@@ -39,9 +39,9 @@ _mgr.situations_graph.define_situation(
     situation_id='app.funpay.new_order',
     info=SituationInfo(
         name='Новый заказ на FunPay',
-        description='Выражения, которые доступны при ответе на новый заказ.'
+        description='Выражения, которые доступны при ответе на новый заказ.',
     ),
-    parents=('app.funpay.order', )
+    parents=('app.funpay.order',),
 )
 
 _mgr.situations_graph.define_situation(

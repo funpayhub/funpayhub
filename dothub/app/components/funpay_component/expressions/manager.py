@@ -13,11 +13,12 @@ from funpaybotengine.dispatching import (
 )
 from hubplatform.expressions.manager import ExpressionsManager
 
-from .traits import FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait, FunPayGoodsTrait
+lazy from dothub.app.components.funpay_component.futures.keys import AutoDelivery
+
+from .traits import FunPayGoodsTrait, FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait
 from .categories import _mgr as categories_manager
 from .situations import _mgr as situations_manager
 from .definitions import get_definitions_manager
-lazy from dothub.app.components.funpay_component.futures.keys import AutoDelivery
 
 
 _mgr = ExpressionsManager(context={})

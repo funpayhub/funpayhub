@@ -22,16 +22,16 @@ from hubplatform.app import HubPlatformApp
 from hubplatform.i18n import global_translator
 from hubplatform.runtime import LauncherEnvironment
 from hubplatform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
-from hubplatform.goods_source import global_sources_manager, GoodsSourcesManager, FileGoodsSource
+from hubplatform.goods_source import FileGoodsSource, GoodsSourcesManager, global_sources_manager
 from hubplatform.logging.setup import setup_logging
 from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
 
+from dothub.loggers import app as logger
 from dothub.app.properties import FunPayHubProperties
 from dothub.app.expressions import get_app_expressions_manager
 from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
 from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
-from dothub.loggers import app as logger
 
 
 setup_logging(global_translator())
@@ -115,6 +115,7 @@ async def main() -> int:
     await load_file_goods_sources(goods_manager)
 
     logger.info('Делаю всякое...')
+
     async def tmp(param: MutableParameter[Any]) -> None:
         event = ParameterValueChangedEvent(parameter=param)
         await app.dispatcher.propagate_event(event=event)

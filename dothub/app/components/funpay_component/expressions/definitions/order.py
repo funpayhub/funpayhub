@@ -6,9 +6,10 @@ from decimal import Decimal
 from hubplatform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
 from hubplatform.expressions.traits import TraitsContainer
 from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.definition import expression, ExpressionWithRendererProto
+from hubplatform.expressions.definition import ExpressionWithRendererProto, expression
 
-from ..traits import FunPayOrderTrait, FunPayGoodsTrait
+from ..traits import FunPayGoodsTrait, FunPayOrderTrait
+
 
 _mgr = ExpressionsManager({})
 

@@ -16,6 +16,7 @@ from dothub.app.components.funpay_component.properties.telegram_notifications im
 
 from .review_ui.ui import registry as review_ui_registry
 from .notifications import router as notifications_router
+from .new_sale_ui.ui import registry as new_sale_ui_registry
 from .component_ui.ui import registry as component_ui_registry
 from .auto_delivery.ui import registry as auto_delivery_ui_registry
 from .auto_response.ui import registry as commands_ui_registry
@@ -50,6 +51,7 @@ def make_telegram_extension(funpay_component: FunPayComponent) -> TelegramCompon
         ui=[
             auto_delivery_ui_registry,
             new_message_ui_registry,
+            new_sale_ui_registry,
             commands_ui_registry,
             review_ui_registry,
             first_response_cache_ui_registry,

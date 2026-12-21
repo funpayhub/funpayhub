@@ -7,7 +7,7 @@ import os
 import asyncio
 from collections.abc import Sequence
 
-from aiogram.types import Message, InlineKeyboardMarkup
+from aiogram.types import Message, InputRichMessage, InlineKeyboardMarkup
 from hubplatform.app import HubPlatformApp
 from hubplatform.telegram.ui import MenuContext, MenuEnvironment, MenuDeliveryResult
 from hubplatform.app.components.telegram import TelegramComponent as BaseTelegramComponent
@@ -99,6 +99,52 @@ class TelegramComponent(BaseTelegramComponent):
             )
 
         return tasks
+
+    def send_sessionless_menu_notification(
+        self,
+        notifications_channel_path: Sequence[str],
+        menu_id: str,
+        menu_context: MenuContext,
+    ) -> list[asyncio.Task[Message]]:
+        """Sends a menu to each chat of the notifications channel without a menu session.
+
+        The menu has no session, so it does not expire. Its buttons must not need a session.
+        Returns the tasks that send the menu.
+        """
+        try:
+            channel = self.properties.notifications.get_channel(
+                notifications_channel_path,
+                from_root=True,
+            )
+        except LookupError:
+            return []
+
+        return [
+            asyncio.create_task(
+                self._send_sessionless_menu(menu_id, menu_context, chat_id, thread_id),
+            )
+            for chat_id, thread_id in channel.chats
+        ]
+
+    async def _send_sessionless_menu(
+        self,
+        menu_id: str,
+        menu_context: MenuContext,
+        chat_id: int,
+        thread_id: int | None,
+    ) -> Message:
+        """Renders a menu without a session and sends it to the chat."""
+        menu = await self.ui_manager.render_menu(
+            menu_id,
+            menu_context,
+            environment=MenuEnvironment(chat_id=chat_id, thread_id=thread_id),
+        )
+        return await self.bot.send_rich_message(
+            chat_id=chat_id,
+            message_thread_id=thread_id,
+            rich_message=InputRichMessage(html=menu.text, media=menu.media or None),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=menu.keyboard),
+        )
 
     def send_notification(
         self,

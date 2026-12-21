@@ -10,21 +10,22 @@ from __future__ import annotations
 
 __all__ = ['router']
 
-from typing import TYPE_CHECKING, Any
-from asyncio import Future
+from typing import TYPE_CHECKING, Any, Literal
+from asyncio import Future, CancelledError
 
 from funpaybotengine import Router
 from funpaybotengine.types import Message
 from funpaybotengine.runner import EventsPack
 from funpaybotengine.dispatching import ReviewEvent
 from hubplatform.expressions.manager import EvaluationResult
-from funpaybotengine.dispatching.events import NewMessage, ChatChanged
+from funpaybotengine.dispatching.events import NewSale, NewMessage, ChatChanged
 
 from dothub.app.components.telegram_component import TelegramProperties
 
 from .menu_ids import MenuIDs as ExtensionMenuIDs
 from ...futures import HandlersFuturesKeys as Keys
 from .review_ui.ui import ReviewNotificationContext
+from .new_sale_ui.ui import NewSaleNotificationContext
 from .new_message_ui.ui import NewFunPayMessageMenuContext
 from .new_message_ui.menu_ids import NewFunPayMessageUIMenuIDs
 
@@ -150,5 +151,54 @@ async def send_notification(
             app_reply_errored=reply_errored,
             app_chat_reply=chat_reply,
             app_chat_reply_errored=chat_reply_errored,
+        ),
+    )
+
+
+GOODS_WAIT_TIMEOUT = 60
+"""Seconds to wait for the goods of the auto delivery before the new order notification."""
+
+
+async def _wait_goods(
+    event: NewSale,
+) -> tuple[list[str] | None, Literal['failed', 'timeout'] | None]:
+    """Waits for the goods of the auto delivery and returns them with an error marker.
+
+    If the goods are unknown, returns ``(None, <reason>)``.
+    """
+    try:
+        return await Keys.auto_delivery.goods.wait(event, timeout=GOODS_WAIT_TIMEOUT), None
+    except TimeoutError:
+        return None, 'timeout'
+    except CancelledError:
+        # The auto delivery handler was cancelled. Cancellation of this task is re-raised.
+        if not Keys.auto_delivery.goods.cancelled(event):
+            raise
+        return None, 'failed'
+    except Exception:
+        return None, 'failed'
+
+
+@router.on_new_sale(name='app:new_sale_notification', as_task=True)
+async def send_new_sale_notification(
+    event: NewSale,
+    telegram_component: TelegramComponent,
+) -> None:
+    """Sends a notification about a new order, with the goods of the auto delivery."""
+    chat_id = event.message.chat_id
+    if not isinstance(chat_id, int):
+        raise TypeError(f'Unexpected order chat ID: {chat_id!r}.')
+
+    order = await event.get_order_info()
+    goods, goods_error = await _wait_goods(event)
+
+    telegram_component.send_sessionless_menu_notification(
+        notifications_channel_path=['funpay', 'new_sale'],
+        menu_id=ExtensionMenuIDs.new_sale.new_sale_notification,
+        menu_context=NewSaleNotificationContext(
+            order=order,
+            chat_id=chat_id,
+            goods=goods,
+            goods_error=goods_error,
         ),
     )
