@@ -6,10 +6,9 @@ from decimal import Decimal
 from hubplatform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
 from hubplatform.expressions.traits import TraitsContainer
 from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.definition import expression
+from hubplatform.expressions.definition import expression, ExpressionWithRendererProto
 
-from ..traits import FunPayOrderTrait
-
+from ..traits import FunPayOrderTrait, FunPayGoodsTrait
 
 _mgr = ExpressionsManager({})
 
@@ -149,3 +148,36 @@ async def order_info(
         f'Неизвестный режим: {mode!r}. '
         'Доступные режимы: id, buyer, name, total, amount, player, game, server, side.',
     )
+
+
+@_mgr.register(call_key='goods', category=['app.other'], situations=['app.funpay.new_order'])
+@expression(
+    FunPayGoodsTrait,
+    docs=ExpressionDocs(
+        name='Товары автовыдачи',
+        overview=(
+            'Подставляет товары, которые должны быть выданы пользователю за заказ. '
+            'Каждый товар выводится с новой строки. '
+            'Если товаров нет, вместо них будет пустая строка.'
+        ),
+        usage_examples=[
+            UsageExample(
+                example='Ваш Steam ключ:\n${expression_call_key}',
+                description=(
+                    'Результат: «Ваш Steam ключ:\nKEY-1234-ABCD».\n'
+                    'Зависит от товаров, выданных по заказу.'
+                ),
+            ),
+        ],
+    ),
+)
+class GoodsOrder(ExpressionWithRendererProto):
+    def __init__(self) -> None:
+        pass
+
+    async def __call__(self, traits: TraitsContainer) -> tuple[str, ...]:
+        trait = traits[FunPayGoodsTrait]
+        return trait.goods
+
+    async def render(self, _: TraitsContainer, val: tuple[str, ...]) -> str:
+        return '\n'.join(val)

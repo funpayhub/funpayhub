@@ -26,6 +26,11 @@ class FunPayOrderTrait(FunPayTrait):
 
 
 @dataclass(frozen=True)
+class FunPayGoodsTrait(FunPayTrait):
+    goods: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class FunPayMessageTrait(FunPayTrait):
     message: Message
 
