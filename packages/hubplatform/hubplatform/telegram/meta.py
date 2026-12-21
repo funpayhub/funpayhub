@@ -15,11 +15,10 @@ __all__ = [
 
 import re
 import html
-from typing import Any, Self, ClassVar, Literal, Annotated, Final
+from typing import Any, Self, Final, Literal, ClassVar, Annotated
 from collections.abc import Iterator, Sequence
 
-from pydantic import Field, BaseModel, AfterValidator, ConfigDict
-from aiogram.enums import RichBlockType
+from pydantic import Field, BaseModel, ConfigDict, AfterValidator
 from aiogram.types import (
     Message,
     RichMessage,
@@ -80,29 +79,41 @@ def validate_meta_identifier(identifier: str) -> str:
     return identifier
 
 
-def iter_metadata_blocks(source: SOURCE, prefix: str) -> Iterator[RichBlockAnchor]:
-    if isinstance(source, (CallbackQuery, Message)):
-        if isinstance(source, CallbackQuery):
-            if not isinstance(source.message, Message):
-                return
-            rich_message = source.message.rich_message
-        else:
-            rich_message = source.rich_message
+def iter_metadata_blocks(
+    source: SOURCE, identifier: str | None = None
+) -> Iterator[RichBlockAnchor]:
+    """Iterate over the meta anchors in a source.
 
-        if rich_message is None:
+    Only top-level anchors count. For a callback query, the anchors come from its message.
+
+    :param source: Message, callback query, rich message or rich blocks.
+    :param identifier: Meta identifier to match. If ``None``, any meta matches.
+    :return: An iterator over the matching anchor blocks.
+    """
+    if isinstance(source, CallbackQuery):
+        if not isinstance(source.message, Message):
             return
+        source = source.message
+    if isinstance(source, Message):
+        if source.rich_message is None:
+            return
+        source = source.rich_message
+    blocks = source.blocks if isinstance(source, RichMessage) else source
 
-        blocks = rich_message.blocks
-    else:
-        blocks = source
+    prefix = META_PREFIX if identifier is None else f'{_prefix(identifier)}:'
+    for block in blocks:
+        if isinstance(block, RichBlockAnchor) and block.name.startswith(prefix):
+            yield block
 
-    for i in blocks:
-        if not isinstance(i, RichBlockAnchor):
-            continue
-        if not i.name.startswith(prefix):
-            continue
-        yield i
 
+def extract_metas(source: SOURCE) -> list[MetaEnvelope]:
+    """Extract all metas from a source as envelopes.
+
+    :param source: Message, callback query, rich message or rich blocks.
+    :return: Envelopes in the order of their anchors.
+    :raises MetaDecodeError: If a meta anchor cannot be decoded.
+    """
+    return [MetaEnvelope.unpack(anchor.name) for anchor in iter_metadata_blocks(source)]
 
 
 class MetaEnvelope(BaseModel):
@@ -172,6 +183,7 @@ class Meta(BaseModel):
     Each subclass must give a meta identifier in its class definition, for example
     ``class OrderMeta(Meta, identifier='order')``. Fields of the subclass form the meta data.
     """
+
     model_config = ConfigDict(extra='allow')
     identifier: ClassVar[str] = ''
 
@@ -233,27 +245,25 @@ class Meta(BaseModel):
         """Extract this meta from a source.
 
         For a callback query, the meta is taken from its message.
-        A string is the encoded data only, without the HTML tag, HTML escape or meta prefix.
+        A string is the full anchor name, `--meta-{identifier}:<encoded data>`,
+        without HTML escape.
         The first meta with this identifier wins.
 
-        :param source: Message, callback query, rich message, rich blocks or encoded data.
+        :param source: Message, callback query, rich message, rich blocks or an anchor name.
         :return: A validated meta, or ``None`` if the source has no such meta.
         :raises MetaDecodeError: If the meta is found, but cannot be decoded or validated.
         """
-        data: dict[Any, Any] | None
         if isinstance(source, str):
-            data = _decode_metadata(cls.identifier, source)
-        else:
-            try:
-                anchor = next(iter_meta_anchors(source, identifier=cls.identifier))
-            except StopIteration:
+            if not source.startswith(f'{_prefix(cls.identifier)}:'):
                 return None
+            name = source
+        else:
+            anchor = next(iter_metadata_blocks(source, cls.identifier), None)
+            if anchor is None:
+                return None
+            name = anchor.name
 
-            data = _decode_metadata(cls.identifier, )
-
-        if data is None:
-            return None
-        return cls.from_envelope(MetaEnvelope(identifier=cls.identifier, fields=data))
+        return cls.from_envelope(MetaEnvelope.unpack(name))
 
     @classmethod
     def filter(cls, rule: MagicFilter | None = None) -> MetaFilter:
