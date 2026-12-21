@@ -15,6 +15,7 @@ from hubplatform.telegram.ui import (
 )
 from funpaybotengine.types.enums import BadgeType
 
+from ..metas import FunPayChatMeta
 from .menu_ids import NewFunPayMessageUIMenuIDs
 
 
@@ -92,4 +93,5 @@ async def build_new_funpay_message_menu(
         f'{ctx.context.funpay_chat_name} ({ctx.context.funpay_chat_id})'
         f'</a></i>',
     )
+    menu.metas.add(FunPayChatMeta(chat_id=ctx.context.funpay_chat_id))
     return MenuBuildingSpec(menu=menu)

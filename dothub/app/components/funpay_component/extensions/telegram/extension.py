@@ -14,6 +14,7 @@ from dothub.app.components.funpay_component.properties.telegram_notifications im
     FunPayNotificationsCategory,
 )
 
+from .chat_reply import router as chat_reply_router
 from .review_ui.ui import registry as review_ui_registry
 from .notifications import router as notifications_router
 from .new_sale_ui.ui import registry as new_sale_ui_registry
@@ -81,6 +82,7 @@ def make_telegram_extension(funpay_component: FunPayComponent) -> TelegramCompon
             offers_raiser_router,
             component_ui_router,
             offer_overrides_router,
+            chat_reply_router,
         ],
         setup_call=partial(_setup_call, funpay_component),
     )

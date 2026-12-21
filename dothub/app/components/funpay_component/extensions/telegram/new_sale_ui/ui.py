@@ -17,6 +17,7 @@ from hubplatform.telegram.ui import (
 )
 from funpaybotengine.types.new_api import OrderInfo
 
+from ..metas import FunPayChatMeta
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from ..review_ui.callbacks import AskRefund, ReplyInChat
 
@@ -99,4 +100,5 @@ async def build_new_sale_notification(
             ],
         ),
     )
+    menu.metas.add(FunPayChatMeta(chat_id=context.chat_id))
     return MenuBuildingSpec(menu=menu)

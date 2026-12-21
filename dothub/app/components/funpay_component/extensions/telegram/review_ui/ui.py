@@ -17,6 +17,7 @@ from funpaybotengine.types.pages import OrderPage
 from hubplatform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
+from ..metas import FunPayChatMeta
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import Refund, AskRefund, ReplyInChat, ReplyInReview
 
@@ -156,6 +157,7 @@ class ReviewNotificationBuilder:
                 style='danger',
             ),
         )
+        menu.metas.add(FunPayChatMeta(chat_id=chat_id))
         return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
 
 
