@@ -14,6 +14,7 @@ from hubplatform.app.components.telegram import TelegramComponent as BaseTelegra
 
 from .properties import TelegramProperties
 from .middlewares import AccessControlMiddleware
+from .components.other import router as bot_description_router
 from .components.commands import router as commands_router
 from .components.updates_ui import (
     router as updates_router,
@@ -49,6 +50,7 @@ class TelegramComponent(BaseTelegramComponent):
 
         self.dispatcher.include_routers(
             commands_router,
+            bot_description_router,
             main_menu_ui_router,
             notifications_ui_router,
             updates_router,
