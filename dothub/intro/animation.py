@@ -88,8 +88,12 @@ class RevealText(Step):
     frame_delay: Delay = 0.03
     charset: str = SCRAMBLE
     color: RGB | None = None
+    colors: tuple[RGB | None, ...] | None = None
+    """Color of each character of ``text``. Overrides ``color`` when set."""
 
     def execute(self, screen: Screen) -> None:
+        if self.colors is not None and len(self.colors) != len(self.text):
+            raise ValueError('`colors` must have one color for each character of `text`.')
         sleep = Sleep(self.frame_delay)
         first_index = len(screen.widgets)  # where our text starts on the screen
         settle_frames = self._pick_settle_frames()
@@ -100,7 +104,12 @@ class RevealText(Step):
 
         for frame in range(1, self.frames + 1):
             for position, char in enumerate(self.text):
-                widget = self._widget_for(char, frame, settle_frames[position])
+                widget = self._widget_for(
+                    char,
+                    frame,
+                    settle_frames[position],
+                    self._color_at(position),
+                )
                 screen.replace_widget(first_index + position, widget)
             screen.draw()
             sleep.execute(screen)
@@ -116,12 +125,21 @@ class RevealText(Step):
             result.append(min(self.frames, int(turn + flicker)))
         return result
 
-    def _widget_for(self, char: str, frame: int, settle_frame: int) -> Widget:
+    def _color_at(self, position: int) -> RGB | None:
+        return self.colors[position] if self.colors is not None else self.color
+
+    def _widget_for(
+        self,
+        char: str,
+        frame: int,
+        settle_frame: int,
+        color: RGB | None,
+    ) -> Widget:
         if char == '\n':
             return NewLine()
         if char == ' ' or frame >= settle_frame:
-            return Char(char, self.color)
-        return Char(random.choice(self.charset), self.color)
+            return Char(char, color)
+        return Char(random.choice(self.charset), color)
 
 
 @dataclass(frozen=True)

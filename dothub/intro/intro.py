@@ -5,13 +5,55 @@ __all__ = ['Intro']
 
 import os
 import sys
+from collections.abc import Sequence
+
+from hubplatform.logging.colors import RGB
 
 from .canvas import Screen
-from .animation import Erase, Sleep, TypeText, Animation, RevealText, TypeGlyphs
+from .animation import Erase, Sleep, Animation, RevealText, TypeGlyphs
+
+
+HEADER_COLOR = (141, 214, 255)
+VALUE_COLOR = (15, 191, 62)
+BORDER_COLOR: RGB | None = None
+
+
+def _table(rows: Sequence[tuple[str, str]]) -> tuple[str, tuple[RGB | None, ...]]:
+    """One-column table: each header in its own cell above its value.
+
+    :return: Text of the table and the color of each of its characters.
+    """
+    width = max(len(cell) for row in rows for cell in row)
+    line = '─' * (width + 2)
+    text = ''
+    colors: list[RGB | None] = []
+
+    def add(part: str, color: RGB | None) -> None:
+        nonlocal text
+        text += part
+        colors.extend([color] * len(part))
+
+    add(f'\n┌{line}┐', BORDER_COLOR)
+    for index, (header, value) in enumerate(rows):
+        for cell_index, (cell, color) in enumerate(((header, HEADER_COLOR), (value, VALUE_COLOR))):
+            if index or cell_index:
+                add(f'\n├{line}┤', BORDER_COLOR)
+            add('\n│ ', BORDER_COLOR)
+            add(cell.ljust(width), color)
+            add(' │', BORDER_COLOR)
+    add(f'\n└{line}┘', BORDER_COLOR)
+    return text, tuple(colors)
 
 
 class Intro:
-    def __init__(self) -> None:
+    def __init__(self, version: str) -> None:
+        table_text, table_colors = _table(
+            [
+                ('Version', version),
+                ('GitHub', 'https://github.com/funpayhub/funpayhub'),
+                ('Telegram', 'https://t.me/funpayhub'),
+            ],
+        )
         self._animation = Animation(
             steps=(
                 TypeGlyphs(text='FunPayHub', delay=(0.07, 0.15)),
@@ -32,10 +74,7 @@ class Intro:
                 Sleep(delay=0.2),
                 TypeGlyphs(text='b', delay=0, color=(0, 190, 235)),
                 Sleep(delay=0.4),
-                TypeText(text='\nGitHub: ', delay=0.03, color=(141, 214, 255)),
-                RevealText(text='https://github.com/funpayhub/funpayhub', color=(15, 191, 62)),
-                TypeText(text='\nTelegram: ', delay=0.03, color=(141, 214, 255)),
-                RevealText(text='https://t.me/funpayhub', color=(15, 191, 62)),
+                RevealText(text=table_text, colors=table_colors, frames=50),
                 Sleep(delay=0.5),
             ),
         )
