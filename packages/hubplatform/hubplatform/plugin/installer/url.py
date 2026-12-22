@@ -4,6 +4,7 @@ from __future__ import annotations
 __all__ = ['UrlPluginInstaller']
 
 from typing import Final
+from hashlib import sha256 as new_sha256
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from collections.abc import Mapping
@@ -36,6 +37,7 @@ class UrlPluginInstaller(PluginInstaller):
     :param allow_http: Allow links without encryption.
     :param max_size: Size limit for the archive, in bytes.
     :param timeout: Time limit for the download, in seconds.
+    :param sha256: Expected SHA-256 of the archive, in hex. If ``None``, there is no check.
     :raises PluginInstallationError: If the link is not valid or its scheme is not allowed.
     """
 
@@ -47,11 +49,13 @@ class UrlPluginInstaller(PluginInstaller):
         allow_http: bool = False,
         max_size: int = _MAX_SIZE,
         timeout: float = _TIMEOUT,
+        sha256: str | None = None,
     ) -> None:
         self._url = url
         self._headers = headers
         self._schemes = {'https', 'http'} if allow_http else {'https'}
         self._max_size = max_size
+        self._sha256 = sha256
         self._timeout = aiohttp.ClientTimeout(total=timeout, sock_connect=30, sock_read=30)
 
         try:
@@ -96,6 +100,7 @@ class UrlPluginInstaller(PluginInstaller):
                 )
 
             size = 0
+            digest = new_sha256()
             with archive.open('xb') as file:
                 async for chunk in response.content.iter_chunked(_CHUNK_SIZE):
                     size += len(chunk)
@@ -103,7 +108,11 @@ class UrlPluginInstaller(PluginInstaller):
                         raise PluginInstallationError(
                             f'The archive is larger than {self._max_size} bytes.'
                         )
+                    digest.update(chunk)
                     file.write(chunk)
+
+        if self._sha256 is not None and digest.hexdigest() != self._sha256.lower():
+            raise PluginInstallationError('The SHA-256 of the archive is not correct.')
         return installer
 
     def _check_scheme(self, scheme: str) -> None:

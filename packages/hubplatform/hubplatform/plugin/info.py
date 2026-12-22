@@ -9,6 +9,7 @@ __all__ = [
     'VerifiedPlugin',
     'FailedPlugin',
     'DependencyConflict',
+    'PluginRelease',
 ]
 
 import tomllib
@@ -63,6 +64,22 @@ class DependencyConflict:
 
     plugins: tuple[str, ...]
     details: str
+
+
+@dataclass(frozen=True)
+class PluginRelease:
+    """Plugin version in a repository.
+
+    :param package: Normalized package name.
+    :param version: Plugin version.
+    :param url: Link to the archive.
+    :param sha256: SHA-256 of the archive, in hex.
+    """
+
+    package: str
+    version: Version
+    url: str
+    sha256: str
 
 
 def _refuse_url(requirement: Requirement) -> Requirement:

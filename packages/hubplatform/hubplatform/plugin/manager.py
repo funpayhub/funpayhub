@@ -35,13 +35,16 @@ from .installer import PluginInstaller
 from .exceptions import (
     PluginError,
     PluginSetupError,
+    PluginRepositoryError,
     PluginDependenciesError,
     PluginInstallationError,
+    PluginNameReservedError,
     PluginVerificationError,
     PluginIdentificationError,
     PluginAlreadyInstalledError,
     OfficialPluginInstalledError,
 )
+from .repository import PluginRepository
 from .dependencies import PluginDependenciesInstaller, UvPluginDependenciesInstaller
 
 
@@ -67,6 +70,9 @@ class PluginManager:
     :param loader: Plugin loader.
     :param dependencies_installer: Installer for the dependencies of the plugins.
         If ``None``, the manager uses uv and puts the packages next to the app's venv.
+    :param official_repository: Repository with official plugins only. Unofficial plugins
+        cannot use its package names. The manager searches it first.
+    :param repositories: Other repositories, in search order.
     :param disabled_plugins: Package names of the plugins that the manager must not load.
     :param safe_mode: Find and check plugins, but do not run their code.
     :raises RuntimeError: If ``dependencies_installer`` is ``None`` and the app does
@@ -79,6 +85,8 @@ class PluginManager:
         loader: PluginLoader,
         dependencies_installer: PluginDependenciesInstaller | None = None,
         *,
+        official_repository: PluginRepository | None = None,
+        repositories: Iterable[PluginRepository] = (),
         disabled_plugins: Iterable[str] = (),
         safe_mode: bool = False,
     ) -> None:
@@ -90,6 +98,10 @@ class PluginManager:
             release = Path(sys.prefix).parent
             dependencies_installer = UvPluginDependenciesInstaller(release, release / _CONSTRAINTS)
         self._dependencies_installer = dependencies_installer
+        self._official_repository = official_repository
+        self._repositories = tuple(repositories)
+        if official_repository is not None:
+            self._repositories = (official_repository, *self._repositories)
         self._safe_mode = safe_mode
         self._state = PluginManagerState.INITIAL
         self._install_lock = threading.Lock()
@@ -111,6 +123,11 @@ class PluginManager:
     def safe_mode(self) -> bool:
         """``True`` if the manager does not run plugin code."""
         return self._safe_mode
+
+    @property
+    def repositories(self) -> Sequence[PluginRepository]:
+        """All repositories in search order. The official one is the first."""
+        return self._repositories
 
     @property
     def discovered_plugins(self) -> Sequence[DiscoveredPlugin]:
@@ -207,6 +224,23 @@ class PluginManager:
         await self._run_stage('post_setup')
         self._state = PluginManagerState.READY
 
+    async def find_repository(self, package: str) -> PluginRepository | None:
+        """Find the repository to install the package from.
+
+        If several repositories have the package, only the first one counts,
+        even if another one has a newer version.
+
+        :param package: Package name.
+        :return: Repository, or ``None`` if no repository has the package.
+        :raises PluginRepositoryError: If it is not possible to read a repository.
+            The manager does not skip it, because it can have the package.
+        """
+        package = canonicalize_name(package)
+        for i in self._repositories:
+            if package in await i.get_packages():
+                return i
+        return None
+
     async def install(
         self, installer: PluginInstaller, *, overwrite: bool = False
     ) -> VerifiedPlugin:
@@ -223,6 +257,9 @@ class PluginManager:
         :param overwrite: Replace the plugin if its package is already installed.
             An unofficial plugin never replaces an official one.
         :return: Installed plugin.
+        :raises PluginNameReservedError: If the plugin is not official, but the official
+            repository has a package with the same name. If it is not possible to read
+            the repository, the manager only logs a warning.
         :raises OfficialPluginInstalledError: If the plugin is not official, but the
             installed plugin with the same package is.
         :raises PluginAlreadyInstalledError: If the package is already installed
@@ -239,7 +276,19 @@ class PluginManager:
                 root = (await installer.unpack(files)).resolve()
                 if not root.is_relative_to(files):
                     raise PluginInstallationError(f'Plugin folder {root} is not inside {files}.')
-                plugin = await run_in_thread(self._install, root, overwrite)
+                plugin = await run_in_thread(self._check, root)
+                package = plugin.manifest.package
+                if self._official_repository is not None and not plugin.official:
+                    try:
+                        if package in await self._official_repository.get_packages():
+                            raise PluginNameReservedError(package)
+                    except PluginRepositoryError as e:
+                        logger.warning(
+                            'Unable to check if %s is the name of an official plugin. %s',
+                            package,
+                            e,
+                        )
+                plugin = await run_in_thread(self._install, plugin, overwrite)
         except PluginInstallationError:
             raise
         except Exception as e:
@@ -255,21 +304,23 @@ class PluginManager:
         )
         return plugin
 
-    def _install(self, root: Path, overwrite: bool) -> VerifiedPlugin:
-        """Check the unpacked plugin and move it to the plugins folder."""
+    def _check(self, root: Path) -> VerifiedPlugin:
+        """Check the manifest and the signature of the unpacked plugin."""
         try:
             identified = self._loader.identify(root)
         except PluginIdentificationError as e:
             raise PluginInstallationError(str(e)) from e
 
-        manifest = identified.manifest
         try:
-            plugin = self._loader.verify(identified)
+            return self._loader.verify(identified)
         except PluginVerificationError as e:
             raise PluginInstallationError(
-                f'Plugin {manifest.package} did not pass the signature check: {e}'
+                f'Plugin {identified.manifest.package} did not pass the signature check: {e}'
             ) from e
 
+    def _install(self, plugin: VerifiedPlugin, overwrite: bool) -> VerifiedPlugin:
+        """Move the checked plugin to the plugins folder."""
+        manifest = plugin.manifest
         name = manifest.package.replace('-', '_')
         if not is_plugin_folder_name(name) or ntpath.isreserved(name):
             name = f'plugin_{name}'
@@ -310,7 +361,7 @@ class PluginManager:
                     old = backup / i.path.name
                     replace_with_retry(i.path, old)
                     moved.append((i.path, old))
-                replace_with_retry(root, target)
+                replace_with_retry(plugin.path, target)
             except BaseException:
                 for path, old in moved:
                     try:

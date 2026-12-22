@@ -12,6 +12,8 @@ __all__ = [
     'PluginInstallationError',
     'PluginAlreadyInstalledError',
     'OfficialPluginInstalledError',
+    'PluginNameReservedError',
+    'PluginRepositoryError',
 ]
 
 from typing import Literal
@@ -123,3 +125,31 @@ class OfficialPluginInstalledError(PluginInstallationError):
             f'This is not the official {self.plugin.manifest.name}. '
             f'To install it, remove the official one first.'
         )
+
+
+class PluginNameReservedError(PluginInstallationError):
+    """An unofficial plugin has the name of a package from the official repository.
+
+    :param package: Package name.
+    """
+
+    def __init__(self, package: str) -> None:
+        self.package = package
+
+    def __str__(self) -> str:
+        return f'The name {self.package} belongs to an official plugin. This one is unofficial.'
+
+
+class PluginRepositoryError(PluginError):
+    """It is not possible to read the repository.
+
+    :param repository: Repository name.
+    :param details: Reason.
+    """
+
+    def __init__(self, repository: str, details: str) -> None:
+        self.repository = repository
+        self.details = details
+
+    def __str__(self) -> str:
+        return f'Unable to read plugin repository {self.repository!r}: {self.details}'
