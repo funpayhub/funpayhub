@@ -6,6 +6,7 @@ __all__ = [
     'app',
     'updates',
     'expressions',
+    'plugin',
 ]
 
 from logging import getLogger
@@ -25,3 +26,7 @@ class updates:  # noqa: N801
 
 class expressions:  # noqa: N801
     routing = getLogger('hubplatform.expressions.routing')
+
+
+class plugin:  # noqa: N801
+    loader = getLogger('hubplatform.plugins.loader')
