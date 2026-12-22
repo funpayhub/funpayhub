@@ -9,8 +9,9 @@ from types import MappingProxyType
 from pathlib import Path
 from importlib import import_module
 from importlib.util import find_spec
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Iterable, Sequence
 
+from packaging.utils import canonicalize_name
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from hubplatform.plugin.info import (
@@ -45,17 +46,25 @@ class LoaderState(Enum):
 
 
 class PluginLoader:
-    def __init__(self, app: HubPlatformApp, trusted_keys: Sequence[Ed25519PublicKey]) -> None:
+    def __init__(
+        self,
+        app: HubPlatformApp,
+        trusted_keys: Sequence[Ed25519PublicKey],
+        disabled_plugins: Iterable[str] = (),
+    ) -> None:
         """Create a loader.
 
         A plugin is official if one of `trusted_keys` signed it.
+        `disabled_plugins` are package names. The loader does not load these plugins.
         """
         self._app = app
         self._verifier = PluginVerifier(trusted_keys)
+        self._disabled_names = {canonicalize_name(i) for i in disabled_plugins}
         self._state = LoaderState.INITIAL
 
         self._discovered_plugins: list[DiscoveredPlugin] = []
         self._identified_plugins: dict[str, IdentifiedPlugin] = {}
+        self._disabled_plugins: dict[str, IdentifiedPlugin] = {}
         self._verified_plugins: dict[str, VerifiedPlugin] = {}
         self._failed_plugins: dict[str, FailedPlugin] = {}
         self._instantiated_plugins: dict[str, Plugin] = {}
@@ -67,8 +76,13 @@ class PluginLoader:
 
     @property
     def identified_plugins(self) -> Mapping[str, IdentifiedPlugin]:
-        """Plugins with a valid manifest."""
+        """Enabled plugins with a valid manifest."""
         return MappingProxyType(self._identified_plugins)
+
+    @property
+    def disabled_plugins(self) -> Mapping[str, IdentifiedPlugin]:
+        """Plugins that the user disabled."""
+        return MappingProxyType(self._disabled_plugins)
 
     @property
     def verified_plugins(self) -> Mapping[str, VerifiedPlugin]:
@@ -125,8 +139,16 @@ class PluginLoader:
                 continue
 
             msg = None
-            if manifest.package in self._identified_plugins:
+            if (
+                manifest.package in self._identified_plugins
+                or manifest.package in self._disabled_plugins
+            ):
                 msg = f'Plugin package {manifest.package!r} is already identified.'
+            elif manifest.package in self._disabled_names:
+                self._disabled_plugins[manifest.package] = IdentifiedPlugin(
+                    **asdict(i), manifest=manifest
+                )
+                continue
             elif not manifest.app_version.contains(self._app.version, prereleases=True):
                 msg = (
                     f'Plugin {i.path} requires app version {manifest.app_version}, '
