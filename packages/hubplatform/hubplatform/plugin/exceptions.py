@@ -6,10 +6,14 @@ __all__ = [
     'PluginIdentificationError',
     'PluginVerificationError',
     'PluginInstantiationError',
+    'PluginDependenciesError',
+    'PluginDependenciesConflictError',
 ]
 
+from collections.abc import Iterable
+
 from hubplatform.exceptions import HubPlatformError
-from hubplatform.plugin.info import DiscoveredPlugin, IdentifiedPlugin
+from hubplatform.plugin.info import DiscoveredPlugin, IdentifiedPlugin, DependencyConflict
 
 
 class PluginError(HubPlatformError):
@@ -41,3 +45,23 @@ class PluginInstantiationError(PluginError):
 
     def __str__(self) -> str:
         return self.msg
+
+
+class PluginDependenciesError(PluginError):
+    """The dependencies of the plugins are not installed."""
+
+
+class PluginDependenciesConflictError(PluginDependenciesError):
+    """The dependencies of the plugins cannot be installed together.
+
+    :param conflicts: Conflicts that the installer found.
+        Empty if the conflicting plugins are not known.
+    :param details: Original error text.
+    """
+
+    def __init__(self, conflicts: Iterable[DependencyConflict], *, details: str) -> None:
+        self.conflicts = tuple(conflicts)
+        self.details = details
+
+    def __str__(self) -> str:
+        return f'Plugin dependencies conflict:\n{self.details}'

@@ -27,10 +27,14 @@ class PluginVerifier:
         self._trusted_keys = tuple(trusted_keys)
 
     def verify(self, plugin: IdentifiedPlugin) -> bool:
-        """Return whether the plugin is official.
+        """Check the signature and the files of the plugin.
 
-        Raise `PluginVerificationError` if the signature is not trusted or the
-        files are modified. Delete the bytecode cache of an official plugin.
+        This method deletes the bytecode cache of an official plugin.
+
+        :param plugin: Plugin to check.
+        :return: ``True`` if the plugin is official, ``False`` if it is not signed.
+        :raises PluginVerificationError: If the signature is not trusted or the
+            files are modified.
         """
         if not (plugin.path / SIGNATURE).exists():
             return False
@@ -75,7 +79,7 @@ class PluginVerifier:
 
 
 def _find_files(folder: Path) -> Iterator[Path]:
-    """Return all files in `folder`, except the bytecode cache.
+    """Return all files in ``folder``, except the bytecode cache.
 
     A link to a folder counts as a file.
     """

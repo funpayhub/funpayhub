@@ -46,17 +46,19 @@ class LoaderState(Enum):
 
 
 class PluginLoader:
+    """Finds, checks and loads plugins.
+
+    :param app: App that the plugins get.
+    :param trusted_keys: Public keys. A plugin is official if one of them signed it.
+    :param disabled_plugins: Package names of the plugins that the loader must not load.
+    """
+
     def __init__(
         self,
         app: HubPlatformApp,
         trusted_keys: Sequence[Ed25519PublicKey],
         disabled_plugins: Iterable[str] = (),
     ) -> None:
-        """Create a loader.
-
-        A plugin is official if one of `trusted_keys` signed it.
-        `disabled_plugins` are package names. The loader does not load these plugins.
-        """
         self._app = app
         self._verifier = PluginVerifier(trusted_keys)
         self._disabled_names = {canonicalize_name(i) for i in disabled_plugins}
@@ -91,7 +93,10 @@ class PluginLoader:
 
     @property
     def failed_plugins(self) -> Mapping[str, FailedPlugin]:
-        """Plugins that the loader rejected before their code ran."""
+        """Plugins that the loader rejected before their code ran.
+
+        The key is the package name, or the plugin path if the manifest is not valid.
+        """
         return MappingProxyType(self._failed_plugins)
 
     @property
@@ -100,7 +105,7 @@ class PluginLoader:
         return MappingProxyType(self._instantiated_plugins)
 
     def discover(self, path: str | Path) -> None:
-        """Find plugin folders in `path`."""
+        """Find plugin folders in ``path``."""
         if self._state is not LoaderState.INITIAL:
             return
 
@@ -134,8 +139,13 @@ class PluginLoader:
         for i in self._discovered_plugins:
             try:
                 manifest = PluginManifest.from_pyproject(i.path / 'pyproject.toml')
-            except Exception:
+            except Exception as e:
                 logger.warning('Unable to identify plugin %s.', i.path, exc_info=True)
+                error = PluginIdentificationError(i)
+                error.__cause__ = e
+                self._failed_plugins[str(i.path)] = FailedPlugin(
+                    path=i.path, manifest=None, error=error
+                )
                 continue
 
             msg = None
@@ -202,8 +212,8 @@ class PluginLoader:
     def instantiate(self) -> None:
         """Import and instantiate the verified plugins.
 
-        Raise `PluginInstantiationError` if a plugin fails. The app must then
-        restart in safe mode, because plugin code can already have changed it.
+        :raises PluginInstantiationError: If a plugin fails. The app must then
+            restart in safe mode, because plugin code can already have changed it.
         """
         if not self._state is LoaderState.VERIFIED:
             return
