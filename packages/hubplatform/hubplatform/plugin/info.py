@@ -17,7 +17,7 @@ from typing import Self, Final, Annotated
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, AfterValidator, BeforeValidator
+from pydantic import BaseModel, ConfigDict, AfterValidator, BeforeValidator, field_validator
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 from packaging.specifiers import SpecifierSet
@@ -106,6 +106,17 @@ class PluginManifest(BaseModel):
     app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet)]
     entry_point: str
     locales_path: str | None = None
+
+    @field_validator('entry_point')
+    @classmethod
+    def _check_entry_point(cls, value: str) -> str:
+        module, _, name = value.partition(':')
+        if not all(i.isidentifier() for i in (*module.split('.'), name)):
+            raise ValueError(
+                f'Entry point {value!r} must look like `package.module:Class` '
+                f'and contain only valid Python names.'
+            )
+        return value
 
     @property
     def entry_package(self) -> str:

@@ -19,6 +19,7 @@ from packaging.utils import canonicalize_name
 
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
+lazy from hubplatform.app import HubPlatformApp
 
 from .info import (
     MANIFEST_NAME,
@@ -28,13 +29,14 @@ from .info import (
     DiscoveredPlugin,
     IdentifiedPlugin,
 )
-from .utils import run_in_thread, is_plugin_folder_name
+from .utils import run_in_thread
 from .loader import PluginLoader
 from .plugin import Plugin
 from .installer import PluginInstaller
 from .exceptions import (
     PluginError,
     PluginSetupError,
+    DuplicatePluginsError,
     PluginRepositoryError,
     PluginDependenciesError,
     PluginInstallationError,
@@ -66,6 +68,7 @@ class PluginManagerState(Enum):
 class PluginManager:
     """Installs and loads plugins, runs their setup stages.
 
+    :param app: App that the plugins get.
     :param path: Folder with plugins.
     :param loader: Plugin loader.
     :param dependencies_installer: Installer for the dependencies of the plugins.
@@ -81,6 +84,7 @@ class PluginManager:
 
     def __init__(
         self,
+        app: HubPlatformApp,
         path: str | Path,
         loader: PluginLoader,
         dependencies_installer: PluginDependenciesInstaller | None = None,
@@ -90,6 +94,7 @@ class PluginManager:
         disabled_plugins: Iterable[str] = (),
         safe_mode: bool = False,
     ) -> None:
+        self._app = app
         self._path = Path(path)
         self._loader = loader
         if dependencies_installer is None:
@@ -157,7 +162,8 @@ class PluginManager:
     def failed_plugins(self) -> Mapping[str, FailedPlugin]:
         """Plugins that the manager rejected before their code ran.
 
-        The key is the package name, or the plugin path if the manifest is not valid.
+        The key is the package name. It is the plugin path if the manifest is not valid
+        or if the plugin has several copies.
         """
         return MappingProxyType(self._failed_plugins)
 
@@ -170,8 +176,10 @@ class PluginManager:
         """Find, check and instantiate plugins.
 
         In safe mode, this method does not install dependencies and does not
-        instantiate plugins.
+        instantiate plugins. Copies of the same plugin do not raise an error there.
 
+        :raises DuplicatePluginsError: If an enabled plugin has several copies. No plugin
+            code ran. The app must restart in safe mode.
         :raises PluginDependenciesError: If the dependencies are not installed.
             No plugin code ran, so the app can continue without plugins.
         :raises PluginInstantiationError: If a plugin fails. The app must restart
@@ -183,6 +191,14 @@ class PluginManager:
             self._add_plugin(i.path)
 
         if not self._safe_mode:
+            duplicates: dict[str, Sequence[Path]] = {}
+            for failed in self._failed_plugins.values():
+                if isinstance(failed.error, DuplicatePluginsError):
+                    duplicates.update(failed.error.duplicates)
+            if duplicates:
+                self._state = PluginManagerState.FAILED
+                raise DuplicatePluginsError(duplicates)
+
             plugins = tuple(self._verified_plugins.values())
             try:
                 await self._dependencies_installer.install(plugins)
@@ -195,7 +211,9 @@ class PluginManager:
                     name = plugin.manifest.package
                     # `install` can replace a plugin while the dependencies are being installed.
                     if self._verified_plugins.get(name) is plugin:
-                        self._instantiated_plugins[name] = self._loader.instantiate(plugin)
+                        self._instantiated_plugins[name] = self._loader.instantiate(
+                            plugin, self._app
+                        )
             except BaseException:
                 self._state = PluginManagerState.FAILED
                 raise
@@ -304,10 +322,26 @@ class PluginManager:
         )
         return plugin
 
+    def _identify(self, path: Path) -> IdentifiedPlugin:
+        """Identify the plugin and check that it supports the app version.
+
+        :raises PluginIdentificationError: See :meth:`PluginLoader.identify`. Also if the
+            plugin does not support the app version.
+        """
+        plugin = self._loader.identify(path)
+        manifest = plugin.manifest
+        if not manifest.supports_app(self._app.version):
+            raise PluginIdentificationError(
+                plugin,
+                msg=f'Plugin {manifest.package} {manifest.version} requires app version '
+                f'{manifest.app_version}, but current version is {self._app.version}.',
+            )
+        return plugin
+
     def _check(self, root: Path) -> VerifiedPlugin:
         """Check the manifest and the signature of the unpacked plugin."""
         try:
-            identified = self._loader.identify(root)
+            identified = self._identify(root)
         except PluginIdentificationError as e:
             raise PluginInstallationError(str(e)) from e
 
@@ -321,27 +355,26 @@ class PluginManager:
     def _install(self, plugin: VerifiedPlugin, overwrite: bool) -> VerifiedPlugin:
         """Move the checked plugin to the plugins folder."""
         manifest = plugin.manifest
-        name = manifest.package.replace('-', '_')
-        if not is_plugin_folder_name(name) or ntpath.isreserved(name):
+        # An invalid name can lead outside of the plugins folder.
+        name: str = canonicalize_name(manifest.package, validate=True)
+        if ntpath.isreserved(name):
             name = f'plugin_{name}'
-        if not is_plugin_folder_name(name):
-            raise ValueError(f'Invalid package name: {manifest.package!r}.')
 
         plugins_path = self._path.resolve()
         target = plugins_path / name
         with self._install_lock:
             # The same package can be in several folders.
             installed: list[IdentifiedPlugin] = []
-            for path in plugins_path.iterdir():
-                if not (path / MANIFEST_NAME).is_file():
-                    continue
+            for found in self._loader.discover(plugins_path):
                 try:
-                    installed_manifest = PluginManifest.from_pyproject(path / MANIFEST_NAME)
+                    installed_manifest = PluginManifest.from_pyproject(found.path / MANIFEST_NAME)
                 except Exception:
-                    logger.debug('Unable to read the manifest of %s.', path, exc_info=True)
+                    logger.debug('Unable to read the manifest of %s.', found.path, exc_info=True)
                     continue
                 if installed_manifest.package == manifest.package:
-                    installed.append(IdentifiedPlugin(path=path, manifest=installed_manifest))
+                    installed.append(
+                        IdentifiedPlugin(path=found.path, manifest=installed_manifest)
+                    )
 
             if not plugin.official:
                 for i in installed:
@@ -400,7 +433,7 @@ class PluginManager:
         self._discovered_plugins.append(DiscoveredPlugin(path=path))
         error: PluginError | None = None
         try:
-            plugin = self._loader.identify(path)
+            plugin = self._identify(path)
         except PluginIdentificationError as e:
             if not isinstance(e.plugin, IdentifiedPlugin):
                 plugin_loggers.loader.warning('Unable to load plugin %s.', path, exc_info=True)
@@ -410,12 +443,26 @@ class PluginManager:
             error = e
 
         name = plugin.manifest.package
-        if name in self._identified_plugins or name in self._disabled_plugins:
-            error = PluginIdentificationError(
-                plugin, msg=f'Plugin package {name!r} is already identified.'
-            )
-        elif name in self._disabled_names:
+        if name in self._disabled_names:
             self._disabled_plugins[name] = plugin
+            return
+
+        known: tuple[IdentifiedPlugin | FailedPlugin, ...] = (
+            *self._identified_plugins.values(),
+            *self._failed_plugins.values(),
+        )
+        copies = {i.path: i.manifest for i in known if i.manifest and i.manifest.package == name}
+        if copies:
+            # It is not clear which copy is the right one, so the manager rejects all of them.
+            copies[path] = plugin.manifest
+            error = DuplicatePluginsError({name: sorted(copies)})
+            plugin_loggers.loader.warning('Unable to load plugin %s. %s', name, error)
+            for plugins in lists:
+                plugins.pop(name, None)
+            for copy, manifest in copies.items():
+                self._failed_plugins[str(copy)] = FailedPlugin(
+                    path=copy, manifest=manifest, error=error
+                )
             return
 
         if error is None:

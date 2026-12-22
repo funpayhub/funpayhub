@@ -5,6 +5,7 @@ __all__ = [
     'PluginError',
     'PluginIdentificationError',
     'PluginVerificationError',
+    'DuplicatePluginsError',
     'PluginInstantiationError',
     'PluginSetupError',
     'PluginDependenciesError',
@@ -17,7 +18,8 @@ __all__ = [
 ]
 
 from typing import Literal
-from collections.abc import Iterable
+from pathlib import Path
+from collections.abc import Mapping, Iterable, Sequence
 
 from hubplatform.exceptions import HubPlatformError
 from hubplatform.plugin.info import DiscoveredPlugin, IdentifiedPlugin, DependencyConflict
@@ -43,6 +45,22 @@ class PluginVerificationError(PluginError):
 
     def __str__(self) -> str:
         return self.msg
+
+
+class DuplicatePluginsError(PluginError):
+    """The plugins folder has several copies of the same plugin.
+
+    :param duplicates: Package names and the folders of all their copies.
+    """
+
+    def __init__(self, duplicates: Mapping[str, Sequence[Path]]) -> None:
+        self.duplicates = duplicates
+
+    def __str__(self) -> str:
+        copies = '; '.join(
+            f'{name} ({", ".join(map(str, paths))})' for name, paths in self.duplicates.items()
+        )
+        return f'Several copies of the same plugin are installed: {copies}.'
 
 
 class PluginInstantiationError(PluginError):
