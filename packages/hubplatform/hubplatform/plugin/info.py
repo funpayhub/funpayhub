@@ -17,7 +17,14 @@ from typing import Self, Final, Annotated
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, AfterValidator, BeforeValidator, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    AfterValidator,
+    BeforeValidator,
+    PlainSerializer,
+    field_validator,
+)
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 from packaging.specifiers import SpecifierSet
@@ -25,6 +32,7 @@ from packaging.requirements import Requirement
 
 
 MANIFEST_NAME: Final = 'pyproject.toml'
+_JSON_STR: Final = PlainSerializer(str, when_used='json')
 
 
 @dataclass(frozen=True)
@@ -95,15 +103,18 @@ class PluginManifest(BaseModel):
 
     # [project]
     package: Annotated[str, AfterValidator(canonicalize_name)]
-    version: Annotated[Version, BeforeValidator(Version)]
+    version: Annotated[Version, BeforeValidator(Version), _JSON_STR]
     description: str = ''
     dependencies: tuple[
-        Annotated[Requirement, BeforeValidator(Requirement), AfterValidator(_refuse_url)], ...
+        Annotated[
+            Requirement, BeforeValidator(Requirement), AfterValidator(_refuse_url), _JSON_STR
+        ],
+        ...,
     ] = ()
 
     # [tool.dothub.plugin]
     name: str
-    app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet)]
+    app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet), _JSON_STR]
     entry_point: str
     locales_path: str | None = None
 

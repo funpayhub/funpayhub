@@ -5,7 +5,7 @@ __all__ = ['PluginRepository']
 
 from abc import ABC, abstractmethod
 
-from ..info import PluginRelease
+from ..info import PluginRelease, PluginManifest
 from ..installer import PluginInstaller
 
 
@@ -31,6 +31,29 @@ class PluginRepository(ABC):
         """Return the normalized names of all packages in the repository.
 
         :raises PluginRepositoryError: If it is not possible to read the repository.
+        """
+
+    async def get_names(self, packages: list[str]) -> dict[str, str]:
+        """Return the human-readable names of the packages.
+
+        If the repository does not know the name, the package name replaces it.
+
+        :param packages: Package names.
+        :return: Human-readable names by package names, as they are in ``packages``.
+        :raises PluginRepositoryError: If it is not possible to read the repository.
+        """
+        return {i: i for i in packages}
+
+    @abstractmethod
+    async def get_manifest(self, package: str) -> PluginManifest:
+        """Return the manifest of the newest version of the package.
+
+        Use it only to show information. :meth:`PluginManager.install` reads the
+        manifest from the plugin files.
+
+        :param package: Package name.
+        :raises PluginRepositoryError: If the repository does not have the package, the
+            manifest is not valid, or it is not possible to read the repository.
         """
 
     @abstractmethod

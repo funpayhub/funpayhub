@@ -9,30 +9,33 @@ from urllib.parse import unquote, urljoin, urlsplit
 from collections.abc import Mapping
 
 import aiohttp
+from pydantic import TypeAdapter
 from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist_filename
 from packaging.version import Version
 
 from .base import PluginRepository
-from ..info import PluginRelease
+from ..info import PluginRelease, PluginManifest
 from ..installer import PluginInstaller, UrlPluginInstaller
 from ..exceptions import PluginRepositoryError
 
 
 _TIMEOUT: Final = 30
-_HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept': 'text/html'}
+_HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept': 'text/html, */*;q=0.1'}
 _HASH_PREFIX: Final = 'sha256='
+_NAMES: Final = TypeAdapter(dict[str, str])
 
 
 class PypiPluginRepository(PluginRepository):
     """Finds plugins on a PyPI-compatible server, for example pypiserver.
 
     The repository uses only sdists. The server must add SHA-256 to their links.
+    Names and manifests come from the ``api/`` folder next to the simple index.
 
     :param name: Repository name for the user.
     :param url: Link to the simple index, for example ``https://example.com/simple/``.
     :param headers: Headers for all requests to this server, for example with a token.
     :param allow_http: Allow links without encryption.
-    :param timeout: Time limit for one index page, in seconds.
+    :param timeout: Time limit for one request, in seconds.
     :raises ValueError: If the link is not valid or its scheme is not allowed.
     """
 
@@ -50,6 +53,7 @@ class PypiPluginRepository(PluginRepository):
         if scheme != 'https' and not (allow_http and scheme == 'http'):
             raise ValueError(f'Links with {scheme!r} are not allowed.')
         self._url = url.rstrip('/') + '/'
+        self._api_url = urljoin(self._url, '../api/')
         self._headers = headers
         self._allow_http = allow_http
         self._timeout = aiohttp.ClientTimeout(total=timeout)
@@ -59,6 +63,34 @@ class PypiPluginRepository(PluginRepository):
         if links is None:
             raise PluginRepositoryError(self.name, f'There is no index at {self._url}.')
         return sorted({canonicalize_name(_get_last_part(i)) for i in links})
+
+    async def get_names(self, packages: list[str]) -> dict[str, str]:
+        url = f'{self._api_url}names'
+        text = await self._request('POST', url, sorted({canonicalize_name(i) for i in packages}))
+        if text is None:
+            raise PluginRepositoryError(self.name, f'There are no plugin names at {url}.')
+        try:
+            names = _NAMES.validate_json(text)
+        except ValueError as e:
+            raise PluginRepositoryError(self.name, f'The plugin names are not valid: {e}') from e
+        return {i: names.get(canonicalize_name(i), i) for i in packages}
+
+    async def get_manifest(self, package: str) -> PluginManifest:
+        package = canonicalize_name(package)
+        text = await self._request('GET', f'{self._api_url}manifest/{package}')
+        if text is None:
+            raise PluginRepositoryError(self.name, f'There is no manifest of {package}.')
+        try:
+            manifest = PluginManifest.model_validate_json(text)
+        except Exception as e:
+            raise PluginRepositoryError(
+                self.name, f'The manifest of {package} is not valid: {e}'
+            ) from e
+        if manifest.package != package:
+            raise PluginRepositoryError(
+                self.name, f'The server returned {manifest.package} instead of {package}.'
+            )
+        return manifest
 
     async def get_versions(self, package: str) -> list[PluginRelease]:
         package = canonicalize_name(package)
@@ -91,11 +123,26 @@ class PypiPluginRepository(PluginRepository):
 
     async def _get_links(self, url: str) -> list[str] | None:
         """Return all links from an index page, or ``None`` if the page does not exist."""
+        text = await self._request('GET', url)
+        if text is None:
+            return None
+        parser = _LinksParser()
+        parser.feed(text)
+        parser.close()
+        try:
+            return [urljoin(url, i) for i in parser.links]
+        except ValueError as e:
+            raise PluginRepositoryError(self.name, f'{url} has an invalid link: {e}') from e
+
+    async def _request(self, method: str, url: str, json: list[str] | None = None) -> str | None:
+        """Return the text of the response, or ``None`` if the status is 404."""
         try:
             async with (
                 aiohttp.ClientSession(headers=_HEADERS, timeout=self._timeout) as s,
                 # pypiserver can redirect to pypi.org if it does not have the package.
-                s.get(url, headers=self._headers, allow_redirects=False) as response,
+                s.request(
+                    method, url, json=json, headers=self._headers, allow_redirects=False
+                ) as response,
             ):
                 if response.status == 404:
                     return None
@@ -103,10 +150,7 @@ class PypiPluginRepository(PluginRepository):
                     raise PluginRepositoryError(
                         self.name, f'The server returned status {response.status} for {url}.'
                     )
-                parser = _LinksParser()
-                parser.feed(await response.text())
-                parser.close()
-            return [urljoin(url, i) for i in parser.links]
+                return await response.text(encoding='utf-8')
         except PluginRepositoryError:
             raise
         except TimeoutError as e:
