@@ -6,13 +6,16 @@ __all__ = ['PluginManager', 'PluginManagerState']
 import sys
 import ntpath
 import shutil
-import asyncio
 import secrets
 import threading
-from typing import Final, Literal
+from typing import Any, Final, Literal
 from enum import Enum, auto
+from types import MappingProxyType
 from pathlib import Path
-from collections.abc import Mapping, Sequence
+from tempfile import TemporaryDirectory
+from collections.abc import Mapping, Iterable, Sequence
+
+from packaging.utils import canonicalize_name
 
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
@@ -30,10 +33,12 @@ from .loader import PluginLoader
 from .plugin import Plugin
 from .installer import PluginInstaller
 from .exceptions import (
+    PluginError,
     PluginSetupError,
     PluginDependenciesError,
     PluginInstallationError,
     PluginVerificationError,
+    PluginIdentificationError,
     PluginAlreadyInstalledError,
     OfficialPluginInstalledError,
 )
@@ -59,9 +64,10 @@ class PluginManager:
     """Installs and loads plugins, runs their setup stages.
 
     :param path: Folder with plugins.
-    :param loader: New plugin loader. The manager takes all lists of plugins from it.
+    :param loader: Plugin loader.
     :param dependencies_installer: Installer for the dependencies of the plugins.
         If ``None``, the manager uses uv and puts the packages next to the app's venv.
+    :param disabled_plugins: Package names of the plugins that the manager must not load.
     :param safe_mode: Find and check plugins, but do not run their code.
     :raises RuntimeError: If ``dependencies_installer`` is ``None`` and the app does
         not run in a venv.
@@ -73,21 +79,28 @@ class PluginManager:
         loader: PluginLoader,
         dependencies_installer: PluginDependenciesInstaller | None = None,
         *,
+        disabled_plugins: Iterable[str] = (),
         safe_mode: bool = False,
     ) -> None:
         self._path = Path(path)
         self._loader = loader
         if dependencies_installer is None:
             if sys.prefix == sys.base_prefix:
-                raise RuntimeError(
-                    'The app does not run in a venv. Pass `dependencies_installer`.'
-                )
+                raise RuntimeError("The app doesn't run in a venv. Pass `dependencies_installer`.")
             release = Path(sys.prefix).parent
             dependencies_installer = UvPluginDependenciesInstaller(release, release / _CONSTRAINTS)
         self._dependencies_installer = dependencies_installer
         self._safe_mode = safe_mode
         self._state = PluginManagerState.INITIAL
         self._install_lock = threading.Lock()
+
+        self._disabled_names = {canonicalize_name(i) for i in disabled_plugins}
+        self._discovered_plugins: list[DiscoveredPlugin] = []
+        self._identified_plugins: dict[str, IdentifiedPlugin] = {}
+        self._disabled_plugins: dict[str, IdentifiedPlugin] = {}
+        self._verified_plugins: dict[str, VerifiedPlugin] = {}
+        self._failed_plugins: dict[str, FailedPlugin] = {}
+        self._instantiated_plugins: dict[str, Plugin] = {}
 
     @property
     def state(self) -> PluginManagerState:
@@ -101,33 +114,40 @@ class PluginManager:
 
     @property
     def discovered_plugins(self) -> Sequence[DiscoveredPlugin]:
-        """See :attr:`PluginLoader.discovered_plugins`."""
-        return self._loader.discovered_plugins
+        """All plugin folders that the manager found."""
+        return tuple(self._discovered_plugins)
 
     @property
     def identified_plugins(self) -> Mapping[str, IdentifiedPlugin]:
-        """See :attr:`PluginLoader.identified_plugins`."""
-        return self._loader.identified_plugins
+        """Enabled plugins that the app can load."""
+        return MappingProxyType(self._identified_plugins)
 
     @property
     def disabled_plugins(self) -> Mapping[str, IdentifiedPlugin]:
-        """See :attr:`PluginLoader.disabled_plugins`."""
-        return self._loader.disabled_plugins
+        """Plugins that the user disabled."""
+        return MappingProxyType(self._disabled_plugins)
 
     @property
     def verified_plugins(self) -> Mapping[str, VerifiedPlugin]:
-        """See :attr:`PluginLoader.verified_plugins`."""
-        return self._loader.verified_plugins
+        """Checked plugins from the plugins folder.
+
+        After an update, a running plugin can have another version.
+        See :attr:`instantiated_plugins`.
+        """
+        return MappingProxyType(self._verified_plugins)
 
     @property
     def failed_plugins(self) -> Mapping[str, FailedPlugin]:
-        """See :attr:`PluginLoader.failed_plugins`."""
-        return self._loader.failed_plugins
+        """Plugins that the manager rejected before their code ran.
+
+        The key is the package name, or the plugin path if the manifest is not valid.
+        """
+        return MappingProxyType(self._failed_plugins)
 
     @property
     def instantiated_plugins(self) -> Mapping[str, Plugin]:
-        """See :attr:`PluginLoader.instantiated_plugins`."""
-        return self._loader.instantiated_plugins
+        """Running plugins."""
+        return MappingProxyType(self._instantiated_plugins)
 
     async def load(self) -> None:
         """Find, check and instantiate plugins.
@@ -142,19 +162,23 @@ class PluginManager:
         """
         self._check_state(PluginManagerState.INITIAL)
 
-        self._loader.discover(self._path)
-        self._loader.identify()
-        self._loader.verify()
+        for i in self._loader.discover(self._path):
+            self._add_plugin(i.path)
 
         if not self._safe_mode:
+            plugins = tuple(self._verified_plugins.values())
             try:
-                await self._dependencies_installer.install(self._loader.verified_plugins.values())
+                await self._dependencies_installer.install(plugins)
             except PluginDependenciesError:
                 self._state = PluginManagerState.LOADED
                 raise
 
             try:
-                self._loader.instantiate()
+                for plugin in plugins:
+                    name = plugin.manifest.package
+                    # `install` can replace a plugin while the dependencies are being installed.
+                    if self._verified_plugins.get(name) is plugin:
+                        self._instantiated_plugins[name] = self._loader.instantiate(plugin)
             except BaseException:
                 self._state = PluginManagerState.FAILED
                 raise
@@ -191,9 +215,9 @@ class PluginManager:
         This method does not run plugin code and does not install dependencies.
         If it fails, the installed plugins do not change.
 
-        The app loads the plugin on the next start, and the lists of plugins do not
-        change before that. If you overwrite a running plugin, restart the app
-        immediately, because the plugin can still import new files.
+        The lists of plugins get the new plugin immediately, but it starts only after
+        a restart. If you overwrite a running plugin, restart the app immediately,
+        because the old version can still import new files.
 
         :param installer: Source of the plugin files.
         :param overwrite: Replace the plugin if its package is already installed.
@@ -205,21 +229,23 @@ class PluginManager:
             and ``overwrite`` is ``False``.
         :raises PluginInstallationError: If the installation fails.
         """
-        # The loader does not look into subfolders, so it cannot find an unfinished plugin.
-        temp = self._path.resolve() / f'{_TEMP_PREFIX}{secrets.token_hex(8)}'
-        files = temp / 'files'
+        plugins_path = self._path.resolve()
         try:
-            files.mkdir(parents=True)
-            root = (await installer.unpack(files)).resolve()
-            if not root.is_relative_to(files):
-                raise PluginInstallationError(f'Plugin folder {root} is not inside {files}.')
-            plugin = await run_in_thread(self._install, root, overwrite)
+            plugins_path.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(None, _TEMP_PREFIX, plugins_path, True) as temp:
+                # The loader does not look into subfolders, so it cannot find an unfinished plugin.
+                files = Path(temp) / 'files'
+                files.mkdir()
+                root = (await installer.unpack(files)).resolve()
+                if not root.is_relative_to(files):
+                    raise PluginInstallationError(f'Plugin folder {root} is not inside {files}.')
+                plugin = await run_in_thread(self._install, root, overwrite)
         except PluginInstallationError:
             raise
         except Exception as e:
             raise PluginInstallationError(f'Unable to install the plugin: {e}') from e
-        finally:
-            await asyncio.to_thread(shutil.rmtree, temp, True)
+
+        self._add_plugin(plugin.path)
 
         logger.info(
             'Plugin %s %s installed into %s.',
@@ -231,22 +257,14 @@ class PluginManager:
 
     def _install(self, root: Path, overwrite: bool) -> VerifiedPlugin:
         """Check the unpacked plugin and move it to the plugins folder."""
-        manifest = PluginManifest.from_pyproject(root / MANIFEST_NAME)
-        package = manifest.entry_package
-        if not package.isidentifier() or not (
-            (root / package).is_dir() or (root / f'{package}.py').is_file()
-        ):
-            raise ValueError(f'Package {package!r} is not found next to {MANIFEST_NAME}.')
-
-        app_version = self._loader.app.version
-        if not manifest.supports_app(app_version):
-            raise PluginInstallationError(
-                f'Plugin {manifest.package} {manifest.version} requires app version '
-                f'{manifest.app_version}, but current version is {app_version}.'
-            )
-
         try:
-            plugin = self._loader.verify_plugin(IdentifiedPlugin(path=root, manifest=manifest))
+            identified = self._loader.identify(root)
+        except PluginIdentificationError as e:
+            raise PluginInstallationError(str(e)) from e
+
+        manifest = identified.manifest
+        try:
+            plugin = self._loader.verify(identified)
         except PluginVerificationError as e:
             raise PluginInstallationError(
                 f'Plugin {manifest.package} did not pass the signature check: {e}'
@@ -308,8 +326,60 @@ class PluginManager:
 
         return VerifiedPlugin(path=target, manifest=manifest, official=plugin.official)
 
+    def _add_plugin(self, path: Path) -> None:
+        """Check the plugin and add it to the lists that fit.
+
+        This method does not run plugin code and does not change running plugins.
+        It also removes the old entries of this folder and of deleted folders.
+        """
+        self._discovered_plugins = [
+            i for i in self._discovered_plugins if i.path != path and i.path.exists()
+        ]
+        lists: tuple[dict[str, Any], ...] = (
+            self._identified_plugins,
+            self._disabled_plugins,
+            self._verified_plugins,
+            self._failed_plugins,
+        )
+        for plugins in lists:
+            for name, i in list(plugins.items()):
+                if i.path == path or not i.path.exists():
+                    del plugins[name]
+
+        self._discovered_plugins.append(DiscoveredPlugin(path=path))
+        error: PluginError | None = None
+        try:
+            plugin = self._loader.identify(path)
+        except PluginIdentificationError as e:
+            if not isinstance(e.plugin, IdentifiedPlugin):
+                plugin_loggers.loader.warning('Unable to load plugin %s.', path, exc_info=True)
+                self._failed_plugins[str(path)] = FailedPlugin(path=path, manifest=None, error=e)
+                return
+            plugin = e.plugin
+            error = e
+
+        name = plugin.manifest.package
+        if name in self._identified_plugins or name in self._disabled_plugins:
+            error = PluginIdentificationError(
+                plugin, msg=f'Plugin package {name!r} is already identified.'
+            )
+        elif name in self._disabled_names:
+            self._disabled_plugins[name] = plugin
+            return
+
+        if error is None:
+            self._identified_plugins[name] = plugin
+            try:
+                self._verified_plugins[name] = self._loader.verify(plugin)
+                return
+            except PluginVerificationError as e:
+                error = e
+
+        plugin_loggers.loader.warning('Unable to load plugin %s.', path, exc_info=error)
+        self._failed_plugins[name] = FailedPlugin(path=path, manifest=plugin.manifest, error=error)
+
     async def _run_stage(self, stage: Literal['pre_setup', 'post_setup']) -> None:
-        for name, plugin in self._loader.instantiated_plugins.items():
+        for name, plugin in self._instantiated_plugins.items():
             try:
                 if stage == 'pre_setup':
                     await plugin.pre_setup()
@@ -319,7 +389,7 @@ class PluginManager:
                 self._state = PluginManagerState.FAILED
                 if not isinstance(e, Exception):
                     raise
-                raise PluginSetupError(self._loader.verified_plugins[name], stage) from e
+                raise PluginSetupError(self._verified_plugins[name], stage) from e
 
     def _check_state(self, state: PluginManagerState) -> None:
         if self._state is not state:

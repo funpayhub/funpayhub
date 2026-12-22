@@ -78,7 +78,12 @@ class UrlPluginInstaller(PluginInstaller):
     async def _download(self, archive: Path) -> type[ArchivePluginInstaller]:
         """Download the file to ``archive`` and return the installer for its type."""
         async with (
-            aiohttp.ClientSession(headers=_HEADERS, timeout=self._timeout, raise_for_status=True, auto_decompress=False) as s,
+            aiohttp.ClientSession(
+                headers=_HEADERS,
+                timeout=self._timeout,
+                raise_for_status=True,
+                auto_decompress=False,
+            ) as s,
             s.get(self._url, headers=self._headers) as response,
         ):
             for i in (*response.history, response):
