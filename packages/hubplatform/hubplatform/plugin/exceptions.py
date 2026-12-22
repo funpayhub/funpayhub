@@ -6,10 +6,15 @@ __all__ = [
     'PluginIdentificationError',
     'PluginVerificationError',
     'PluginInstantiationError',
+    'PluginSetupError',
     'PluginDependenciesError',
     'PluginDependenciesConflictError',
+    'PluginInstallationError',
+    'PluginAlreadyInstalledError',
+    'OfficialPluginInstalledError',
 ]
 
+from typing import Literal
 from collections.abc import Iterable
 
 from hubplatform.exceptions import HubPlatformError
@@ -47,6 +52,23 @@ class PluginInstantiationError(PluginError):
         return self.msg
 
 
+class PluginSetupError(PluginError):
+    """A setup stage of the plugin failed.
+
+    :param plugin: Plugin that failed.
+    :param stage: Stage that failed.
+    """
+
+    def __init__(
+        self, plugin: IdentifiedPlugin, stage: Literal['pre_setup', 'post_setup']
+    ) -> None:
+        self.plugin = plugin
+        self.stage = stage
+
+    def __str__(self) -> str:
+        return f'Plugin {self.plugin.path} failed in {self.stage!r}.'
+
+
 class PluginDependenciesError(PluginError):
     """The dependencies of the plugins are not installed."""
 
@@ -65,3 +87,39 @@ class PluginDependenciesConflictError(PluginDependenciesError):
 
     def __str__(self) -> str:
         return f'Plugin dependencies conflict:\n{self.details}'
+
+
+class PluginInstallationError(PluginError):
+    """The plugin is not installed."""
+
+
+class PluginAlreadyInstalledError(PluginInstallationError):
+    """The package of the plugin is already installed.
+
+    :param plugin: Installed plugin.
+    """
+
+    def __init__(self, plugin: IdentifiedPlugin) -> None:
+        self.plugin = plugin
+
+    def __str__(self) -> str:
+        return (
+            f'Plugin {self.plugin.manifest.package} {self.plugin.manifest.version} '
+            f'is already installed in {self.plugin.path}.'
+        )
+
+
+class OfficialPluginInstalledError(PluginInstallationError):
+    """An unofficial plugin cannot replace the installed official plugin.
+
+    :param plugin: Installed official plugin.
+    """
+
+    def __init__(self, plugin: IdentifiedPlugin) -> None:
+        self.plugin = plugin
+
+    def __str__(self) -> str:
+        return (
+            f'This is not the official {self.plugin.manifest.name}. '
+            f'To install it, remove the official one first.'
+        )

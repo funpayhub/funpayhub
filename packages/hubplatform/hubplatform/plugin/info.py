@@ -2,6 +2,7 @@ from __future__ import annotations
 
 
 __all__ = [
+    'MANIFEST_NAME',
     'PluginManifest',
     'DiscoveredPlugin',
     'IdentifiedPlugin',
@@ -11,7 +12,7 @@ __all__ = [
 ]
 
 import tomllib
-from typing import Self, Annotated
+from typing import Self, Final, Annotated
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,6 +21,9 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 from packaging.specifiers import SpecifierSet
 from packaging.requirements import Requirement
+
+
+MANIFEST_NAME: Final = 'pyproject.toml'
 
 
 @dataclass(frozen=True)
@@ -85,6 +89,15 @@ class PluginManifest(BaseModel):
     app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet)]
     entry_point: str
     locales_path: str | None = None
+
+    @property
+    def entry_package(self) -> str:
+        """Top-level package from the entry point."""
+        return self.entry_point.partition(':')[0].partition('.')[0]
+
+    def supports_app(self, version: Version) -> bool:
+        """Check that the plugin can work with this app version."""
+        return self.app_version.contains(version, prereleases=True)
 
     @classmethod
     def from_pyproject(cls, path: Path | str) -> Self:

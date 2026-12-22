@@ -31,3 +31,4 @@ class expressions:  # noqa: N801
 class plugin:  # noqa: N801
     loader = getLogger('hubplatform.plugins.loader')
     dependencies = getLogger('hubplatform.plugins.dependencies')
+    installer = getLogger('hubplatform.plugins.installer')

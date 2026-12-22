@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import sys
-import keyword
 from typing import Final
 from dataclasses import asdict
 from enum import Enum, auto
@@ -15,6 +14,7 @@ from packaging.utils import canonicalize_name
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from hubplatform.plugin.info import (
+    MANIFEST_NAME,
     FailedPlugin,
     PluginManifest,
     VerifiedPlugin,
@@ -24,6 +24,7 @@ from hubplatform.plugin.info import (
 from hubplatform.logging.loggers import plugin
 lazy from hubplatform.app import HubPlatformApp
 
+from .utils import is_plugin_folder_name
 from .plugin import Plugin
 from .verifier import PluginVerifier
 from .exceptions import (
@@ -77,6 +78,11 @@ class PluginLoader:
         return self._app
 
     @property
+    def discovered_plugins(self) -> Sequence[DiscoveredPlugin]:
+        """All plugin folders that the loader found."""
+        return tuple(self._discovered_plugins)
+
+    @property
     def identified_plugins(self) -> Mapping[str, IdentifiedPlugin]:
         """Enabled plugins with a valid manifest."""
         return MappingProxyType(self._identified_plugins)
@@ -119,9 +125,9 @@ class PluginLoader:
         for i in path.iterdir():
             if not i.is_dir():
                 continue
-            if not i.name.isidentifier() or keyword.iskeyword(i.name):
+            if not is_plugin_folder_name(i.name):
                 continue
-            if not (i / 'pyproject.toml').is_file():
+            if not (i / MANIFEST_NAME).is_file():
                 continue
 
             self._discovered_plugins.append(DiscoveredPlugin(path=i))
@@ -133,12 +139,12 @@ class PluginLoader:
 
         This method does not run plugin code.
         """
-        if not self._state is LoaderState.DISCOVERED:
+        if self._state is not LoaderState.DISCOVERED:
             return
 
         for i in self._discovered_plugins:
             try:
-                manifest = PluginManifest.from_pyproject(i.path / 'pyproject.toml')
+                manifest = PluginManifest.from_pyproject(i.path / MANIFEST_NAME)
             except Exception as e:
                 logger.warning('Unable to identify plugin %s.', i.path, exc_info=True)
                 error = PluginIdentificationError(i)
@@ -159,7 +165,7 @@ class PluginLoader:
                     **asdict(i), manifest=manifest
                 )
                 continue
-            elif not manifest.app_version.contains(self._app.version, prereleases=True):
+            elif not manifest.supports_app(self._app.version):
                 msg = (
                     f'Plugin {i.path} requires app version {manifest.app_version}, '
                     f'but current version is {self._app.version}.'
@@ -190,24 +196,34 @@ class PluginLoader:
 
         for name, i in self._identified_plugins.items():
             try:
-                official = self._verifier.verify(i)
-            except Exception as e:
-                if isinstance(e, PluginVerificationError):
-                    error = e
-                else:
-                    error = PluginVerificationError(i)
-                    error.__cause__ = e
-                logger.warning('Unable to verify plugin %s.', i.path, exc_info=error)
+                self._verified_plugins[name] = self.verify_plugin(i)
+            except PluginVerificationError as e:
+                logger.warning('Unable to verify plugin %s.', i.path, exc_info=True)
                 self._failed_plugins[name] = FailedPlugin(
-                    path=i.path, manifest=i.manifest, error=error
+                    path=i.path, manifest=i.manifest, error=e
                 )
-                continue
-
-            self._verified_plugins[name] = VerifiedPlugin(
-                path=i.path, manifest=i.manifest, official=official
-            )
 
         self._state = LoaderState.VERIFIED
+
+    def verify_plugin(self, plugin: IdentifiedPlugin) -> VerifiedPlugin:
+        """Check the signature and files of one plugin.
+
+        This method does not change the lists of plugins.
+
+        :raises PluginVerificationError: If the signature is not trusted or the
+            files are modified.
+        """
+        try:
+            official = self._verifier.verify(plugin)
+        except PluginVerificationError:
+            raise
+        except Exception as e:
+            raise PluginVerificationError(plugin) from e
+        return VerifiedPlugin(path=plugin.path, manifest=plugin.manifest, official=official)
+
+    def is_signed(self, plugin: IdentifiedPlugin) -> bool:
+        """See :meth:`PluginVerifier.is_signed`."""
+        return self._verifier.is_signed(plugin)
 
     def instantiate(self) -> None:
         """Import and instantiate the verified plugins.
@@ -215,7 +231,7 @@ class PluginLoader:
         :raises PluginInstantiationError: If a plugin fails. The app must then
             restart in safe mode, because plugin code can already have changed it.
         """
-        if not self._state is LoaderState.VERIFIED:
+        if self._state is not LoaderState.VERIFIED:
             return
 
         for i in self._verified_plugins.values():
@@ -232,7 +248,7 @@ class PluginLoader:
 
     def _instantiate_plugin(self, plugin: IdentifiedPlugin) -> Plugin:
         module_name, _, class_name = plugin.manifest.entry_point.partition(':')
-        package = module_name.partition('.')[0]
+        package = plugin.manifest.entry_package
 
         if find_spec(package):
             raise PluginInstantiationError(

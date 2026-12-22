@@ -48,6 +48,18 @@ class PluginVerifier:
             rmtree(i)
         return True
 
+    def is_signed(self, plugin: IdentifiedPlugin) -> bool:
+        """Check only the signature of the plugin, not its files.
+
+        :param plugin: Plugin to check.
+        :return: ``True`` if the plugin has a signature made with a trusted key.
+        """
+        try:
+            self._check_signature(plugin, (plugin.path / FILES_LIST).read_bytes())
+        except FileNotFoundError, PluginVerificationError:
+            return False
+        return True
+
     def _check_signature(self, plugin: IdentifiedPlugin, files_list: bytes) -> None:
         signature = (plugin.path / SIGNATURE).read_bytes()
         for key in self._trusted_keys:
