@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def convert_exceptions(
-    except_: type[Exception],
+    except_: type[Exception] | tuple[type[Exception], ...],
     exception_factory: Callable[[], Exception],
 ) -> AsyncGenerator[None, None]:
     try:

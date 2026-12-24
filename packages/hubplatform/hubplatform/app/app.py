@@ -21,8 +21,11 @@ from hubplatform.i18n import Translator, FluentTranslator
 from hubplatform.runtime import ExitCodes, signal_healthy
 from hubplatform.app.context import AppContext
 from hubplatform.goods_source import GoodsSourcesManager
+from hubplatform.plugin.loader import PluginLoader
+from hubplatform.plugin.manager import PluginManager
 from hubplatform.app.environment import AppEnvironment, app_environment
 from hubplatform.logging.loggers import app
+from hubplatform.plugin.exceptions import PluginError, PluginDependenciesError
 from hubplatform.expressions.manager import ExpressionsManager
 
 from .exceptions import AppSetupError, ComponentExtensionInstallError
@@ -48,6 +51,12 @@ class AppState(Enum):
 
 
 class HubPlatformApp:
+    """Main object of the app.
+
+    :param load_plugins: Run plugins from the plugins folder. If ``False``, the plugin
+        manager works in safe mode: it finds and checks plugins, but does not run their code.
+    """
+
     def __init__(
         self,
         version: Version | str,
@@ -57,6 +66,7 @@ class HubPlatformApp:
         expressions_manager: ExpressionsManager | None = None,
         translator: Translator | None = None,
         components: Sequence[HubPlatformAppComponent] = (),
+        load_plugins: bool = True,
     ):
         self._version = version if isinstance(version, Version) else Version(version)
         self._properties = properties
@@ -91,6 +101,14 @@ class HubPlatformApp:
         self._stopped_signal = asyncio.Event()
         self._state = AppState.INITIALIZED
         self._exit_code: int = ExitCodes.SHUTDOWN
+
+        # todo: trusted keys, disabled plugins, repositories.
+        self._plugin_manager = PluginManager(
+            self,
+            self._env.plugins_dir,
+            PluginLoader(trusted_keys=()),
+            safe_mode=not load_plugins,
+        )
 
     async def _on_node_attached_hook(self, attached_node: Node, attached_to: Node) -> None:
         event = NodeAttachedEvent(attached_node=attached_node, attached_to=attached_to)
@@ -143,6 +161,11 @@ class HubPlatformApp:
         return self._translator
 
     @property
+    def plugin_manager(self) -> PluginManager:
+        """Manager that installs and loads plugins."""
+        return self._plugin_manager
+
+    @property
     def environment(self) -> AppEnvironment:
         return self._env
 
@@ -187,14 +210,18 @@ class HubPlatformApp:
         self._component_extensions[component_name].append(component_extension)
 
     @convert_exceptions(
-        except_=AppSetupError,
+        except_=(AppSetupError, PluginError),
         exception_factory=lambda: AppSetupError(
             'An unexpected error occurred while setting up an app.'
         ),
     )
     async def setup(self) -> None:
+        """Load plugins and set up the app with its components.
+
+        :raises PluginError: If plugins fail. The app must restart in safe mode.
+        :raises AppSetupError: If another part of the setup fails.
+        """
         self._check_state(AppState.INITIALIZED)
-        self._state = AppState.SETTING_UP
 
         self.app_context.provide('App', 'app', self)
         self.app_context.provide('App', 'translator', self.translator)
@@ -204,6 +231,17 @@ class HubPlatformApp:
         self.app_context.provide('App', 'goods_manager', self.goods_manager)
         self.app_context.provide('App', 'app_context', self.app_context)
         self.app_context.provide('App', 'app_env', self.environment)
+
+        try:
+            await self._plugin_manager.load()
+        except PluginDependenciesError:
+            app.main.error(
+                'Unable to install plugin dependencies. No plugins loaded.', exc_info=True
+            )
+
+        # Plugins can add components only before the state changes.
+        await self._plugin_manager.pre_setup()
+        self._state = AppState.SETTING_UP
 
         for component in self._components.values():
             await component.setup(self)
@@ -224,6 +262,7 @@ class HubPlatformApp:
                     await component.install_extension(extension)
         await self._app_context.lock()
         self._state = AppState.READY
+        await self._plugin_manager.post_setup()
 
     async def run(self) -> None:
         self._check_state(AppState.READY)
