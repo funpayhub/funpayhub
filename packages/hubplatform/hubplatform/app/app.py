@@ -12,6 +12,7 @@ from contextlib import suppress
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pyconfigtree import Node, Properties, MutableParameter
 from packaging.version import Version
 from pyconfigtree.parameter.base import ParameterHookTypes
@@ -37,7 +38,7 @@ from .dispatching import (
     ParameterValueChangedEvent,
 )
 from .app_component import ComponentExtension, HubPlatformAppComponent
-
+from ..plugin.repository import PluginRepository
 
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
@@ -67,7 +68,8 @@ class HubPlatformApp:
         translator: Translator | None = None,
         components: Sequence[HubPlatformAppComponent] = (),
         load_plugins: bool = True,
-    ):
+        plugins_trusted_keys: Sequence[Ed25519PublicKey] = (),
+    ) -> None:
         self._version = version if isinstance(version, Version) else Version(version)
         self._properties = properties
         self._app_context = AppContext()
@@ -102,11 +104,11 @@ class HubPlatformApp:
         self._state = AppState.INITIALIZED
         self._exit_code: int = ExitCodes.SHUTDOWN
 
-        # todo: trusted keys, disabled plugins, repositories.
+        # todo: disabled plugins, repositories.
         self._plugin_manager = PluginManager(
-            self,
-            self._env.plugins_dir,
-            PluginLoader(trusted_keys=()),
+            app=self,
+            path=self._env.plugins_dir,
+            loader=PluginLoader(trusted_keys=plugins_trusted_keys),
             safe_mode=not load_plugins,
         )
 

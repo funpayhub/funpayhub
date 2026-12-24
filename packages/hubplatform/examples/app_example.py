@@ -89,13 +89,7 @@ props.attach_node(
 
 telegram_component = TelegramComponent(token=os.environ['HUBPLATFORM_TELEGRAM_TOKEN'])
 
-app = HubPlatformApp(
-    version='1.0.0',
-    properties=props,
-    translator=global_translator(),
-    components=[telegram_component],
-    expressions_manager=expressions,
-)
+app = HubPlatformApp(version='1.0.0', properties=props, expressions_manager=expressions, translator=global_translator(), components=[telegram_component])
 setup_logging(translator=app.translator)
 
 
