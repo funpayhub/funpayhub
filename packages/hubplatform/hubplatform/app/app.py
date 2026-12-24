@@ -8,6 +8,7 @@ import asyncio
 from typing import Any
 from enum import Enum, auto
 from types import MappingProxyType
+from pathlib import Path
 from contextlib import suppress
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -23,7 +24,7 @@ from hubplatform.runtime import ExitCodes, signal_healthy
 from hubplatform.app.context import AppContext
 from hubplatform.goods_source import GoodsSourcesManager
 from hubplatform.plugin.loader import PluginLoader
-from hubplatform.plugin.manager import PluginManager
+from hubplatform.plugin.manager import PluginsManager
 from hubplatform.app.environment import AppEnvironment, app_environment
 from hubplatform.logging.loggers import app
 from hubplatform.plugin.exceptions import PluginError, PluginDependenciesError
@@ -56,6 +57,8 @@ class HubPlatformApp:
 
     :param load_plugins: Run plugins from the plugins folder. If ``False``, the plugin
         manager works in safe mode: it finds and checks plugins, but does not run their code.
+    :param plugins_path: Folder with plugins.
+    :param disabled_plugins_path: Text file with disabled plugins, one package name per line.
     """
 
     def __init__(
@@ -69,6 +72,8 @@ class HubPlatformApp:
         components: Sequence[HubPlatformAppComponent] = (),
         load_plugins: bool = True,
         plugins_trusted_keys: Sequence[Ed25519PublicKey] = (),
+        plugins_path: Path | str = Path('plugins'),
+        disabled_plugins_path: Path | str = Path('plugins/.disabled'),
     ) -> None:
         self._version = version if isinstance(version, Version) else Version(version)
         self._properties = properties
@@ -104,11 +109,12 @@ class HubPlatformApp:
         self._state = AppState.INITIALIZED
         self._exit_code: int = ExitCodes.SHUTDOWN
 
-        # todo: disabled plugins, repositories.
-        self._plugin_manager = PluginManager(
+        # todo: repositories.
+        self._plugin_manager = PluginsManager(
             app=self,
-            path=self._env.plugins_dir,
+            plugins_dir=plugins_path,
             loader=PluginLoader(trusted_keys=plugins_trusted_keys),
+            disabled_plugins_path=disabled_plugins_path,
             safe_mode=not load_plugins,
         )
 
@@ -163,7 +169,7 @@ class HubPlatformApp:
         return self._translator
 
     @property
-    def plugin_manager(self) -> PluginManager:
+    def plugin_manager(self) -> PluginsManager:
         """Manager that installs and loads plugins."""
         return self._plugin_manager
 

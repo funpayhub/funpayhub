@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-__all__ = ['PluginManager', 'PluginManagerState']
+__all__ = ['PluginsManager', 'PluginManagerState']
 
 import sys
 import shutil
