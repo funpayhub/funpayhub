@@ -21,17 +21,11 @@ from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 lazy from hubplatform.app import HubPlatformApp
 
-from .info import (
-    MANIFEST_NAME,
-    FailedPlugin,
-    PluginManifest,
-    VerifiedPlugin,
-    DiscoveredPlugin,
-    IdentifiedPlugin,
-)
 from .utils import run_in_thread
 from .loader import PluginLoader
 from .plugin import Plugin
+from .stages import FailedPlugin, VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin
+from .manifest import MANIFEST_NAME, PluginManifest
 from .installer import PluginInstaller
 from .exceptions import (
     PluginError,

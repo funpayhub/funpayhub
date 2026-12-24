@@ -1,12 +1,31 @@
 from __future__ import annotations
 
 
-__all__ = ['PluginRepository']
+__all__ = ['PluginRelease', 'PluginRepository']
 
+from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
-from ..info import PluginRelease, PluginManifest
+from packaging.version import Version
+
+from ..manifest import PluginManifest
 from ..installer import PluginInstaller
+
+
+@dataclass(frozen=True)
+class PluginRelease:
+    """Plugin version in a repository.
+
+    :param package: Normalized package name.
+    :param version: Plugin version.
+    :param url: Link to the archive.
+    :param sha256: SHA-256 of the archive, in hex.
+    """
+
+    package: str
+    version: Version
+    url: str
+    sha256: str
 
 
 class PluginRepository(ABC):

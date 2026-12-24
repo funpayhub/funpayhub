@@ -13,8 +13,8 @@ from pydantic import TypeAdapter
 from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist_filename
 from packaging.version import Version
 
-from .base import PluginRepository
-from ..info import PluginRelease, PluginManifest
+from .base import PluginRelease, PluginRepository
+from ..manifest import PluginManifest
 from ..installer import PluginInstaller, UrlPluginInstaller
 from ..exceptions import PluginRepositoryError
 

@@ -13,14 +13,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 lazy from hubplatform.app import HubPlatformApp
 
-from .info import (
-    MANIFEST_NAME,
-    PluginManifest,
-    VerifiedPlugin,
-    DiscoveredPlugin,
-    IdentifiedPlugin,
-)
 from .plugin import Plugin
+from .stages import VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin
+from .manifest import MANIFEST_NAME, PluginManifest
 from .verifier import PluginVerifier
 from .exceptions import (
     PluginVerificationError,

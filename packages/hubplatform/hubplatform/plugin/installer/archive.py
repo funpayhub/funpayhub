@@ -13,8 +13,8 @@ from abc import ABC, abstractmethod
 from pathlib import Path, PurePosixPath
 
 from .base import PluginInstaller
-from ..info import MANIFEST_NAME
 from ..utils import run_in_thread
+from ..manifest import MANIFEST_NAME
 from ..exceptions import PluginInstallationError
 
 

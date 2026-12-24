@@ -22,8 +22,9 @@ from packaging.requirements import Requirement
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 
-from ..info import IdentifiedPlugin, DependencyConflict
+from ..stages import IdentifiedPlugin
 from ..exceptions import (
+    DependencyConflict,
     PluginDependenciesError,
     PluginDependenciesConflictError,
 )

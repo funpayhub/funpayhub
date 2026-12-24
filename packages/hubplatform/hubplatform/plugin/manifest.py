@@ -1,20 +1,10 @@
 from __future__ import annotations
 
 
-__all__ = [
-    'MANIFEST_NAME',
-    'PluginManifest',
-    'DiscoveredPlugin',
-    'IdentifiedPlugin',
-    'VerifiedPlugin',
-    'FailedPlugin',
-    'DependencyConflict',
-    'PluginRelease',
-]
+__all__ = ['MANIFEST_NAME', 'PluginManifest']
 
 import tomllib
 from typing import Self, Final, Annotated
-from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import (
@@ -33,61 +23,6 @@ from packaging.requirements import Requirement
 
 MANIFEST_NAME: Final = 'pyproject.toml'
 _JSON_STR: Final = PlainSerializer(str, when_used='json')
-
-
-@dataclass(frozen=True)
-class DiscoveredPlugin:
-    path: Path
-
-
-@dataclass(frozen=True)
-class IdentifiedPlugin(DiscoveredPlugin):
-    manifest: PluginManifest
-
-
-@dataclass(frozen=True)
-class VerifiedPlugin(IdentifiedPlugin):
-    official: bool
-
-
-@dataclass(frozen=True)
-class FailedPlugin(DiscoveredPlugin):
-    """Rejected plugin.
-
-    :param manifest: Plugin manifest, or ``None`` if it is not valid.
-    :param error: Reason for the rejection.
-    """
-
-    manifest: PluginManifest | None
-    error: Exception
-
-
-@dataclass(frozen=True)
-class DependencyConflict:
-    """Plugins whose dependencies cannot be installed together.
-
-    :param plugins: Package names. One name means that the plugin conflicts with the app.
-    :param details: Original error text.
-    """
-
-    plugins: tuple[str, ...]
-    details: str
-
-
-@dataclass(frozen=True)
-class PluginRelease:
-    """Plugin version in a repository.
-
-    :param package: Normalized package name.
-    :param version: Plugin version.
-    :param url: Link to the archive.
-    :param sha256: SHA-256 of the archive, in hex.
-    """
-
-    package: str
-    version: Version
-    url: str
-    sha256: str
 
 
 def _refuse_url(requirement: Requirement) -> Requirement:

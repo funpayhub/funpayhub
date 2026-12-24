@@ -5,7 +5,7 @@ __all__ = ['Plugin']
 
 from pathlib import Path
 
-from .info import PluginManifest
+from .manifest import PluginManifest
 lazy from ..app import HubPlatformApp
 
 

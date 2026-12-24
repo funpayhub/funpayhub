@@ -9,6 +9,7 @@ __all__ = [
     'PluginInstantiationError',
     'PluginSetupError',
     'PluginDependenciesError',
+    'DependencyConflict',
     'PluginDependenciesConflictError',
     'PluginInstallationError',
     'PluginAlreadyInstalledError',
@@ -18,11 +19,12 @@ __all__ = [
 ]
 
 from typing import Literal
+from dataclasses import dataclass
 from pathlib import Path
 from collections.abc import Mapping, Iterable, Sequence
 
 from hubplatform.exceptions import HubPlatformError
-from hubplatform.plugin.info import DiscoveredPlugin, IdentifiedPlugin, DependencyConflict
+from hubplatform.plugin.stages import DiscoveredPlugin, IdentifiedPlugin
 
 
 class PluginError(HubPlatformError):
@@ -91,6 +93,18 @@ class PluginSetupError(PluginError):
 
 class PluginDependenciesError(PluginError):
     """The dependencies of the plugins are not installed."""
+
+
+@dataclass(frozen=True)
+class DependencyConflict:
+    """Plugins whose dependencies cannot be installed together.
+
+    :param plugins: Package names. One name means that the plugin conflicts with the app.
+    :param details: Original error text.
+    """
+
+    plugins: tuple[str, ...]
+    details: str
 
 
 class PluginDependenciesConflictError(PluginDependenciesError):
