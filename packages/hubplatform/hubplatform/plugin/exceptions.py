@@ -8,6 +8,7 @@ __all__ = [
     'DuplicatePluginsError',
     'PluginInstantiationError',
     'PluginSetupError',
+    'DisabledPluginsFileError',
     'PluginDependenciesError',
     'DependencyConflict',
     'PluginDependenciesConflictError',
@@ -22,7 +23,7 @@ __all__ = [
 from typing import Literal
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Mapping, Iterable, Sequence
+from collections.abc import Iterable
 
 from hubplatform.exceptions import HubPlatformError
 from hubplatform.plugin.stages import DiscoveredPlugin, IdentifiedPlugin
@@ -51,19 +52,16 @@ class PluginVerificationError(PluginError):
 
 
 class DuplicatePluginsError(PluginError):
-    """The plugins folder has several copies of the same plugin.
-
-    :param duplicates: Package names and the folders of all their copies.
-    """
-
-    def __init__(self, duplicates: Mapping[str, Sequence[Path]]) -> None:
-        self.duplicates = duplicates
+    def __init__(self, original: IdentifiedPlugin, duplicate: IdentifiedPlugin) -> None:
+        self.original = original
+        self.duplicate = duplicate
 
     def __str__(self) -> str:
-        copies = '; '.join(
-            f'{name} ({", ".join(map(str, paths))})' for name, paths in self.duplicates.items()
+        return (
+            f'Plugin {self.duplicate.manifest.name!r} at {self.duplicate.path} '
+            f'has the same package name as {self.original.manifest.name!r} at '
+            f'{self.original.path}.'
         )
-        return f'Several copies of the same plugin are installed: {copies}.'
 
 
 class PluginInstantiationError(PluginError):
@@ -90,6 +88,21 @@ class PluginSetupError(PluginError):
 
     def __str__(self) -> str:
         return f'Plugin {self.plugin.path} failed in {self.stage!r}.'
+
+
+class DisabledPluginsFileError(PluginError):
+    """It is not possible to read or save the file with disabled plugins.
+
+    :param path: Path to the file.
+    :param msg: Error text.
+    """
+
+    def __init__(self, path: Path, *, msg: str) -> None:
+        self.path = path
+        self.msg = msg
+
+    def __str__(self) -> str:
+        return self.msg
 
 
 class PluginDependenciesError(PluginError):
@@ -165,7 +178,7 @@ class OfficialPluginInstalledError(PluginInstallationError):
 
 
 class PluginNameReservedError(PluginInstallationError):
-    """An unofficial plugin has the name of a package from the official repository.
+    """An unofficial plugin has the name of a package from a trusted repository.
 
     :param package: Package name.
     """
@@ -174,7 +187,10 @@ class PluginNameReservedError(PluginInstallationError):
         self.package = package
 
     def __str__(self) -> str:
-        return f'The name {self.package} belongs to an official plugin. This one is unofficial.'
+        return (
+            f'The name {self.package} belongs to a plugin from a trusted repository. '
+            f'This one is unofficial.'
+        )
 
 
 class PluginRepositoryError(PluginError):

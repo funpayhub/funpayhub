@@ -12,7 +12,7 @@ from collections.abc import Iterator, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from .stages import IdentifiedPlugin
+from .stages import VerifiedPlugin, IdentifiedPlugin
 from .exceptions import PluginVerificationError
 
 
@@ -25,10 +25,10 @@ class PluginVerifier:
     def __init__(self, trusted_keys: Sequence[Ed25519PublicKey]) -> None:
         self._trusted_keys = tuple(trusted_keys)
 
-    def verify(self, plugin: IdentifiedPlugin) -> bool:
+    def verify(self, plugin: IdentifiedPlugin) -> VerifiedPlugin:
         """Check the signature and the files of the plugin.
 
-        A signed plugin must not contain ``__pycache__``. This method does not delete it.
+        This method skips ``__pycache__``, so Python must not read it when it imports plugins.
 
         :param plugin: Plugin to check.
         :return: ``True`` if the plugin is official, ``False`` if it is not signed.
@@ -37,7 +37,7 @@ class PluginVerifier:
         """
         try:
             if not (plugin.path / SIGNATURE).exists():
-                return False
+                return VerifiedPlugin.from_identified_plugin(plugin, False)
 
             files_list = (plugin.path / FILES_LIST).read_bytes()
             self._check_signature(plugin, files_list)
@@ -46,7 +46,7 @@ class PluginVerifier:
             raise
         except Exception as e:
             raise PluginVerificationError(plugin) from e
-        return True
+        return VerifiedPlugin.from_identified_plugin(plugin, True)
 
     def is_signed(self, plugin: IdentifiedPlugin) -> bool:
         """Check only the signature of the plugin, not its files.
@@ -96,12 +96,12 @@ class PluginVerifier:
 
 
 def _find_files(folder: Path) -> Iterator[Path]:
-    """Return all files in ``folder``.
+    """Return all files in ``folder``, except for the files in ``__pycache__`` folders.
 
-    A link to a folder and a ``__pycache__`` folder count as files.
+    A link to a folder counts as a file.
     """
     for i in folder.iterdir():
-        if i.name == PYCACHE or i.is_symlink() or i.is_junction() or not i.is_dir():
+        if i.is_symlink() or i.is_junction() or not i.is_dir():
             yield i
-        else:
+        elif i.name != PYCACHE:
             yield from _find_files(i)

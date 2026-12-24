@@ -40,6 +40,9 @@ class PluginRepository(ABC):
     def __init__(self, name: str) -> None:
         self._name = name
 
+    def __repr__(self) -> str:
+        return f'{type(self).__name__}(name={self._name!r})'
+
     @property
     def name(self) -> str:
         """Repository name for the user."""

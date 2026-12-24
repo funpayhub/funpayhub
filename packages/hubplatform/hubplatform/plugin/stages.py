@@ -4,11 +4,13 @@ from __future__ import annotations
 __all__ = [
     'DiscoveredPlugin',
     'IdentifiedPlugin',
+    'DisabledPlugin',
     'VerifiedPlugin',
     'FailedPlugin',
 ]
 
-from dataclasses import dataclass
+from typing import Self
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .manifest import PluginManifest
@@ -25,17 +27,34 @@ class IdentifiedPlugin(DiscoveredPlugin):
 
 
 @dataclass(frozen=True)
-class VerifiedPlugin(IdentifiedPlugin):
-    official: bool
+class DisabledPlugin(IdentifiedPlugin):
+    pass
 
 
 @dataclass(frozen=True)
-class FailedPlugin(DiscoveredPlugin):
+class VerifiedPlugin(IdentifiedPlugin):
+    trusted: bool
+
+    @classmethod
+    def from_identified_plugin(cls, plugin: IdentifiedPlugin, trusted: bool) -> Self:
+        return cls(
+            **asdict(plugin),
+            trusted=trusted,
+        )
+
+
+@dataclass(frozen=True)
+class FailedPlugin(IdentifiedPlugin):
     """Rejected plugin.
 
-    :param manifest: Plugin manifest, or ``None`` if it is not valid.
     :param error: Reason for the rejection.
     """
 
-    manifest: PluginManifest | None
     error: Exception
+
+    @classmethod
+    def from_plugin(cls, plugin: DiscoveredPlugin | IdentifiedPlugin, error: Exception) -> Self:
+        return cls(
+            **asdict(plugin),
+            error=error,
+        )

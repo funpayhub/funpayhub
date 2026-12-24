@@ -58,6 +58,11 @@ class PypiPluginRepository(PluginRepository):
         self._allow_http = allow_http
         self._timeout = aiohttp.ClientTimeout(total=timeout)
 
+    def __repr__(self) -> str:
+        scheme, host, path, *_ = urlsplit(self._url)
+        url = f'{scheme}://{host.rpartition("@")[2]}{path}'
+        return f'{type(self).__name__}(name={self._name!r}, url={url!r})'
+
     async def get_packages(self) -> list[str]:
         links = await self._get_links(self._url)
         if links is None:

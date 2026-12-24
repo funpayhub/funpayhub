@@ -12,10 +12,10 @@ from contextlib import suppress
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pyconfigtree import Node, Properties, MutableParameter
 from packaging.version import Version
 from pyconfigtree.parameter.base import ParameterHookTypes
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from hubplatform.core import convert_exceptions
 from hubplatform.i18n import Translator, FluentTranslator
@@ -38,7 +38,7 @@ from .dispatching import (
     ParameterValueChangedEvent,
 )
 from .app_component import ComponentExtension, HubPlatformAppComponent
-from ..plugin.repository import PluginRepository
+
 
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
