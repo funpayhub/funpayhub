@@ -8,8 +8,8 @@ from abc import ABC, abstractmethod
 
 from packaging.version import Version
 
+from ..source import PluginSource
 from ..manifest import PluginManifest
-from ..installer import PluginInstaller
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class PluginRepository(ABC):
     """Finds plugins on a server.
 
     A repository does not install plugins and does not make them official.
-    To install a plugin, pass its installer to :meth:`PluginManager.install`.
+    To install a plugin, pass its source to :meth:`PluginManager.install`.
 
     :param name: Repository name for the user.
     """
@@ -85,8 +85,8 @@ class PluginRepository(ABC):
         """
 
     @abstractmethod
-    def get_installer(self, release: PluginRelease) -> PluginInstaller:
-        """Return the installer for a release from this repository.
+    def get_source(self, release: PluginRelease) -> PluginSource:
+        """Return the source for a release from this repository.
 
         :raises PluginInstallationError: If the link of the release is not allowed.
         """

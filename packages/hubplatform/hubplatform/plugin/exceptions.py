@@ -12,6 +12,7 @@ __all__ = [
     'DependencyConflict',
     'PluginDependenciesConflictError',
     'PluginInstallationError',
+    'PluginFetchError',
     'PluginAlreadyInstalledError',
     'OfficialPluginInstalledError',
     'PluginNameReservedError',
@@ -125,6 +126,10 @@ class PluginDependenciesConflictError(PluginDependenciesError):
 
 class PluginInstallationError(PluginError):
     """The plugin is not installed."""
+
+
+class PluginFetchError(PluginInstallationError):
+    """It is not possible to get the plugin files."""
 
 
 class PluginAlreadyInstalledError(PluginInstallationError):

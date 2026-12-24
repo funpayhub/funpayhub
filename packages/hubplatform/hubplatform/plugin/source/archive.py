@@ -1,21 +1,23 @@
 from __future__ import annotations
 
 
-__all__ = ['ArchivePluginInstaller', 'ZipPluginInstaller', 'TarGzPluginInstaller']
+__all__ = ['ArchivePluginSource', 'ZipPluginSource', 'TarGzPluginSource']
 
 import gzip
 import stat
 import ntpath
+import secrets
 import tarfile
 import zipfile
 from typing import IO, Final
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePosixPath
 
-from .base import PluginInstaller
+from hubplatform.updates.releases import replace_with_retry
+
+from .base import PluginSource
 from ..utils import run_in_thread
 from ..manifest import MANIFEST_NAME
-from ..exceptions import PluginInstallationError
 
 
 _MAX_UNPACKED_SIZE: Final = 200 * 1024 * 1024
@@ -23,40 +25,44 @@ _MAX_FILES: Final = 10_000
 _CHUNK_SIZE: Final = 64 * 1024
 
 
-class ArchivePluginInstaller(PluginInstaller, ABC):
+class ArchivePluginSource(PluginSource, ABC):
     """Unpacks a plugin from an archive.
 
     The plugin must be at the top of the archive or in its only top folder.
 
-    :param archive: Path to the archive.
+    :param archive: Path to the archive, or a binary file with the archive.
+        The source does not close this file.
     """
 
-    def __init__(self, archive: str | Path) -> None:
-        self._archive = Path(archive)
+    def __init__(self, archive: str | Path | IO[bytes]) -> None:
+        self._archive = Path(archive) if isinstance(archive, str) else archive
 
-    async def unpack(self, destination: Path) -> Path:
-        return await run_in_thread(self._unpack_to, destination)
+    async def _fetch(self, destination: Path) -> None:
+        await run_in_thread(self._unpack_to, destination)
 
-    def _unpack_to(self, destination: Path) -> Path:
-        try:
-            self._unpack(_Unpacker(destination))
-            return _find_root(destination)
-        except Exception as e:
-            raise PluginInstallationError(f'Unable to unpack {self._archive.name}.') from e
+    def _unpack_to(self, destination: Path) -> None:
+        if isinstance(self._archive, Path):
+            with self._archive.open('rb') as file:
+                self._unpack(file, _Unpacker(destination))
+        else:
+            self._unpack(self._archive, _Unpacker(destination))
+        _remove_top_folder(destination)
 
     @abstractmethod
-    def _unpack(self, unpacker: _Unpacker) -> None:
+    def _unpack(self, file: IO[bytes], unpacker: _Unpacker) -> None:
         """Pass all files of the archive to ``unpacker``.
 
+        :param file: File with the archive.
+        :param unpacker: Writer for the files.
         :raises Exception: If the archive is damaged or contains a link or a special file.
         """
 
 
-class ZipPluginInstaller(ArchivePluginInstaller):
+class ZipPluginSource(ArchivePluginSource):
     """Unpacks a plugin from a ``.zip`` file."""
 
-    def _unpack(self, unpacker: _Unpacker) -> None:
-        with zipfile.ZipFile(self._archive) as archive:
+    def _unpack(self, file: IO[bytes], unpacker: _Unpacker) -> None:
+        with zipfile.ZipFile(file) as archive:
             for i in archive.infolist():
                 if i.is_dir():
                     continue
@@ -67,15 +73,12 @@ class ZipPluginInstaller(ArchivePluginInstaller):
                     unpacker.add(i.filename, src)
 
 
-class TarGzPluginInstaller(ArchivePluginInstaller):
-    """Unpacks a plugin from a ``.tar.gz`` file, for example an sdist.
+class TarGzPluginSource(ArchivePluginSource):
+    """Unpacks a plugin from a ``.tar.gz`` file, for example an sdist."""
 
-    :param archive: Path to the archive.
-    """
-
-    def _unpack(self, unpacker: _Unpacker) -> None:
-        with _LimitedGzipFile(self._archive) as file:
-            with tarfile.open(fileobj=file, mode='r|') as archive:
+    def _unpack(self, file: IO[bytes], unpacker: _Unpacker) -> None:
+        with _LimitedGzipFile(fileobj=file, mode='rb') as unzipped:
+            with tarfile.open(fileobj=unzipped, mode='r|') as archive:
                 for i in archive:
                     if i.isdir():
                         continue
@@ -86,7 +89,7 @@ class TarGzPluginInstaller(ArchivePluginInstaller):
                         unpacker.add(i.name, src)
 
             # gzip compares the checksum only at the end of the file.
-            while file.read(_CHUNK_SIZE):
+            while unzipped.read(_CHUNK_SIZE):
                 pass
 
 
@@ -149,11 +152,23 @@ def _is_safe_name(name: str) -> bool:
     return name != '..' and not any(i in name for i in '/\\:') and not ntpath.isreserved(name)
 
 
-def _find_root(files: Path) -> Path:
-    """Return the folder with the manifest."""
+def _remove_top_folder(files: Path) -> None:
+    """Move the plugin from the only top folder into ``files``.
+
+    If the manifest is already in ``files``, nothing changes.
+
+    :raises ValueError: If there is no manifest.
+    """
     if (files / MANIFEST_NAME).is_file():
-        return files
+        return
     items = list(files.iterdir())
-    if len(items) == 1 and (items[0] / MANIFEST_NAME).is_file():
-        return items[0]
-    raise ValueError(f'The archive has no {MANIFEST_NAME} at the top or in its only top folder.')
+    if len(items) != 1 or not (items[0] / MANIFEST_NAME).is_file():
+        raise ValueError(
+            f'The archive has no {MANIFEST_NAME} at the top or in its only top folder.'
+        )
+    # The plugin can contain an item with the same name as the top folder.
+    top = files / secrets.token_hex(16)
+    replace_with_retry(items[0], top)
+    for i in list(top.iterdir()):
+        replace_with_retry(i, files / i.name)
+    top.rmdir()

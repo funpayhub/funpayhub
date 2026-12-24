@@ -25,12 +25,6 @@ MANIFEST_NAME: Final = 'pyproject.toml'
 _JSON_STR: Final = PlainSerializer(str, when_used='json')
 
 
-def _refuse_url(requirement: Requirement) -> Requirement:
-    if requirement.url is not None:
-        raise ValueError(f'Dependency {str(requirement)!r} has a direct URL.')
-    return requirement
-
-
 class PluginManifest(BaseModel):
     """Validated plugin metadata."""
 
@@ -40,34 +34,35 @@ class PluginManifest(BaseModel):
     package: Annotated[str, AfterValidator(canonicalize_name)]
     version: Annotated[Version, BeforeValidator(Version), _JSON_STR]
     description: str = ''
-    dependencies: tuple[
-        Annotated[
-            Requirement, BeforeValidator(Requirement), AfterValidator(_refuse_url), _JSON_STR
-        ],
-        ...,
-    ] = ()
+    dependencies: tuple[Annotated[Requirement, BeforeValidator(Requirement), _JSON_STR], ...] = ()
 
     # [tool.dothub.plugin]
     name: str
     app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet), _JSON_STR]
     entry_point: str
-    locales_path: str | None = None
 
     @field_validator('entry_point')
     @classmethod
     def _check_entry_point(cls, value: str) -> str:
         module, _, name = value.partition(':')
         if not all(i.isidentifier() for i in (*module.split('.'), name)):
-            raise ValueError(
-                f'Entry point {value!r} must look like `package.module:Class` '
-                f'and contain only valid Python names.'
-            )
+            raise ValueError('Entry point must contain only valid Python names.')
         return value
+
+    @property
+    def module_name(self) -> str:
+        """Full module name from the entry point."""
+        return self.entry_point.partition(':')[0]
+
+    @property
+    def class_name(self) -> str:
+        """Plugin class name from the entry point."""
+        return self.entry_point.partition(':')[2]
 
     @property
     def entry_package(self) -> str:
         """Top-level package from the entry point."""
-        return self.entry_point.partition(':')[0].partition('.')[0]
+        return self.module_name.partition('.')[0]
 
     def supports_app(self, version: Version) -> bool:
         """Check that the plugin can work with this app version."""

@@ -17,21 +17,22 @@ from .plugin import Plugin
 from .stages import VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin
 from .manifest import MANIFEST_NAME, PluginManifest
 from .verifier import PluginVerifier
-from .exceptions import (
-    PluginVerificationError,
-    PluginInstantiationError,
-    PluginIdentificationError,
-)
+from .exceptions import PluginInstantiationError, PluginIdentificationError
 
 
 class PluginLoader:
-    """Finds, checks and loads plugins. Does not remember them.
+    """Finds and loads plugins. Does not remember them.
 
     :param trusted_keys: Public keys. A plugin is official if one of them signed it.
     """
 
     def __init__(self, trusted_keys: Sequence[Ed25519PublicKey]) -> None:
         self._verifier = PluginVerifier(trusted_keys)
+
+    @property
+    def verifier(self) -> PluginVerifier:
+        """Verifier that checks signatures and files of plugins."""
+        return self._verifier
 
     def discover(self, path: str | Path) -> Iterator[DiscoveredPlugin]:
         """Find plugin folders in ``path``.
@@ -75,26 +76,6 @@ class PluginLoader:
             )
         return plugin
 
-    def verify(self, plugin: IdentifiedPlugin) -> VerifiedPlugin:
-        """Check the signature and files of the plugin.
-
-        This method does not run plugin code.
-
-        :raises PluginVerificationError: If the signature is not trusted or the
-            files are modified.
-        """
-        try:
-            official = self._verifier.verify(plugin)
-        except PluginVerificationError:
-            raise
-        except Exception as e:
-            raise PluginVerificationError(plugin) from e
-        return VerifiedPlugin(path=plugin.path, manifest=plugin.manifest, official=official)
-
-    def is_signed(self, plugin: IdentifiedPlugin) -> bool:
-        """See :meth:`PluginVerifier.is_signed`."""
-        return self._verifier.is_signed(plugin)
-
     def instantiate(self, plugin: VerifiedPlugin, app: HubPlatformApp) -> Plugin:
         """Import the plugin and create its object.
 
@@ -103,8 +84,8 @@ class PluginLoader:
         :raises PluginInstantiationError: If the plugin fails. The app must then
             restart in safe mode, because plugin code can already have changed it.
         """
-        module_name, _, class_name = plugin.manifest.entry_point.partition(':')
-        package = plugin.manifest.entry_package
+        manifest = plugin.manifest
+        package = manifest.entry_package
         try:
             if find_spec(package):
                 raise PluginInstantiationError(
@@ -114,14 +95,14 @@ class PluginLoader:
                 )
 
             sys.path.append(str(plugin.path))
-            plugin_class = getattr(import_module(module_name), class_name)
+            plugin_class = getattr(import_module(manifest.module_name), manifest.class_name)
             if not isinstance(plugin_class, type) or not issubclass(plugin_class, Plugin):
                 raise PluginInstantiationError(
                     plugin,
                     msg=f'Unable to instantiate plugin {plugin.path}: '
-                    f'{plugin.manifest.entry_point!r} is not a subclass of `Plugin`.',
+                    f'{manifest.entry_point!r} is not a subclass of `Plugin`.',
                 )
-            return plugin_class(app, plugin.path, plugin.manifest)
+            return plugin_class(app, plugin.path, manifest)
         except PluginInstantiationError:
             raise
         except Exception as e:

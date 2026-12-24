@@ -14,8 +14,8 @@ from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist
 from packaging.version import Version
 
 from .base import PluginRelease, PluginRepository
+from ..source import PluginSource, UrlPluginSource
 from ..manifest import PluginManifest
-from ..installer import PluginInstaller, UrlPluginInstaller
 from ..exceptions import PluginRepositoryError
 
 
@@ -111,10 +111,10 @@ class PypiPluginRepository(PluginRepository):
             releases.setdefault(version, PluginRelease(package, version, url, sha256))
         return [releases[i] for i in sorted(releases, reverse=True)]
 
-    def get_installer(self, release: PluginRelease) -> PluginInstaller:
+    def get_source(self, release: PluginRelease) -> PluginSource:
         # The headers can hold a token for this server only.
         same_server = urlsplit(release.url)[:2] == urlsplit(self._url)[:2]
-        return UrlPluginInstaller(
+        return UrlPluginSource(
             release.url,
             headers=self._headers if same_server else None,
             allow_http=self._allow_http,

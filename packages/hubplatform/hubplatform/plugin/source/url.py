@@ -1,19 +1,20 @@
 from __future__ import annotations
 
 
-__all__ = ['UrlPluginInstaller']
+__all__ = ['UrlPluginSource']
 
-from typing import Final
+from typing import IO, Final
 from hashlib import sha256 as new_sha256
 from pathlib import Path
+from tempfile import TemporaryFile
 from urllib.parse import unquote, urlsplit
 from collections.abc import Mapping
 
 import aiohttp
 
-from .base import PluginInstaller
-from .archive import ZipPluginInstaller, TarGzPluginInstaller, ArchivePluginInstaller
-from ..exceptions import PluginInstallationError
+from .base import PluginSource
+from .archive import ZipPluginSource, TarGzPluginSource, ArchivePluginSource
+from ..exceptions import PluginFetchError, PluginInstallationError
 
 
 _MAX_SIZE: Final = 100 * 1024 * 1024
@@ -22,13 +23,13 @@ _CHUNK_SIZE: Final = 64 * 1024
 # The archive must stay as it is on the server.
 _HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept-Encoding': 'identity'}
 
-_INSTALLERS: Final[dict[str, type[ArchivePluginInstaller]]] = {
-    '.zip': ZipPluginInstaller,
-    '.tar.gz': TarGzPluginInstaller,
+_SOURCES: Final[dict[str, type[ArchivePluginSource]]] = {
+    '.zip': ZipPluginSource,
+    '.tar.gz': TarGzPluginSource,
 }
 
 
-class UrlPluginInstaller(PluginInstaller):
+class UrlPluginSource(PluginSource):
     """Downloads a ``.zip`` or ``.tar.gz`` file and unpacks a plugin from it.
 
     :param url: Link to the archive. This link, or the link that it redirects to,
@@ -64,23 +65,19 @@ class UrlPluginInstaller(PluginInstaller):
             raise PluginInstallationError('The link is not valid.') from e
         self._check_scheme(scheme)
 
-    async def unpack(self, destination: Path) -> Path:
-        archive = destination / 'archive'
-        try:
-            installer = await self._download(archive)
-        except PluginInstallationError:
-            raise
-        except TimeoutError as e:
-            raise PluginInstallationError('The plugin download timed out.') from e
-        except Exception as e:
-            raise PluginInstallationError(f'Unable to download the plugin: {e}') from e
+    async def _fetch(self, destination: Path) -> None:
+        # The system deletes this file when it is closed.
+        with TemporaryFile() as archive:
+            try:
+                source = await self._download(archive)
+            except TimeoutError as e:
+                raise PluginFetchError('The plugin download timed out.') from e
 
-        files = destination / 'plugin'
-        files.mkdir()
-        return await installer(archive).unpack(files)
+            archive.seek(0)
+            await source(archive).fetch(destination)
 
-    async def _download(self, archive: Path) -> type[ArchivePluginInstaller]:
-        """Download the file to ``archive`` and return the installer for its type."""
+    async def _download(self, archive: IO[bytes]) -> type[ArchivePluginSource]:
+        """Download the file to ``archive`` and return the source for its type."""
         async with (
             aiohttp.ClientSession(
                 headers=_HEADERS,
@@ -93,34 +90,31 @@ class UrlPluginInstaller(PluginInstaller):
             for i in (*response.history, response):
                 self._check_scheme(i.url.scheme)
 
-            installer = _find_installer(self._url) or _find_installer(str(response.url))
-            if installer is None:
-                raise PluginInstallationError(
-                    f'The link must lead to one of these files: {", ".join(_INSTALLERS)}.'
+            source = _find_source(self._url) or _find_source(str(response.url))
+            if source is None:
+                raise PluginFetchError(
+                    f'The link must lead to one of these files: {", ".join(_SOURCES)}.'
                 )
 
             size = 0
             digest = new_sha256()
-            with archive.open('xb') as file:
-                async for chunk in response.content.iter_chunked(_CHUNK_SIZE):
-                    size += len(chunk)
-                    if size > self._max_size:
-                        raise PluginInstallationError(
-                            f'The archive is larger than {self._max_size} bytes.'
-                        )
-                    digest.update(chunk)
-                    file.write(chunk)
+            async for chunk in response.content.iter_chunked(_CHUNK_SIZE):
+                size += len(chunk)
+                if size > self._max_size:
+                    raise PluginFetchError(f'The archive is larger than {self._max_size} bytes.')
+                digest.update(chunk)
+                archive.write(chunk)
 
         if self._sha256 is not None and digest.hexdigest() != self._sha256.lower():
-            raise PluginInstallationError('The SHA-256 of the archive is not correct.')
-        return installer
+            raise PluginFetchError('The SHA-256 of the archive is not correct.')
+        return source
 
     def _check_scheme(self, scheme: str) -> None:
         if scheme not in self._schemes:
             raise PluginInstallationError(f'Links with {scheme!r} are not allowed.')
 
 
-def _find_installer(url: str) -> type[ArchivePluginInstaller] | None:
-    """Return the installer for the file type in the URL path."""
+def _find_source(url: str) -> type[ArchivePluginSource] | None:
+    """Return the source for the file type in the URL path."""
     path = unquote(urlsplit(url).path).lower()
-    return next((cls for suffix, cls in _INSTALLERS.items() if path.endswith(suffix)), None)
+    return next((cls for suffix, cls in _SOURCES.items() if path.endswith(suffix)), None)

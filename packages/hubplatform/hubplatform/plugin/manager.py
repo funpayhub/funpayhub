@@ -24,9 +24,10 @@ lazy from hubplatform.app import HubPlatformApp
 from .utils import run_in_thread
 from .loader import PluginLoader
 from .plugin import Plugin
+from .source import PluginSource
 from .stages import FailedPlugin, VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin
 from .manifest import MANIFEST_NAME, PluginManifest
-from .installer import PluginInstaller
+from .verifier import PYCACHE
 from .exceptions import (
     PluginError,
     PluginSetupError,
@@ -169,6 +170,8 @@ class PluginManager:
     async def load(self) -> None:
         """Find, check and instantiate plugins.
 
+        This method deletes the bytecode cache of signed plugins before the check.
+
         In safe mode, this method does not install dependencies and does not
         instantiate plugins. Copies of the same plugin do not raise an error there.
 
@@ -253,9 +256,7 @@ class PluginManager:
                 return i
         return None
 
-    async def install(
-        self, installer: PluginInstaller, *, overwrite: bool = False
-    ) -> VerifiedPlugin:
+    async def install(self, source: PluginSource, *, overwrite: bool = False) -> VerifiedPlugin:
         """Check a plugin and put it into the plugins folder.
 
         This method does not run plugin code and does not install dependencies.
@@ -265,7 +266,7 @@ class PluginManager:
         a restart. If you overwrite a running plugin, restart the app immediately,
         because the old version can still import new files.
 
-        :param installer: Source of the plugin files.
+        :param source: Source of the plugin files.
         :param overwrite: Replace the plugin if its package is already installed.
             An unofficial plugin never replaces an official one.
         :return: Installed plugin.
@@ -276,6 +277,7 @@ class PluginManager:
             installed plugin with the same package is.
         :raises PluginAlreadyInstalledError: If the package is already installed
             and ``overwrite`` is ``False``.
+        :raises PluginFetchError: If it is not possible to get the plugin files.
         :raises PluginInstallationError: If the installation fails.
         """
         plugins_path = self._path.resolve()
@@ -285,10 +287,8 @@ class PluginManager:
                 # The loader does not look into subfolders, so it cannot find an unfinished plugin.
                 files = Path(temp) / 'files'
                 files.mkdir()
-                root = (await installer.unpack(files)).resolve()
-                if not root.is_relative_to(files):
-                    raise PluginInstallationError(f'Plugin folder {root} is not inside {files}.')
-                plugin = await run_in_thread(self._check, root)
+                await source.fetch(files)
+                plugin = await run_in_thread(self._check, files)
                 package = plugin.manifest.package
                 if self._official_repository is not None and not plugin.official:
                     try:
@@ -333,18 +333,19 @@ class PluginManager:
         return plugin
 
     def _check(self, root: Path) -> VerifiedPlugin:
-        """Check the manifest and the signature of the unpacked plugin."""
+        """Check the manifest and the signature of the fetched plugin."""
         try:
             identified = self._identify(root)
         except PluginIdentificationError as e:
             raise PluginInstallationError(str(e)) from e
 
         try:
-            return self._loader.verify(identified)
+            official = self._loader.verifier.verify(identified)
         except PluginVerificationError as e:
             raise PluginInstallationError(
                 f'Plugin {identified.manifest.package} did not pass the signature check: {e}'
             ) from e
+        return VerifiedPlugin(path=root, manifest=identified.manifest, official=official)
 
     def _install(self, plugin: VerifiedPlugin, overwrite: bool) -> VerifiedPlugin:
         """Move the checked plugin to the plugins folder."""
@@ -373,7 +374,7 @@ class PluginManager:
             if not plugin.official:
                 for i in installed:
                     # A damaged official plugin is still official.
-                    if self._loader.is_signed(i):
+                    if self._loader.verifier.is_signed(i):
                         raise OfficialPluginInstalledError(i)
             if installed and not overwrite:
                 raise PluginAlreadyInstalledError(installed[0])
@@ -409,6 +410,7 @@ class PluginManager:
 
         This method does not run plugin code and does not change running plugins.
         It also removes the old entries of this folder and of deleted folders.
+        It deletes the bytecode cache of a signed plugin before the check.
         """
         self._discovered_plugins = [
             i for i in self._discovered_plugins if i.path != path and i.path.exists()
@@ -462,10 +464,25 @@ class PluginManager:
         if error is None:
             self._identified_plugins[name] = plugin
             try:
-                self._verified_plugins[name] = self._loader.verify(plugin)
+                if self._loader.verifier.is_signed(plugin):
+                    # `walk` does not follow links, `rmtree` raises an error for a link.
+                    for folder, subfolders, _ in plugin.path.walk():
+                        if PYCACHE in subfolders:
+                            subfolders.remove(PYCACHE)
+                            shutil.rmtree(folder / PYCACHE)
+                self._verified_plugins[name] = VerifiedPlugin(
+                    path=path,
+                    manifest=plugin.manifest,
+                    official=self._loader.verifier.verify(plugin),
+                )
                 return
             except PluginVerificationError as e:
                 error = e
+            except OSError as e:
+                error = PluginVerificationError(
+                    plugin, msg=f'Unable to delete the bytecode cache of plugin {path}: {e}'
+                )
+                error.__cause__ = e
 
         plugin_loggers.loader.warning('Unable to load plugin %s.', path, exc_info=error)
         self._failed_plugins[name] = FailedPlugin(path=path, manifest=plugin.manifest, error=error)

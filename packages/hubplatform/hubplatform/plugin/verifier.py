@@ -5,7 +5,6 @@ __all__ = ['PluginVerifier']
 
 import json
 from typing import Final
-from shutil import rmtree
 from hashlib import file_digest
 from pathlib import Path
 from collections.abc import Iterator, Sequence
@@ -29,23 +28,24 @@ class PluginVerifier:
     def verify(self, plugin: IdentifiedPlugin) -> bool:
         """Check the signature and the files of the plugin.
 
-        This method deletes the bytecode cache of an official plugin.
+        A signed plugin must not contain ``__pycache__``. This method does not delete it.
 
         :param plugin: Plugin to check.
         :return: ``True`` if the plugin is official, ``False`` if it is not signed.
-        :raises PluginVerificationError: If the signature is not trusted or the
-            files are modified.
+        :raises PluginVerificationError: If the signature is not trusted, the files are
+            modified or the check fails.
         """
-        if not (plugin.path / SIGNATURE).exists():
-            return False
+        try:
+            if not (plugin.path / SIGNATURE).exists():
+                return False
 
-        files_list = (plugin.path / FILES_LIST).read_bytes()
-        self._check_signature(plugin, files_list)
-        self._check_files(plugin, json.loads(files_list))
-
-        # Python can run cached bytecode without a look at the source file.
-        for i in list(plugin.path.rglob(PYCACHE)):
-            rmtree(i)
+            files_list = (plugin.path / FILES_LIST).read_bytes()
+            self._check_signature(plugin, files_list)
+            self._check_files(plugin, json.loads(files_list))
+        except PluginVerificationError:
+            raise
+        except Exception as e:
+            raise PluginVerificationError(plugin) from e
         return True
 
     def is_signed(self, plugin: IdentifiedPlugin) -> bool:
@@ -53,11 +53,16 @@ class PluginVerifier:
 
         :param plugin: Plugin to check.
         :return: ``True`` if the plugin has a signature made with a trusted key.
+        :raises PluginVerificationError: If it is not possible to read the signature.
         """
         try:
             self._check_signature(plugin, (plugin.path / FILES_LIST).read_bytes())
         except FileNotFoundError, PluginVerificationError:
             return False
+        except Exception as e:
+            raise PluginVerificationError(
+                plugin, msg=f'Unable to read the signature of plugin {plugin.path}: {e}'
+            ) from e
         return True
 
     def _check_signature(self, plugin: IdentifiedPlugin, files_list: bytes) -> None:
@@ -91,12 +96,12 @@ class PluginVerifier:
 
 
 def _find_files(folder: Path) -> Iterator[Path]:
-    """Return all files in ``folder``, except the bytecode cache.
+    """Return all files in ``folder``.
 
-    A link to a folder counts as a file.
+    A link to a folder and a ``__pycache__`` folder count as files.
     """
     for i in folder.iterdir():
-        if i.is_symlink() or i.is_junction() or not i.is_dir():
+        if i.name == PYCACHE or i.is_symlink() or i.is_junction() or not i.is_dir():
             yield i
-        elif i.name != PYCACHE:
+        else:
             yield from _find_files(i)
