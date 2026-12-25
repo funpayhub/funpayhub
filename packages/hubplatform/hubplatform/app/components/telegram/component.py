@@ -12,6 +12,7 @@ from dataclasses import field, dataclass
 from collections.abc import Callable, Awaitable
 
 from aiogram import Bot
+from aiogram.types import BotCommand
 from pyconfigtree import Properties
 from aiogram.client.session.aiohttp import AiohttpSession
 
@@ -81,6 +82,15 @@ class TelegramComponent(HubPlatformAppComponent):
 
     async def run(self) -> None:
         await self._bot.delete_webhook(drop_pending_updates=True)
+        await self._bot.set_my_commands(
+            commands=[
+                BotCommand(
+                    command=i.command,
+                    description=i.description or 'no desc'
+                )
+                for i in self._commands_registry.commands(setup_only=True)
+            ]
+        )
         await self._dispatcher.start_polling(self._bot, handle_signals=False)
 
     def stop(self) -> None:
