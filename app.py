@@ -12,7 +12,6 @@ import sys
 import tomllib
 from pathlib import Path
 
-
 import html
 from typing import Any
 
@@ -36,6 +35,11 @@ from dothub.app.components.telegram_component import TelegramComponent, Telegram
 setup_logging(global_translator())
 
 REPO_URL = 'https://github.com/funpayhub/funpayhub'
+
+
+def read_version() -> str:
+    with (Path(__file__).parent / 'pyproject.toml').open('rb') as f:
+        return str(tomllib.load(f)['project']['version'])
 
 
 def notify_update_result(installer: ReleaseInstaller, telegram: TelegramComponent) -> None:
