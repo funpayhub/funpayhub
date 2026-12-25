@@ -121,7 +121,7 @@ def _background() -> Image.Image:
     image.paste(strip, (_px(30), _px(CARD_TOP)), mask)
 
     # ghost watermark in the empty middle of the header
-    draw.text((_px(540), _px(64)), '.hub', font=_font(True, 100), fill=GHOST)
+    draw.text((_px(540), _px(64)), 'Conclave', font=_font(True, 80), fill=GHOST)
     draw.text(
         (_px(552), _px(188)),
         'FunPay integration',

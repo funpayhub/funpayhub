@@ -26,7 +26,7 @@ async def build_components_menu(ctx: MenuBuildContext[MenuContext]) -> MenuBuild
     menu = MenuSpec()
     menu.header_text = '<h2>🔌 Интеграции</h2>'
     menu.body_text = (
-        '<p>Интеграции подключают <b>.hub</b> к торговым площадкам, '
+        '<p>Интеграции подключают <b>Conclave</b> к торговым площадкам, '
         'социальным сетям и другим сервисам.</p>'
         '<p><i>Выберите интеграцию, чтобы посмотреть её состояние и настроить.</i></p>'
     )

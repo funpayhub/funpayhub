@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from hubplatform.telegram.callback_data.hash import HashService
 
 
-APP_NAME = '.hub'
+APP_NAME = 'Conclave'
 
 GREETINGS = (
     '👋 Чем займёмся сегодня?',
