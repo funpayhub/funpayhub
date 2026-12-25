@@ -32,7 +32,6 @@ from ..exceptions import (
 
 logger: Final = plugin_loggers.dependencies
 
-# The launcher rolls back an update if the app does not start in about 5 minutes.
 _INSTALL_TIMEOUT: Final = 4 * 60
 
 _FOLDER_PREFIX: Final = 'plugin-deps-'
@@ -88,7 +87,6 @@ class PluginDependenciesInstaller(ABC):
         except OSError as e:
             raise PluginDependenciesError(f'Unable to install plugin dependencies: {e}') from e
 
-        # The app's packages must come first.
         if str(folder) not in sys.path:
             sys.path.append(str(folder))
         importlib.invalidate_caches()
