@@ -45,7 +45,7 @@ async def funpay_goods_trait(event: NewSale) -> FunPayGoodsTrait:
     if not future.done():
         return FunPayGoodsTrait(goods=())
     try:
-        goods = await future.result()
+        goods = future.result()
     except Exception:
         return FunPayGoodsTrait(goods=())
     return FunPayGoodsTrait(goods=tuple(goods) if goods else ())
