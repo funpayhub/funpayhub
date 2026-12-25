@@ -25,11 +25,11 @@ from hubplatform.logging.setup import setup_logging
 from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
 
-from dothub.loggers import app as logger
-from dothub.app.properties import FunPayHubProperties
-from dothub.app.expressions import get_app_expressions_manager
-from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
-from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
+from conclave.loggers import app as logger
+from conclave.app.properties import FunPayHubProperties
+from conclave.app.expressions import get_app_expressions_manager
+from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
+from conclave.app.components.telegram_component import TelegramComponent, TelegramProperties
 
 
 setup_logging(global_translator())
@@ -92,7 +92,7 @@ async def load_file_goods_sources(goods_manager: GoodsSourcesManager) -> None:
 async def main() -> int:
     logger.info('Загружаю переводчик...')
     translator = global_translator()
-    translator.add_translations('dothub/locales')
+    translator.add_translations('conclave/locales')
 
     logger.info('Загружаю настройки приложения...')
     props = FunPayHubProperties()

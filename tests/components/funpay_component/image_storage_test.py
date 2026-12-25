@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from dothub.app.components.funpay_component.images_storage import JSONImagesStorage
+from conclave.app.components.funpay_component.images_storage import JSONImagesStorage
 
 
 pytestmark = pytest.mark.asyncio

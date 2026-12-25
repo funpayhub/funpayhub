@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+
+__all__ = ['get_funpay_component_expressions_manager']
+from funpaybotengine.dispatching import (
+    NewSale,
+    NewReview,
+    NewMessage,
+    ReviewEvent,
+    ReviewChanged,
+    OrderRelatedEvent,
+    SaleStatusChanged,
+)
+from hubplatform.expressions.manager import ExpressionsManager
+
+lazy from conclave.app.components.funpay_component.futures.keys import AutoDelivery
+
+from .traits import FunPayGoodsTrait, FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait
+from .categories import _mgr as categories_manager
+from .situations import _mgr as situations_manager
+from .definitions import get_definitions_manager
+
+
+_mgr = ExpressionsManager(context={})
+
+
+@_mgr.traits_provider(lambda event: isinstance(event, NewMessage), name='FunPayMessageTrait')
+async def funpay_message_trait(event: NewMessage) -> FunPayMessageTrait:
+    return FunPayMessageTrait(message=event.message)
+
+
+@_mgr.traits_provider(lambda event: isinstance(event, OrderRelatedEvent), name='FunPayOrderTrait')
+async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderTrait:
+    return FunPayOrderTrait(order_info=await event.get_order_info())
+
+
+@_mgr.traits_provider(lambda event: isinstance(event, ReviewEvent), name='FunPayReviewTrait')
+async def funpay_review_trait(event: NewReview | ReviewChanged) -> FunPayReviewTrait:
+    return FunPayReviewTrait(order_page=await event.get_order_page())
+
+
+@_mgr.traits_provider(lambda event: isinstance(event, NewSale), name='FunPayGoodsTrait')
+async def funpay_goods_trait(event: NewSale) -> FunPayGoodsTrait:
+    future = AutoDelivery.goods.get(event)
+    if not future.done():
+        return FunPayGoodsTrait(goods=())
+    try:
+        goods = await future.result()
+    except Exception:
+        return FunPayGoodsTrait(goods=())
+    return FunPayGoodsTrait(goods=tuple(goods) if goods else ())
+
+
+def get_funpay_component_expressions_manager() -> ExpressionsManager:
+    manager = ExpressionsManager(context={})
+    manager.merge_from(_mgr)
+    manager.merge_from(get_definitions_manager())
+    manager.merge_from(situations_manager)
+    manager.merge_from(categories_manager)
+    return manager

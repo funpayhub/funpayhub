@@ -11,9 +11,9 @@ from funpaybotengine.dispatching import SaleClosed
 from funpaybotengine.types.new_api import OrderInfo, OrderInfoCounterparty
 from hubplatform.expressions.manager import ExpressionsManager
 
-from dothub.app.components import FunPayComponent
-from dothub.app.components.funpay_component import FunPayProperties
-from dothub.app.components.funpay_component.bot_routers.on_order_confirmation import send_thank_you
+from conclave.app.components import FunPayComponent
+from conclave.app.components.funpay_component import FunPayProperties
+from conclave.app.components.funpay_component.bot_routers.on_order_confirmation import send_thank_you
 
 
 def _as_mock(val: Any) -> MagicMock:

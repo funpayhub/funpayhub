@@ -6,8 +6,8 @@ from collections.abc import AsyncGenerator
 import pytest_asyncio
 from pytest import fixture
 
-from dothub.app.components.funpay_component import FunPayProperties
-from dothub.app.components.funpay_component.greetings_cache import GreetingsCache
+from conclave.app.components.funpay_component import FunPayProperties
+from conclave.app.components.funpay_component.greetings_cache import GreetingsCache
 
 
 @fixture()
