@@ -1,8 +1,10 @@
 [project]
-name = "dothub"
+name = "Conclave"
 version = "0.6.1"
 description = "FunPay bot."
 requires-python = ">=3.15.2"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "LICENSE-ADDITIONAL-TERMS.md"]
 
 dependencies = [
     "aiosqlite~=0.22.1",

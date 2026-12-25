@@ -142,6 +142,13 @@ async def build_main_menu(
     )
 
     body = ''
+    if app.plugin_manager.safe_mode:
+        body += (
+            '<blockquote><b>🛡 Безопасный режим</b><br/>'
+            'Приложение работает в безопасном режиме, поэтому плагины отключены. '
+            'Чтобы они снова заработали, нажмите «🔓 Норм. режим».</blockquote>'
+        )
+
     env = ctx.environment
     if env is not None and env.chat_id is not None:
         username = await _username(telegram_bot, env.actor_id)

@@ -33,6 +33,7 @@ from conclave.app.properties import FunPayHubProperties
 from conclave.app.expressions import get_app_expressions_manager
 from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
 from conclave.app.components.telegram_component import TelegramComponent, TelegramProperties
+from conclave.app.components.telegram_component.components.main_menu_ui.ui import is_safe_mode
 
 
 setup_logging(global_translator())
@@ -127,6 +128,7 @@ async def main() -> int:
         goods_manager=goods_manager,
         translator=translator,
         components=[telegram_component, funpay_component],
+        load_plugins=not is_safe_mode(),
     )
     app.expressions_manager.merge_from(get_app_expressions_manager())
 
