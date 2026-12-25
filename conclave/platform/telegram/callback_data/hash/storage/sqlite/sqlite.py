@@ -6,8 +6,8 @@ from pathlib import Path
 from collections.abc import Iterable, Sequence
 from importlib.resources import files
 
-from hubplatform.telegram.callback_data.hash.types import QueryHash
-from hubplatform.telegram.callback_data.hash.storage.base import HashStorage
+from conclave.platform.telegram.callback_data.hash.types import QueryHash
+from conclave.platform.telegram.callback_data.hash.storage.base import HashStorage
 
 
 class Sqlite3HashStorage(HashStorage):

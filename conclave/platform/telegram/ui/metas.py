@@ -6,8 +6,8 @@ __all__ = ['MenuMetas']
 from typing import Any, overload
 from collections.abc import Mapping, Iterator
 
-from hubplatform.telegram.meta import Meta, MetaEnvelope
-from hubplatform.telegram.ui.exceptions import DuplicateMetaError
+from conclave.platform.telegram.meta import Meta, MetaEnvelope
+from conclave.platform.telegram.ui.exceptions import DuplicateMetaError
 
 
 class MenuMetas:

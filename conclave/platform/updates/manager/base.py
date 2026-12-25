@@ -17,8 +17,8 @@ from collections.abc import AsyncIterator
 
 from packaging.version import Version
 
-from hubplatform.core import convert_exceptions
-from hubplatform.updates import exceptions as exc
+from conclave.platform.core import convert_exceptions
+from conclave.platform.updates import exceptions as exc
 
 from ..types import AppVersionInfo
 

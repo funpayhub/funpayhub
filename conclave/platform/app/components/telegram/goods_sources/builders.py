@@ -12,8 +12,8 @@ from typing import Literal
 from html import escape
 from math import ceil
 
-from hubplatform.i18n import Translator
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import Translator
+from conclave.platform.telegram.ui import (
     Button,
     Keyboard,
     MenuSpec,
@@ -23,16 +23,16 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.goods_source import GoodsSourcesManager
-from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
-from hubplatform.telegram.callback_data.hash import HashService
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.app.components.telegram.ui.widgets import (
+from conclave.platform.goods_source import GoodsSourcesManager
+from conclave.platform.app.components.telegram.ui import callbacks as ui_cbs
+from conclave.platform.telegram.callback_data.hash import HashService
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import (
     cancel_button,
     confirmable_button,
     text_navigation_buttons,
 )
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from . import callbacks as cbs
 

@@ -9,12 +9,12 @@ from aiogram import F
 from aiogram.types import Message, CallbackQuery as Query, BufferedInputFile
 from aiogram.fsm.context import FSMContext
 
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
-from hubplatform.goods_source import GoodsError, FileGoodsSource, GoodsSourcesManager
-from hubplatform.telegram.ui.session import MenuFrame
-from hubplatform.app.components.telegram.utils import abort_input, finish_input
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
+from conclave.platform.goods_source import GoodsError, FileGoodsSource, GoodsSourcesManager
+from conclave.platform.telegram.ui.session import MenuFrame
+from conclave.platform.app.components.telegram.utils import abort_input, finish_input
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
 
 from . import states, builders, callbacks as cbs
 from ._internal import (

@@ -5,7 +5,7 @@ from collections.abc import Callable, Awaitable
 
 from funpaybotengine import Router
 from funpaybotengine.dispatching import ReviewEvent
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from conclave.app.futures import resolve_futures
 lazy from conclave.app.components import FunPayComponent

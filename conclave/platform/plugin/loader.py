@@ -12,9 +12,9 @@ from collections.abc import Iterator, Sequence
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
-lazy from hubplatform.app import HubPlatformApp
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
+lazy from conclave.platform.app import HubPlatformApp
 
 from .plugin import Plugin
 from .stages import VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin

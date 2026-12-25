@@ -12,7 +12,7 @@ from pydantic import Field, BaseModel, JsonValue
 
 
 if TYPE_CHECKING:
-    from hubplatform.telegram.ui import MenuContext, MenuViewState
+    from conclave.platform.telegram.ui import MenuContext, MenuViewState
 
 
 class MenuFrame(BaseModel):

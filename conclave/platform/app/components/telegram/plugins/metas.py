@@ -3,7 +3,7 @@ from __future__ import annotations
 
 __all__ = ['PluginsListMeta']
 
-from hubplatform.telegram.meta import Meta
+from conclave.platform.telegram.meta import Meta
 
 
 class PluginsListMeta(Meta, identifier='hubplatform_plugins_list'):

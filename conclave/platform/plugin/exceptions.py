@@ -27,8 +27,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from collections.abc import Iterable
 
-from hubplatform.exceptions import HubPlatformError
-from hubplatform.plugin.stages import DiscoveredPlugin, IdentifiedPlugin
+from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.plugin.stages import DiscoveredPlugin, IdentifiedPlugin
 
 
 class PluginError(HubPlatformError):

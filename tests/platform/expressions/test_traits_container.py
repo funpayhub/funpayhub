@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from hubplatform.expressions.traits import Trait, TraitsContainer
+from conclave.platform.expressions.traits import Trait, TraitsContainer
 
 
 class TestTraitsContainer:

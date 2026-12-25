@@ -9,10 +9,10 @@ from string.templatelib import Template
 from pydantic import BaseModel, ConfigDict, InstanceOf
 from aiogram.types import InlineKeyboardButton
 
-from hubplatform.i18n import Translator, translate
-from hubplatform.telegram.callback_data import CallbackData
-from hubplatform.telegram.ui.exceptions import ButtonRenderError
-from hubplatform.telegram.callback_data.hash import HashService
+from conclave.platform.i18n import Translator, translate
+from conclave.platform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.ui.exceptions import ButtonRenderError
+from conclave.platform.telegram.callback_data.hash import HashService
 
 
 class Button(BaseModel):

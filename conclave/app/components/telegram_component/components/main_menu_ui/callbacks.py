@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hubplatform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.callback_data import CallbackData
 
 
 class StopApp(CallbackData, identifier='app.main_menu.stop_app'):

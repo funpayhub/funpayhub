@@ -6,7 +6,7 @@ __all__ = [
     'OpenAddOfferOverrideMenu',
 ]
 
-from hubplatform.telegram.ui import SessionCallbackData
+from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class OpenAddOfferOverrideMenu(SessionCallbackData, identifier='app.fp.open_add_offer_override'):

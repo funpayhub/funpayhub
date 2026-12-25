@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,
     MenuBuildContext,
     MenuBuildingSpec,
 )
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from .menu_ids import ComponentsUIMenuIDs
 

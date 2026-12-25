@@ -21,7 +21,7 @@ from aiogram.types import (
     InlineKeyboardMarkup,
 )
 
-from hubplatform.telegram.callback_data.hash import HashService, global_hash_service
+from conclave.platform.telegram.callback_data.hash import HashService, global_hash_service
 
 from .menu import (
     SessionRef,

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from yarl import URL
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from pyconfigtree.exceptions import ValidationError
 
 

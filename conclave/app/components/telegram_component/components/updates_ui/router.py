@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any
 
 from aiogram.types import CallbackQuery as Query
 from packaging.version import Version
-from hubplatform.runtime import ExitCodes
-from hubplatform.telegram import Router
-from hubplatform.updates.exceptions import VersionManagerError
-from hubplatform.telegram.ui.session import MenuFrame
+from conclave.platform.runtime import ExitCodes
+from conclave.platform.telegram import Router
+from conclave.platform.updates.exceptions import VersionManagerError
+from conclave.platform.telegram.ui.session import MenuFrame
 
 from conclave.loggers import telegram_component as logger
 
@@ -19,9 +19,9 @@ from .menu_ids import UpdatesUIMenuIDs
 
 if TYPE_CHECKING:
     from aiogram import Bot
-    from hubplatform.app import HubPlatformApp
-    from hubplatform.updates import InstallStage, VersionsManager, ReleaseInstaller
-    from hubplatform.telegram.ui import UIManager
+    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.updates import InstallStage, VersionsManager, ReleaseInstaller
+    from conclave.platform.telegram.ui import UIManager
 
 
 router = Router(name='app:telegram_component:updates')

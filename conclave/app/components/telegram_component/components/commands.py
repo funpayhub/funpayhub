@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from aiogram.types import Message
 from aiogram.filters import Command
-from hubplatform.app import HubPlatformApp
-from hubplatform.runtime import ExitCodes
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
-from hubplatform.app.components.telegram.menu_ids import PropertiesMenuIDs
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.app import HubPlatformApp
+from conclave.platform.runtime import ExitCodes
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
+from conclave.platform.app.components.telegram.menu_ids import PropertiesMenuIDs
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from .main_menu_ui.menu_ids import MainMenuUIIds
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from hubplatform.telegram.fsm import State
+from conclave.platform.telegram.fsm import State
 
 
 @dataclass

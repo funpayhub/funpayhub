@@ -3,15 +3,15 @@ from __future__ import annotations
 from math import ceil
 from functools import partial
 
-from hubplatform.i18n import Translator
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import Translator
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     MenuBuildContext,
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from hubplatform.telegram.ui.keyboard import Keyboard
+from conclave.platform.telegram.ui.keyboard import Keyboard
 
 from .callbacks import Dummy, GoBack, ChangePageTo, ChangePageManually
 

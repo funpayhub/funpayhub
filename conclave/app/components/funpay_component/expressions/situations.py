@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.manager.situation import SituationInfo
+from conclave.platform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager.situation import SituationInfo
 
 
 _mgr = ExpressionsManager({})

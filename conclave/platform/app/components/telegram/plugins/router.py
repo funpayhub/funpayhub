@@ -9,12 +9,12 @@ from contextlib import suppress
 
 from aiogram.types import Message, CallbackQuery as Query
 
-from hubplatform.i18n import Translator
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
-from hubplatform.plugin.source import PluginSource, UrlPluginSource
-from hubplatform.logging.loggers import telegram as telegram_loggers
-from hubplatform.plugin.exceptions import (
+from conclave.platform.i18n import Translator
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
+from conclave.platform.plugin.source import PluginSource, UrlPluginSource
+from conclave.platform.logging.loggers import telegram as telegram_loggers
+from conclave.platform.plugin.exceptions import (
     PluginError,
     PluginFetchError,
     PluginRepositoryError,
@@ -25,9 +25,9 @@ from hubplatform.plugin.exceptions import (
     PluginAlreadyInstalledError,
     PreparedPluginNotFoundError,
 )
-from hubplatform.telegram.ui.session import MenuFrame
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.telegram.ui.session.storage.exceptions import MenuSessionNotFoundError
+from conclave.platform.telegram.ui.session import MenuFrame
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.telegram.ui.session.storage.exceptions import MenuSessionNotFoundError
 
 from . import builders, callbacks as cbs
 from .metas import PluginsListMeta
@@ -39,8 +39,8 @@ if TYPE_CHECKING:
 
     from aiogram import Bot
 
-    from hubplatform.app import HubPlatformApp
-    from hubplatform.plugin.manager import PluginsManager
+    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.plugin.manager import PluginsManager
 
 
 plugins_router = Router(name='hubplatform.plugins')

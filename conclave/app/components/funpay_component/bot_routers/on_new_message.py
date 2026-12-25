@@ -6,7 +6,7 @@ from funpaybotengine import Router
 from funpaybotengine.types import Message, CurrentlyViewingOfferInfo
 from funpaybotengine.runner import EventsPack
 from funpaybotengine.types.enums import MessageType
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import NewMessage
 
 from conclave.loggers import funpay_component as logger

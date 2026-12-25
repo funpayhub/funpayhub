@@ -5,9 +5,9 @@ from contextlib import suppress
 from aiogram.types import Message, CallbackQuery as Query
 from aiogram.fsm.context import FSMContext
 
-from hubplatform.telegram.ui import UIManager, MenuContext, MenuViewState
-from hubplatform.telegram.dispatching import Router
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.telegram.ui import UIManager, MenuContext, MenuViewState
+from conclave.platform.telegram.dispatching import Router
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
 
 from . import states, callbacks as cbs
 

@@ -7,7 +7,7 @@ __all__ = [
 ]
 
 
-from hubplatform.expressions.fragments import Fragment
+from conclave.platform.expressions.fragments import Fragment
 
 
 class FunPayComponentFragment(Fragment): ...

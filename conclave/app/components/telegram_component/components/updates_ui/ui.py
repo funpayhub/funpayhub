@@ -3,8 +3,8 @@ from __future__ import annotations
 import html
 from typing import TYPE_CHECKING, Literal
 
-from hubplatform.updates import InstallStage
-from hubplatform.telegram.ui import (
+from conclave.platform.updates import InstallStage
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,
@@ -12,7 +12,7 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from .menu_ids import UpdatesUIMenuIDs
 from .versions import release_url, releases_url
@@ -20,8 +20,8 @@ from .callbacks import ApplyUpdate, InstallUpdate
 
 
 if TYPE_CHECKING:
-    from hubplatform.app import HubPlatformApp
-    from hubplatform.updates import ReleaseInstaller, GitHubVersionsManager
+    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.updates import ReleaseInstaller, GitHubVersionsManager
 
 
 MAX_NOTES_LENGTH = 2500

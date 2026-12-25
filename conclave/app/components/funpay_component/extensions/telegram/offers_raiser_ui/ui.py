@@ -7,7 +7,7 @@ from datetime import datetime
 from collections.abc import Iterable
 
 from pydantic import BaseModel
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -16,8 +16,8 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.callbacks import NextValue
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.callbacks import NextValue
 
 from conclave.loggers import funpay_component as logger
 from conclave.app.components.funpay_component.offers_raiser import (

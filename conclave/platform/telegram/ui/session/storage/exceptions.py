@@ -11,7 +11,7 @@ __all__ = [
     'MenuSessionCreationError',
 ]
 
-from hubplatform.exceptions import HubPlatformError
+from conclave.platform.exceptions import HubPlatformError
 
 
 class MenuSessionError(HubPlatformError):

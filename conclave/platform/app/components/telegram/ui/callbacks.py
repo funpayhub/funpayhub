@@ -13,8 +13,8 @@ __all__ = [
 
 from pydantic import Field, JsonValue
 
-from hubplatform.telegram.callback_data import CallbackData
-from hubplatform.telegram.ui.session_callback_data import SessionCallbackData
+from conclave.platform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.ui.session_callback_data import SessionCallbackData
 
 
 class OpenMenu(SessionCallbackData, identifier='hubplatform.open_menu'):

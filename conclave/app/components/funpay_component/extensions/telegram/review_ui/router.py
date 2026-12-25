@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from aiogram.types import Message, CallbackQuery, ReactionTypeEmoji
 from aiogram.fsm.context import FSMContext
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
 
 lazy from conclave.app.components import FunPayComponent
 

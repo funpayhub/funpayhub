@@ -12,8 +12,8 @@ from collections.abc import Mapping
 
 import aiohttp
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginSource
 from .archive import ZipPluginSource, TarGzPluginSource, ArchivePluginSource

@@ -9,7 +9,7 @@ from funpaybotengine import Bot
 from funpaybotengine.types import Message
 from funpaybotengine.dispatching import SaleClosed
 from funpaybotengine.types.new_api import OrderInfo, OrderInfoCounterparty
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from conclave.app.components import FunPayComponent
 from conclave.app.components.funpay_component import FunPayProperties

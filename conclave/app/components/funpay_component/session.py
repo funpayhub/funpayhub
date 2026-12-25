@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from collections import Counter
 
 from funpaybotengine import Bot, AioHttpSession
-from hubplatform.i18n import i
+from conclave.platform.i18n import i
 from funpaybotengine.methods import FunPayMethod
 from funpaybotengine.client.session import Response
 from funpaybotengine.exceptions.session_exceptions import RateLimitExceededError

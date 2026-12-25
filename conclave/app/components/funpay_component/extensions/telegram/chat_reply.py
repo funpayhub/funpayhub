@@ -9,8 +9,8 @@ from typing import Any, Literal
 
 from aiogram.types import Message, ReactionTypeEmoji
 from aiogram.filters import Filter
-from hubplatform.telegram import Router
-from hubplatform.telegram.meta import MetaDecodeError
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.meta import MetaDecodeError
 
 lazy from conclave.app.components import FunPayComponent
 

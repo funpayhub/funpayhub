@@ -22,9 +22,9 @@ from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
-from hubplatform.i18n import Translator
-from hubplatform.logging.loggers import telegram as _logger
-from hubplatform.telegram.callback_data.hash.service import HashService
+from conclave.platform.i18n import Translator
+from conclave.platform.logging.loggers import telegram as _logger
+from conclave.platform.telegram.callback_data.hash.service import HashService
 
 from .menu import MenuSpec, MenuContext, MenuBuildContext, MenuRenderResult
 from .exceptions import MenuBuildingError, MenuFinalizingError, MenuModificationError

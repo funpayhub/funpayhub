@@ -9,8 +9,8 @@ __all__ = [
 ]
 
 
-from hubplatform.telegram.ui import UIRegistry
-from hubplatform.telegram.dispatching import Router
+from conclave.platform.telegram.ui import UIRegistry
+from conclave.platform.telegram.dispatching import Router
 
 from .component import TelegramComponent, TelegramComponentExtension
 from .ui.router import ui_router

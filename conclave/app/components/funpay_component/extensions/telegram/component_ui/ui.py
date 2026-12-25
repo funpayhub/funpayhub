@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from aiohttp import ClientTimeout
 from aiogram.types import InputMediaPhoto, BufferedInputFile, InputRichMessageMedia
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,
@@ -15,11 +15,11 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from hubplatform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
 from funpaybotengine.client.session.aiohttp_session import AioHttpSession
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from conclave.loggers import funpay_component as logger
 from conclave.app.components.telegram_component.components.components_ui import (

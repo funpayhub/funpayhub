@@ -18,17 +18,17 @@ from packaging.version import Version
 from pyconfigtree.parameter.base import ParameterHookTypes
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from hubplatform.core import convert_exceptions
-from hubplatform.i18n import Translator, FluentTranslator
-from hubplatform.runtime import ExitCodes, signal_healthy
-from hubplatform.app.context import AppContext
-from hubplatform.goods_source import GoodsSourcesManager
-from hubplatform.plugin.loader import PluginLoader
-from hubplatform.plugin.manager import PluginsManager
-from hubplatform.app.environment import AppEnvironment, app_environment
-from hubplatform.logging.loggers import app
-from hubplatform.plugin.exceptions import PluginError, PluginDependenciesError
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.core import convert_exceptions
+from conclave.platform.i18n import Translator, FluentTranslator
+from conclave.platform.runtime import ExitCodes, signal_healthy
+from conclave.platform.app.context import AppContext
+from conclave.platform.goods_source import GoodsSourcesManager
+from conclave.platform.plugin.loader import PluginLoader
+from conclave.platform.plugin.manager import PluginsManager
+from conclave.platform.app.environment import AppEnvironment, app_environment
+from conclave.platform.logging.loggers import app
+from conclave.platform.plugin.exceptions import PluginError, PluginDependenciesError
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from .exceptions import AppSetupError, ComponentExtensionInstallError
 from .dispatching import (

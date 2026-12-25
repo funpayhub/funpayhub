@@ -6,7 +6,7 @@ __all__ = [
     'BulkChangeNotificationsCategory',
 ]
 
-from hubplatform.telegram.ui import SessionCallbackData
+from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class ToggleNotificationsChannel(SessionCallbackData, identifier='app.toggle_notifications'):

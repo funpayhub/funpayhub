@@ -11,7 +11,7 @@ from funpaybotengine.dispatching import (
     OrderRelatedEvent,
     SaleStatusChanged,
 )
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 
 lazy from conclave.app.components.funpay_component.futures.keys import AutoDelivery
 

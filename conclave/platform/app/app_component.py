@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 
 
 if TYPE_CHECKING:
-    from hubplatform.app import HubPlatformApp
+    from conclave.platform.app import HubPlatformApp
 
 
 class HubPlatformAppComponent(ABC):

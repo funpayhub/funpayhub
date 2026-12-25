@@ -5,7 +5,7 @@ __all__ = ['HINT_TEXT', 'hint_html']
 
 from typing import TYPE_CHECKING
 
-from hubplatform.telegram.ui import Button
+from conclave.platform.telegram.ui import Button
 
 from .callbacks import HideHint
 

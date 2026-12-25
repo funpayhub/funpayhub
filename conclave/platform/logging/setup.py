@@ -9,7 +9,7 @@ import logging
 from typing import TextIO
 from collections.abc import Mapping
 
-from hubplatform.i18n import Translator
+from conclave.platform.i18n import Translator
 
 from .colors import ColorDepth
 from .formatters import TTYFormatter, FileFormatter, ColoredTTYFormatter

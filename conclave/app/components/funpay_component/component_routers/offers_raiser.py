@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger

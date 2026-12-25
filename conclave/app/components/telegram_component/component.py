@@ -8,9 +8,9 @@ import asyncio
 from collections.abc import Sequence
 
 from aiogram.types import Message, InputRichMessage, InlineKeyboardMarkup
-from hubplatform.app import HubPlatformApp
-from hubplatform.telegram.ui import MenuContext, MenuEnvironment, MenuDeliveryResult
-from hubplatform.app.components.telegram import TelegramComponent as BaseTelegramComponent
+from conclave.platform.app import HubPlatformApp
+from conclave.platform.telegram.ui import MenuContext, MenuEnvironment, MenuDeliveryResult
+from conclave.platform.app.components.telegram import TelegramComponent as BaseTelegramComponent
 
 from .properties import TelegramProperties
 from .middlewares import AccessControlMiddleware

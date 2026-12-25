@@ -26,7 +26,7 @@ __all__ = [
 from typing import Final
 
 from funpaybotengine.types import Message
-from hubplatform.expressions.manager import EvaluationResult
+from conclave.platform.expressions.manager import EvaluationResult
 
 from conclave.app.futures import FutureKey
 

@@ -9,10 +9,10 @@ __all__ = [
 
 from random import shuffle
 
-from hubplatform.i18n import I18nString
-from hubplatform.telegram.ui import Button, MenuContext
-from hubplatform.telegram.callback_data import CallbackData
-from hubplatform.app.components.telegram.ui.callbacks import (
+from conclave.platform.i18n import I18nString
+from conclave.platform.telegram.ui import Button, MenuContext
+from conclave.platform.telegram.callback_data import CallbackData
+from conclave.platform.app.components.telegram.ui.callbacks import (
     Dummy,
     ClearState,
     ChangePageTo,

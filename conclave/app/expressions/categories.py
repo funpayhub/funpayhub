@@ -3,8 +3,8 @@ from __future__ import annotations
 
 __all__ = ['get_categories_manager']
 
-from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.manager.category import ExpressionsCategoryInfo
+from conclave.platform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager.category import ExpressionsCategoryInfo
 
 
 _mgr = ExpressionsManager()

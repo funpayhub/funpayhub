@@ -4,7 +4,7 @@ import time
 from typing import TYPE_CHECKING, Literal
 from datetime import datetime
 
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -13,11 +13,11 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.telegram.callback_data.hash import HashService
-from hubplatform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.callbacks import ManualValueInput
+from conclave.platform.telegram.callback_data.hash import HashService
+from conclave.platform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.callbacks import ManualValueInput
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import StartChatInput, RemoveChatFromCache, SetChatTimestampToNow

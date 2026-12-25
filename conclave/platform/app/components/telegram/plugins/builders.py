@@ -12,8 +12,8 @@ __all__ = [
 from typing import TYPE_CHECKING, Literal
 from html import escape
 
-from hubplatform.i18n import I18nString, Translator
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString, Translator
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -22,21 +22,21 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.plugin.stages import FailedPlugin, VerifiedPlugin
-from hubplatform.plugin.manifest import PluginManifest
-from hubplatform.plugin.exceptions import PluginVerificationError, PluginIdentificationError
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.app.components.telegram.ui.widgets import confirmable_button
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.plugin.stages import FailedPlugin, VerifiedPlugin
+from conclave.platform.plugin.manifest import PluginManifest
+from conclave.platform.plugin.exceptions import PluginVerificationError, PluginIdentificationError
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import confirmable_button
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from . import callbacks as cbs
 from .metas import PluginsListMeta
 
 
 if TYPE_CHECKING:
-    from hubplatform.app import HubPlatformApp
-    from hubplatform.plugin.manager import PluginsManager
+    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.plugin.manager import PluginsManager
 
 
 MAX_DESCRIPTION_LENGTH = 1000

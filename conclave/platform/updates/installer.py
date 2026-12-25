@@ -15,8 +15,8 @@ from collections.abc import Callable, Awaitable
 
 from packaging.version import Version
 
-from hubplatform.updates import exceptions as exc
-from hubplatform.logging.loggers import updates as updates_loggers
+from conclave.platform.updates import exceptions as exc
+from conclave.platform.logging.loggers import updates as updates_loggers
 
 from .types import AppVersionInfo
 from .manager import VersionsManager

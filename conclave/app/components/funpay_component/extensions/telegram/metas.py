@@ -3,7 +3,7 @@ from __future__ import annotations
 
 __all__ = ['FunPayChatMeta']
 
-from hubplatform.telegram.meta import Meta
+from conclave.platform.telegram.meta import Meta
 
 
 class FunPayChatMeta(Meta, identifier='app_fp_chat_meta'):

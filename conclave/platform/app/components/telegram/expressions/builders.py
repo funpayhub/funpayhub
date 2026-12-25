@@ -17,8 +17,8 @@ from collections.abc import Mapping, Sequence
 
 from eventry.asyncio.config import FromContext
 
-from hubplatform.i18n import I18nString, I18nMultiString
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString, I18nMultiString
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,
@@ -26,15 +26,15 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.expressions.docs import ArgDocs, UsageExample
-from hubplatform.app.properties_meta import ParameterNodeMetaKeys
-from hubplatform.expressions.manager import ExpressionEnvelope, ExpressionsManager
-from hubplatform.expressions.manager.category import ExpressionsCategoryNode
-from hubplatform.expressions.manager.situation import SituationNode
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.app.components.telegram.ui.widgets import text_navigation_buttons
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.expressions.docs import ArgDocs, UsageExample
+from conclave.platform.app.properties_meta import ParameterNodeMetaKeys
+from conclave.platform.expressions.manager import ExpressionEnvelope, ExpressionsManager
+from conclave.platform.expressions.manager.category import ExpressionsCategoryNode
+from conclave.platform.expressions.manager.situation import SituationNode
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import text_navigation_buttons
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from .guide import GUIDE_TEXT
 

@@ -12,10 +12,10 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.strategy import FSMStrategy
 from aiogram.fsm.storage.base import BaseStorage, BaseEventIsolation
 
-from hubplatform.telegram.callback_data import parse_callback_data
-from hubplatform.telegram.callback_data.exceptions import CallbackDataUnpackError
-from hubplatform.telegram.callback_data.hash.service import HashService, global_hash_service
-from hubplatform.telegram.callback_data.hash.exceptions import BadHashError
+from conclave.platform.telegram.callback_data import parse_callback_data
+from conclave.platform.telegram.callback_data.exceptions import CallbackDataUnpackError
+from conclave.platform.telegram.callback_data.hash.service import HashService, global_hash_service
+from conclave.platform.telegram.callback_data.hash.exceptions import BadHashError
 
 from .router import Router
 

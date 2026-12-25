@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hubplatform.exceptions import HubPlatformError
+from conclave.platform.exceptions import HubPlatformError
 
 
 class AppError(HubPlatformError):

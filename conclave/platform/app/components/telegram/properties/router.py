@@ -9,11 +9,11 @@ from aiogram.types import (
 from aiogram.fsm.context import FSMContext
 from pyconfigtree.exceptions import PyConfigTreeError
 
-from hubplatform.i18n import Translator
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager
-from hubplatform.logging.loggers import telegram as telegram_logger
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.i18n import Translator
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager
+from conclave.platform.logging.loggers import telegram as telegram_logger
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
 
 from . import states, builders, callbacks as cbs
 

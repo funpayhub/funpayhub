@@ -27,13 +27,13 @@ from dataclasses import field as dataclass_field, dataclass
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
-from hubplatform.telegram.ui.button import Button
-from hubplatform.telegram.callback_data import CallbackData
-from hubplatform.telegram.ui.exceptions import (
+from conclave.platform.telegram.ui.button import Button
+from conclave.platform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.ui.exceptions import (
     KeyboardBlockBuildingError,
     KeyboardBlockModificationError,
 )
-from hubplatform.telegram.callback_data.hash import HashService
+from conclave.platform.telegram.callback_data.hash import HashService
 
 
 _P = ParamSpec('_P', default=...)

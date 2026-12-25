@@ -17,9 +17,9 @@ from pyconfigtree import (
 )
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
-from hubplatform.i18n.base import Translator
-from hubplatform.i18n.types import I18nString
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n.base import Translator
+from conclave.platform.i18n.types import I18nString
+from conclave.platform.telegram.ui import (
     Button,
     Keyboard,
     MenuSpec,
@@ -29,12 +29,12 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.logging.loggers import telegram as telegram_logger
-from hubplatform.app.properties_meta import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
-from hubplatform.app.components.telegram.ui import callbacks as ui_cbs
-from hubplatform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.expressions.builders import open_expressions_list
+from conclave.platform.logging.loggers import telegram as telegram_logger
+from conclave.platform.app.properties_meta import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
+from conclave.platform.app.components.telegram.ui import callbacks as ui_cbs
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs, MenuIDs as UINames
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.expressions.builders import open_expressions_list
 
 from . import callbacks as cbs
 from ..ui.widgets import cancel_button, confirmable_button

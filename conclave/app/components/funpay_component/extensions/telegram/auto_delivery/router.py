@@ -6,12 +6,12 @@ from aiogram.types import (
     Message,
     CallbackQuery as Query,
 )
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from aiogram.fsm.context import FSMContext as FSM
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager
-from hubplatform.goods_source import FileGoodsSource, GoodsSourcesManager
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager
+from conclave.platform.goods_source import FileGoodsSource, GoodsSourcesManager
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from conclave.app.components.funpay_component.properties import FunPayProperties
 

@@ -14,8 +14,8 @@ from typing import TYPE_CHECKING
 
 from packaging.version import Version
 
-from hubplatform.i18n import I18nString
-from hubplatform.exceptions import HubPlatformError
+from conclave.platform.i18n import I18nString
+from conclave.platform.exceptions import HubPlatformError
 
 
 if TYPE_CHECKING:

@@ -12,7 +12,7 @@ from aiogram.types import (
     CallbackQuery,
     TelegramObject,
 )
-from hubplatform.telegram.ui.session.storage.exceptions import MenuSessionNotFoundError
+from conclave.platform.telegram.ui.session.storage.exceptions import MenuSessionNotFoundError
 
 
 if TYPE_CHECKING:

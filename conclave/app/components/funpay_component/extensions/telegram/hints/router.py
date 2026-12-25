@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from aiogram.types import CallbackQuery as Query
-from hubplatform.telegram import Router
+from conclave.platform.telegram import Router
 
 lazy from conclave.app.components.telegram_component import TelegramProperties
 

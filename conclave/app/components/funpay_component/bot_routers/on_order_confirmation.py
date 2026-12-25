@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from funpaybotengine import Router
-from hubplatform.i18n import i
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.i18n import i
+from conclave.platform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import SaleStatusChanged
 
 from conclave.loggers import funpay_component as logger

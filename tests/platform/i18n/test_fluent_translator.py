@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from hubplatform.i18n.types import I18nString
-from hubplatform.i18n.fluent import FluentTranslator
+from conclave.platform.i18n.types import I18nString
+from conclave.platform.i18n.fluent import FluentTranslator
 
 
 def write_translations(

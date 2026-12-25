@@ -29,8 +29,8 @@ from aiogram.types import (
 from aiogram.filters import Filter
 from aiogram.utils.magic_filter import MagicFilter
 
-from hubplatform.telegram.exceptions import TelegramError
-from hubplatform.telegram.compact_encoder import (
+from conclave.platform.telegram.exceptions import TelegramError
+from conclave.platform.telegram.compact_encoder import (
     CompactFormatDecodeError,
     dumps_compact,
     loads_compact,

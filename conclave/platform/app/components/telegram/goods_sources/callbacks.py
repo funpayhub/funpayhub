@@ -10,7 +10,7 @@ __all__ = [
 
 from typing import Literal
 
-from hubplatform.telegram.ui.session_callback_data import SessionCallbackData
+from conclave.platform.telegram.ui.session_callback_data import SessionCallbackData
 
 
 class StartFileSourceCreation(

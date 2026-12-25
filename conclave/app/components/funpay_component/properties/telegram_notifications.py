@@ -5,7 +5,7 @@ __all__ = [
     'FunPayNotificationsCategory',
 ]
 
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 
 from conclave.app.components.telegram_component.properties.telegram_notifications import (
     NotificationsChannel,

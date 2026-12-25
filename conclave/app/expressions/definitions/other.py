@@ -8,10 +8,10 @@ from decimal import Decimal
 from datetime import UTC, datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
-from hubplatform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
-from hubplatform.expressions.traits import TraitsContainer
-from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.definition import expression
+from conclave.platform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
+from conclave.platform.expressions.traits import TraitsContainer
+from conclave.platform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.definition import expression
 
 from .math import _number, _result
 

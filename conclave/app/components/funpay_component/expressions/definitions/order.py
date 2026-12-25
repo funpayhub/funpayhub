@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Literal
 from decimal import Decimal
 
-from hubplatform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
-from hubplatform.expressions.traits import TraitsContainer
-from hubplatform.expressions.manager import ExpressionsManager
-from hubplatform.expressions.definition import ExpressionWithRendererProto, expression
+from conclave.platform.expressions.docs import ArgDocs, UsageExample, ExpressionDocs
+from conclave.platform.expressions.traits import TraitsContainer
+from conclave.platform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.definition import ExpressionWithRendererProto, expression
 
 from ..traits import FunPayGoodsTrait, FunPayOrderTrait
 

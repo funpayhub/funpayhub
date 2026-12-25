@@ -6,7 +6,7 @@ __all__ = ['send_response']
 from collections.abc import AsyncIterator
 
 from funpaybotengine.types import Message
-from hubplatform.expressions.manager import EvaluationResult
+from conclave.platform.expressions.manager import EvaluationResult
 
 lazy from conclave.app.components.funpay_component import FunPayComponent
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from pyconfigtree import BoolParameter
-from hubplatform.i18n import I18nString
-from hubplatform.app.dispatching import Router
+from conclave.platform.i18n import I18nString
+from conclave.platform.app.dispatching import Router
 
 from conclave.loggers import funpay_component as logger
 lazy from conclave.app.components.funpay_component import FunPayComponent

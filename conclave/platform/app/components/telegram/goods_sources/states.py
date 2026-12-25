@@ -9,7 +9,7 @@ __all__ = [
 from typing import Literal
 from dataclasses import dataclass
 
-from hubplatform.telegram.fsm import State
+from conclave.platform.telegram.fsm import State
 
 
 @dataclass

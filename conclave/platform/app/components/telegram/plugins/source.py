@@ -9,13 +9,13 @@ from tempfile import TemporaryFile
 from aiogram import Bot
 from aiogram.types import Document
 
-from hubplatform.plugin.source import (
+from conclave.platform.plugin.source import (
     PluginSource,
     ZipPluginSource,
     TarGzPluginSource,
     ArchivePluginSource,
 )
-from hubplatform.plugin.exceptions import PluginFetchError
+from conclave.platform.plugin.exceptions import PluginFetchError
 
 
 class TelegramPluginSource(PluginSource):

@@ -12,7 +12,7 @@ from pathlib import Path
 from string.templatelib import Template, Interpolation
 from importlib.resources.abc import Traversable
 
-from hubplatform.i18n.types import TranslatableMixin, TranslationResult
+from conclave.platform.i18n.types import TranslatableMixin, TranslationResult
 
 
 type TranslationSource = str | Path | Traversable

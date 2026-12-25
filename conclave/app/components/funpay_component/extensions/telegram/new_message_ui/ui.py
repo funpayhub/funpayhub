@@ -4,9 +4,9 @@ import html
 from typing import TYPE_CHECKING
 
 from pydantic import Field
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from funpaybotengine.types import Message
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,

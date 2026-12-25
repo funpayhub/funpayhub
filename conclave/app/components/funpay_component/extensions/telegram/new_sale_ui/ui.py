@@ -6,7 +6,7 @@ __all__ = ['NewSaleNotificationContext', 'registry']
 from typing import TYPE_CHECKING, Literal
 from html import escape
 
-from hubplatform.telegram.ui import (
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,

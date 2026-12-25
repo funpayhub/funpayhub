@@ -12,7 +12,7 @@ __all__ = [
 import shutil
 import logging
 
-from hubplatform.i18n import Translator
+from conclave.platform.i18n import Translator
 
 from .colors import RGB, ColorDepth
 from .rendering import (

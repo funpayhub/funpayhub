@@ -16,15 +16,15 @@ from aiogram.types import BotCommand
 from pyconfigtree import Properties
 from aiogram.client.session.aiohttp import AiohttpSession
 
-from hubplatform.telegram import Router, Dispatcher
-from hubplatform.telegram.ui import UIManager, UIRegistry, global_ui_manager
-from hubplatform.app.app_component import ComponentExtension, HubPlatformAppComponent
-from hubplatform.telegram.commands import Command, CommandsRegistry, global_commands_registry
-from hubplatform.telegram.callback_data.hash import HashService
+from conclave.platform.telegram import Router, Dispatcher
+from conclave.platform.telegram.ui import UIManager, UIRegistry, global_ui_manager
+from conclave.platform.app.app_component import ComponentExtension, HubPlatformAppComponent
+from conclave.platform.telegram.commands import Command, CommandsRegistry, global_commands_registry
+from conclave.platform.telegram.callback_data.hash import HashService
 
 
 if TYPE_CHECKING:
-    from hubplatform.app import HubPlatformApp
+    from conclave.platform.app import HubPlatformApp
 
 
 class TelegramComponent(HubPlatformAppComponent):

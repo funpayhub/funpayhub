@@ -7,7 +7,7 @@ from typing import Any
 from collections.abc import Sequence, Generator
 
 from pyconfigtree import Properties, ListParameter
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from pyconfigtree.base import T
 from pyconfigtree.source.toml import TOMLSource
 

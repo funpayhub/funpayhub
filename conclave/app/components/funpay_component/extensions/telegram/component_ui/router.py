@@ -7,8 +7,8 @@ from aiogram.types import (
     CallbackQuery as Query,
 )
 from aiogram.filters import Command
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
 
 from conclave.loggers import funpay_component as logger
 

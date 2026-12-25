@@ -12,8 +12,8 @@ from collections.abc import Sequence
 
 from packaging.requirements import Requirement
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginDependenciesInstaller
 from ..exceptions import PluginDependenciesError

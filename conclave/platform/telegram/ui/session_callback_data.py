@@ -14,7 +14,7 @@ from collections.abc import Iterator
 
 from pydantic import Field
 
-from hubplatform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.callback_data import CallbackData
 
 from .menu import SessionRef
 

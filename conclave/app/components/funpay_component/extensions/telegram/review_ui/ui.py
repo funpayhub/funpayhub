@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from html import escape
 
-from hubplatform.i18n import i, im
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import i, im
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -14,8 +14,8 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from funpaybotengine.types.pages import OrderPage
-from hubplatform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from ..metas import FunPayChatMeta
 from ..hints.ui import hint_html

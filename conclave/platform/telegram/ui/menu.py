@@ -19,12 +19,12 @@ from pydantic import Field, BaseModel, JsonValue, ConfigDict, InstanceOf
 from aiogram.types import InlineKeyboardButton, InputRichMessageMedia
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from hubplatform.i18n import Translator, translate
-from hubplatform.telegram.ui.metas import MenuMetas
-from hubplatform.telegram.ui.session import MenuFrame
-from hubplatform.telegram.ui.keyboard import Keyboard, KeyboardBlockSpec
-from hubplatform.telegram.ui.exceptions import ButtonRenderError, KeyboardBlockBuildingError
-from hubplatform.telegram.callback_data.hash import HashService
+from conclave.platform.i18n import Translator, translate
+from conclave.platform.telegram.ui.metas import MenuMetas
+from conclave.platform.telegram.ui.session import MenuFrame
+from conclave.platform.telegram.ui.keyboard import Keyboard, KeyboardBlockSpec
+from conclave.platform.telegram.ui.exceptions import ButtonRenderError, KeyboardBlockBuildingError
+from conclave.platform.telegram.callback_data.hash import HashService
 
 
 @pydantic_dataclass(

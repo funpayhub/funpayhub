@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from funpaybotengine.types import Message
 from funpaybotengine.types.pages import OrderPage
 from funpaybotengine.types.new_api import OrderInfo
-from hubplatform.expressions.traits import Trait
+from conclave.platform.expressions.traits import Trait
 
 
 class FunPayTrait(Trait):

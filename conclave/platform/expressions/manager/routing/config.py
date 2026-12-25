@@ -14,7 +14,7 @@ from typing import Any
 from eventry.asyncio import DispatchingConfig, HandlerManagerConfig
 from eventry.asyncio.dispatching_context import DispatchingContext
 
-from hubplatform.logging.loggers import expressions
+from conclave.platform.logging.loggers import expressions
 
 lazy from ...traits import Trait
 

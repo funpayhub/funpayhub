@@ -11,7 +11,7 @@ from contextlib import suppress
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 
-from hubplatform.telegram.ui import UIManager
+from conclave.platform.telegram.ui import UIManager
 
 
 async def finish_input(

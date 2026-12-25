@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from aiogram.types import CallbackQuery as Query
-from hubplatform.app.app import AppState
-from hubplatform.runtime import ExitCodes
-from hubplatform.telegram import Router
+from conclave.platform.app.app import AppState
+from conclave.platform.runtime import ExitCodes
+from conclave.platform.telegram import Router
 
 from conclave.loggers import telegram_component as logger
 
@@ -13,7 +13,7 @@ from . import callbacks as cbs
 
 
 if TYPE_CHECKING:
-    from hubplatform.app import HubPlatformApp
+    from conclave.platform.app import HubPlatformApp
 
 
 router = Router(name='app:telegram_component:main_menu')

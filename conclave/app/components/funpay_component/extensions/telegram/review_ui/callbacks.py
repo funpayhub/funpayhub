@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from hubplatform.telegram.ui import SessionCallbackData
-from hubplatform.telegram.callback_data import CallbackData
+from conclave.platform.telegram.ui import SessionCallbackData
+from conclave.platform.telegram.callback_data import CallbackData
 
 
 class AskRefund(CallbackData, identifier='app.fp.ask_refund'):

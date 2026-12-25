@@ -11,14 +11,14 @@ from enum import Enum, auto
 from types import MappingProxyType
 
 from funpaybotengine import Bot, Router, Dispatcher
-from hubplatform.app import HubPlatformApp
-from hubplatform.i18n import i
+from conclave.platform.app import HubPlatformApp
+from conclave.platform.i18n import i
 from funpaybotengine.runner import RunnerConfig
-from hubplatform.app.context import AppContext
+from conclave.platform.app.context import AppContext
 from funpaybotengine.exceptions import BotUnauthenticatedError
 from funpaybotengine.types.pages import ProfilePage
-from hubplatform.app.dispatching import Dispatcher as ComponentDispatcher
-from hubplatform.app.app_component import HubPlatformAppComponent
+from conclave.platform.app.dispatching import Dispatcher as ComponentDispatcher
+from conclave.platform.app.app_component import HubPlatformAppComponent
 
 from conclave.loggers import funpay_component as logger
 

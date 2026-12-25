@@ -11,9 +11,9 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from packaging.version import Version
 
-from hubplatform.core import convert_exceptions
-from hubplatform.i18n import I18nString
-from hubplatform.updates import exceptions as exc
+from conclave.platform.core import convert_exceptions
+from conclave.platform.i18n import I18nString
+from conclave.platform.updates import exceptions as exc
 
 from .base import VersionsManager
 from ..types import AppVersionInfo

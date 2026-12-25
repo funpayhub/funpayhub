@@ -12,8 +12,8 @@ __all__ = [
     'DuplicateMetaError',
 ]
 
-from hubplatform.exceptions import HubPlatformError
-from hubplatform.telegram.meta import MetaError
+from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.telegram.meta import MetaError
 
 
 class TelegramUIError(HubPlatformError): ...

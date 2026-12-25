@@ -6,9 +6,9 @@ __all__ = ['router']
 from typing import TYPE_CHECKING
 
 from funpaybotengine import Router
-from hubplatform.i18n import i
-from hubplatform.goods_source import GoodsSourcesManager
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.i18n import i
+from conclave.platform.goods_source import GoodsSourcesManager
+from conclave.platform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import NewSale
 
 from conclave.loggers import funpay_component as logger

@@ -13,8 +13,8 @@ from pydantic import TypeAdapter
 from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist_filename
 from packaging.version import Version
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginRelease, PluginRepository
 from ..source import PluginSource, UrlPluginSource

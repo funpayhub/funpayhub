@@ -5,9 +5,9 @@ import html
 import random
 from typing import TYPE_CHECKING
 
-from hubplatform.i18n import I18nString
-from hubplatform.runtime import ExitCodes
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString
+from conclave.platform.runtime import ExitCodes
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -16,11 +16,11 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
-from hubplatform.app.components.telegram.ui.widgets import confirmable_button
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import confirmable_button
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from .callbacks import StopApp
 from ..updates_ui import CheckForUpdates
@@ -31,8 +31,8 @@ from ..notifications_ui.menu_ids import NotificationsUIMenuIDs
 
 if TYPE_CHECKING:
     from aiogram import Bot
-    from hubplatform.app import HubPlatformApp
-    from hubplatform.telegram.callback_data.hash import HashService
+    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.telegram.callback_data.hash import HashService
 
 
 APP_NAME = 'Conclave'

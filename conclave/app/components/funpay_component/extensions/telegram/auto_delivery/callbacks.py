@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hubplatform.telegram.ui import SessionCallbackData
+from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class DeleteAutoDeliveryRule(SessionCallbackData, identifier='delete_ad_rule'):

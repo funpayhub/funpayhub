@@ -13,7 +13,7 @@ __all__ = [
 ]
 
 
-from hubplatform.telegram.exceptions import TelegramError
+from conclave.platform.telegram.exceptions import TelegramError
 
 
 class CallbackDataError(TelegramError): ...

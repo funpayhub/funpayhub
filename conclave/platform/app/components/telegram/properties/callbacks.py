@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from hubplatform.telegram.ui.session_callback_data import (
+from conclave.platform.telegram.ui.session_callback_data import (
     SessionCallbackData,
     session_id_from_context,
 )

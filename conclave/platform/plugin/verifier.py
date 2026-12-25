@@ -12,8 +12,8 @@ from collections.abc import Iterator, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .stages import VerifiedPlugin, IdentifiedPlugin
 from .exceptions import PluginVerificationError

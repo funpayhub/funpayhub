@@ -4,7 +4,7 @@ from contextlib import suppress
 
 from aiogram import Bot
 from aiogram.exceptions import AiogramError
-from hubplatform.telegram import Router
+from conclave.platform.telegram import Router
 
 
 router = Router(name='app:telegram_bot_description')

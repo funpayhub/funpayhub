@@ -19,9 +19,9 @@ from collections.abc import Mapping, Iterable, Sequence
 
 from packaging.requirements import Requirement
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
-from hubplatform.updates.releases import replace_with_retry
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.updates.releases import replace_with_retry
 
 from ..stages import IdentifiedPlugin
 from ..exceptions import (

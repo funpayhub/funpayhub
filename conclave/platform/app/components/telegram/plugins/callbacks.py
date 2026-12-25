@@ -12,7 +12,7 @@ __all__ = [
     'InstallRelease',
 ]
 
-from hubplatform.telegram.ui.session_callback_data import SessionCallbackData
+from conclave.platform.telegram.ui.session_callback_data import SessionCallbackData
 
 
 class OpenPlugin(SessionCallbackData, identifier='hubplatform.plugins.open_plugin'):

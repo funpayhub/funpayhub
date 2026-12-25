@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from hubplatform.i18n import I18nString
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuContext,
@@ -12,10 +12,10 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from hubplatform.app.components.telegram.menu_ids import PropertiesMenuIDs
-from hubplatform.app.components.telegram.ui.widgets import cancel_button
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.app.components.telegram.menu_ids import PropertiesMenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import cancel_button
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import AddCommand

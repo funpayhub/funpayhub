@@ -18,15 +18,15 @@ import logging
 from typing import Any
 
 from pyconfigtree import MutableParameter
-from hubplatform.app import HubPlatformApp
-from hubplatform.i18n import global_translator
-from hubplatform.runtime import ExitCodes, LauncherEnvironment
-from hubplatform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
-from hubplatform.goods_source import FileGoodsSource, GoodsSourcesManager, global_sources_manager
-from hubplatform.logging.setup import setup_logging
-from hubplatform.app.dispatching import ParameterValueChangedEvent
+from conclave.platform.app import HubPlatformApp
+from conclave.platform.i18n import global_translator
+from conclave.platform.runtime import ExitCodes, LauncherEnvironment
+from conclave.platform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
+from conclave.platform.goods_source import FileGoodsSource, GoodsSourcesManager, global_sources_manager
+from conclave.platform.logging.setup import setup_logging
+from conclave.platform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
-from hubplatform.plugin.exceptions import PluginError
+from conclave.platform.plugin.exceptions import PluginError
 
 from conclave.loggers import app as logger
 from conclave.app.properties import FunPayHubProperties

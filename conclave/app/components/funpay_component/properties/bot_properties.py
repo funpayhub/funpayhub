@@ -4,7 +4,7 @@ from __future__ import annotations
 __all__ = ['FunPayBotProperties']
 
 from pyconfigtree import Properties, FloatParameter, StringParameter
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 
 
 # from .validators import proxy_validator

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from hubplatform.i18n import I18nString
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString
+from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
     MenuBuildContext,
@@ -9,11 +9,11 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from hubplatform.goods_source import GoodsSourcesManager
-from hubplatform.app.components.telegram.menu_ids import MenuIDs
-from hubplatform.app.components.telegram.ui.widgets import cancel_button
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.platform.goods_source import GoodsSourcesManager
+from conclave.platform.app.components.telegram.menu_ids import MenuIDs
+from conclave.platform.app.components.telegram.ui.widgets import cancel_button
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
 
 from conclave.app.components.funpay_component.properties import FunPayProperties
 

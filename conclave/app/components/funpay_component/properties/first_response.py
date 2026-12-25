@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from pyconfigtree import Properties, IntParameter, StringParameter
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
-from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
+from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
 

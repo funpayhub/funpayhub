@@ -12,7 +12,7 @@ from random import randbytes
 from asyncio import Lock
 from contextlib import asynccontextmanager
 
-from hubplatform.telegram.ui.session.types import MenuFrame, MenuSession
+from conclave.platform.telegram.ui.session.types import MenuFrame, MenuSession
 
 from .base import MenuSessionStorage
 from .exceptions import (

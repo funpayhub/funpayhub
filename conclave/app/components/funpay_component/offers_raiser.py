@@ -11,7 +11,7 @@ from contextlib import suppress
 from collections.abc import Mapping
 
 from funpaybotengine import Bot
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 from funpaybotengine.types import Category, RaiseOffersResponse
 from funpaybotengine.types.enums import SubcategoryType
 from funpaybotengine.types.pages import ProfilePage

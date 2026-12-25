@@ -4,7 +4,7 @@ from dataclasses import replace
 from collections.abc import Iterator, Sequence
 
 import pytest
-from hubplatform.expressions.manager.category import (
+from conclave.platform.expressions.manager.category import (
     ExpressionsCategoryInfo,
     ExpressionsCategoryNode,
 )

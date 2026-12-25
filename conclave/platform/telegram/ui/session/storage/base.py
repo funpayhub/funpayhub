@@ -9,7 +9,7 @@ __all__ = [
 from abc import ABC, abstractmethod
 from contextlib import AbstractAsyncContextManager
 
-from hubplatform.telegram.ui.session.types import MenuFrame, MenuSession
+from conclave.platform.telegram.ui.session.types import MenuFrame, MenuSession
 
 
 class MenuSessionStorage(ABC):

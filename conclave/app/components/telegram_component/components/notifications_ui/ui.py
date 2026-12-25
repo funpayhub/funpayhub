@@ -5,8 +5,8 @@ __all__ = [
     'registry',
 ]
 
-from hubplatform.i18n import I18nString
-from hubplatform.telegram.ui import (
+from conclave.platform.i18n import I18nString
+from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
     UIRegistry,
@@ -15,8 +15,8 @@ from hubplatform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
-from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
+from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from conclave.app.components.telegram_component.properties import TelegramProperties
 

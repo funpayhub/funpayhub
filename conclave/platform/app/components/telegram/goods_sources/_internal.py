@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from collections.abc import Sequence
 
-from hubplatform.goods_source import (
+from conclave.platform.goods_source import (
     GoodsSource,
 )
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from collections.abc import Sequence
 
-from hubplatform.exceptions import HubPlatformError
+from conclave.platform.exceptions import HubPlatformError
 
 
 if TYPE_CHECKING:

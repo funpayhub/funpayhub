@@ -29,7 +29,7 @@ from pathlib import Path
 from itertools import groupby
 from collections.abc import Mapping, Sequence
 
-from hubplatform.i18n import Translator, TranslatableMixin
+from conclave.platform.i18n import Translator, TranslatableMixin
 
 from .colors import RGB, ColorDepth, ColorMapper
 

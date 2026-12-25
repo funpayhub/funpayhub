@@ -6,7 +6,7 @@ __all__ = ['get_app_expressions_manager']
 from typing import Any
 from collections.abc import Mapping
 
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from .categories import get_categories_manager
 from .definitions import get_definitions_manager

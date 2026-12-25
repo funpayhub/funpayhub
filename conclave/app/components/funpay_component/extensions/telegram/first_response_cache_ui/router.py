@@ -9,10 +9,10 @@ from aiogram.types import (
 )
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
-from hubplatform.telegram import Router
-from hubplatform.telegram.ui import UIManager, MenuContext
-from hubplatform.telegram.ui.session import MenuFrame
-from hubplatform.app.components.telegram.utils import abort_input, finish_input
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
+from conclave.platform.telegram.ui.session import MenuFrame
+from conclave.platform.app.components.telegram.utils import abort_input, finish_input
 
 from . import (
     states,

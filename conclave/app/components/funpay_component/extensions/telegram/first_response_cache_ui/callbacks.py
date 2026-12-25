@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from hubplatform.telegram.ui import SessionCallbackData
+from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class SetChatTimestampToNow(SessionCallbackData, identifier='app.fp.frc.set_now'):

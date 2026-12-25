@@ -17,10 +17,10 @@ from collections.abc import Mapping, Sequence
 
 from packaging.utils import canonicalize_name, is_normalized_name
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
-from hubplatform.updates.releases import replace_with_retry
-lazy from hubplatform.app import HubPlatformApp
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.updates.releases import replace_with_retry
+lazy from conclave.platform.app import HubPlatformApp
 from .repository import PluginRepositoriesManager
 
 from .utils import run_in_thread

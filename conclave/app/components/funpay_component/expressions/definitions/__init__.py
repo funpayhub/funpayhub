@@ -3,7 +3,7 @@ from __future__ import annotations
 
 __all__ = ['get_definitions_manager']
 
-from hubplatform.expressions.manager import ExpressionsManager
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from .order import _mgr as order_manager
 from .review import _mgr as review_manager

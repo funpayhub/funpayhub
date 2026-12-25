@@ -6,7 +6,7 @@ __all__ = [
 ]
 
 from pyconfigtree import Properties, BoolParameter
-from hubplatform.i18n import I18nString
+from conclave.platform.i18n import I18nString
 
 
 class TelegramHintsProperties(Properties):

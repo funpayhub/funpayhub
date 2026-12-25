@@ -12,8 +12,8 @@ __all__ = [
 from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
-from hubplatform.i18n import I18nString
-from hubplatform.app.properties_meta import PropertiesNodeMetaKeys
+from conclave.platform.i18n import I18nString
+from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
 

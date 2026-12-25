@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from pyconfigtree import ListParameter, MutableParameter
 
-from hubplatform.telegram.fsm import State
+from conclave.platform.telegram.fsm import State
 
 
 @dataclass

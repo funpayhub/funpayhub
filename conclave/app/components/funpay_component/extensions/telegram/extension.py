@@ -6,8 +6,8 @@ __all__ = ['make_telegram_extension']
 from typing import TYPE_CHECKING
 from functools import partial
 
-from hubplatform.telegram.commands import Command
-from hubplatform.app.components.telegram.component import TelegramComponentExtension
+from conclave.platform.telegram.commands import Command
+from conclave.platform.app.components.telegram.component import TelegramComponentExtension
 
 from conclave.app.components.telegram_component import TelegramComponent
 from conclave.app.components.funpay_component.properties.telegram_notifications import (

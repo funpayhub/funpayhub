@@ -13,9 +13,9 @@ from typing import IO, Final
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePosixPath
 
-from hubplatform.i18n import I18nString
-from hubplatform.logging.loggers import plugin as plugin_loggers
-from hubplatform.updates.releases import replace_with_retry
+from conclave.platform.i18n import I18nString
+from conclave.platform.logging.loggers import plugin as plugin_loggers
+from conclave.platform.updates.releases import replace_with_retry
 
 from .base import PluginSource
 from ..utils import run_in_thread
