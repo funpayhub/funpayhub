@@ -3,7 +3,9 @@ from __future__ import annotations
 
 __all__ = [
     'PluginMenuContext',
-    'UnofficialPluginMenuContext',
+    'ConfirmInstallationMenuContext',
+    'RepositoryMenuContext',
+    'RepositoryPluginMenuContext',
     'plugins_ui_registry',
 ]
 
@@ -21,9 +23,11 @@ from hubplatform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from hubplatform.plugin.stages import FailedPlugin, VerifiedPlugin
+from hubplatform.plugin.manifest import PluginManifest
 from hubplatform.plugin.exceptions import PluginVerificationError, PluginIdentificationError
 from hubplatform.app.components.telegram.menu_ids import MenuIDs
 from hubplatform.app.components.telegram.ui.widgets import confirmable_button
+from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
 from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
 
 from . import callbacks as cbs
@@ -54,17 +58,47 @@ class PluginMenuContext(MenuContext):
     path: str
 
 
-class UnofficialPluginMenuContext(MenuContext):
-    """Context of the warning about an unofficial plugin.
+class ConfirmInstallationMenuContext(MenuContext):
+    """Context of the question about the installation of a prepared plugin.
 
     :param plugin_name: Name of the plugin.
+    :param version: Version of the prepared plugin.
     :param path: Path to the prepared plugin.
-    :param return_session_id: Session with the plugins list, or ``None`` if there is none.
+    :param trusted: ``False`` if the menu must show a warning about an unofficial plugin.
+    :param installed_version: Version to replace, or ``None`` if there is nothing to replace.
+    :param return_session_id: Session with the previous menu, or ``None`` if there is none.
     """
 
     plugin_name: str
+    version: str
     path: str
+    trusted: bool
+    installed_version: str | None
     return_session_id: str | None
+
+
+class RepositoryMenuContext(MenuContext):
+    """Context of the list of plugins from a repository.
+
+    :param repository_id: Repository ID.
+    :param plugins: Names of the plugins by package names.
+    """
+
+    repository_id: str
+    plugins: dict[str, str]
+
+
+class RepositoryPluginMenuContext(MenuContext):
+    """Context of the menu of a plugin from a repository.
+
+    :param repository_id: Repository ID.
+    :param manifest: Manifest of the newest version.
+    :param versions: Available versions, the newest version first.
+    """
+
+    repository_id: str
+    manifest: PluginManifest
+    versions: tuple[str, ...]
 
 
 def _is_running(manager: PluginsManager, plugin: VerifiedPlugin | FailedPlugin) -> bool:
@@ -96,6 +130,59 @@ def _plugin_button(
     )
 
 
+def _description(manifest: PluginManifest, translator: Translator) -> str:
+    """Return the quote with the description of a plugin."""
+    description = manifest.description.strip()
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        description = f'{description[:MAX_DESCRIPTION_LENGTH].rstrip()}...'
+    if description:
+        description = escape(description).replace('\n', '<br/>')
+    else:
+        text = translator.translate('telegram-ui-plugins-plugin-no_description')
+        description = f'<i>{text}</i>'
+    return f'<blockquote>{description}</blockquote>'
+
+
+def _table_rows(rows: list[tuple[str, str]], translator: Translator) -> str:
+    """Return table rows from pairs of a text ID and a value."""
+    return ''.join(
+        f'<tr><td>{translator.translate(f"telegram-ui-plugins-plugin-{k}")}</td><td>{v}</td></tr>'
+        for k, v in rows
+    )
+
+
+def _details(
+    manifest: PluginManifest, translator: Translator, error: Exception | None = None
+) -> str:
+    """Return the folded block with technical data of a plugin."""
+    tr = translator.translate
+    rows = [
+        ('package', f'<code>{escape(manifest.package)}</code>'),
+        ('app_version', f'<code>{escape(str(manifest.app_version)) or "—"}</code>'),
+    ]
+    if error is not None:
+        rows.append(('error', escape(str(error)[:MAX_ERROR_LENGTH])))
+
+    # A link can contain a password or a token, so the menu does not show it.
+    requirements = [
+        f'<code>{escape((str(i) if i.url is None else i.name)[:MAX_REQUIREMENT_LENGTH])}</code>'
+        f'{"" if i.url is None else f" ({tr('telegram-ui-plugins-plugin-from_link')})"}'
+        for i in manifest.dependencies[:MAX_REQUIREMENTS]
+    ]
+    if not requirements:
+        requirements.append(tr('telegram-ui-plugins-plugin-no_requirements'))
+    elif len(manifest.dependencies) > MAX_REQUIREMENTS:
+        hidden = len(manifest.dependencies) - MAX_REQUIREMENTS
+        requirements.append(f'{tr("telegram-ui-plugins-plugin-more_requirements")}: {hidden}')
+    requirements_rows = ''.join(f'<tr><td colspan="2">{i}</td></tr>' for i in requirements)
+    return (
+        f'<details><summary>{tr("telegram-ui-plugins-plugin-details")}</summary>'
+        f'<table bordered compact>{_table_rows(rows, translator)}'
+        f'<tr><th colspan="2">{tr("telegram-ui-plugins-plugin-requirements")}</th></tr>'
+        f'{requirements_rows}</table></details>'
+    )
+
+
 @plugins_ui_registry.add_menu_builder(
     menu_id=MenuIDs.plugins.plugins_list_menu,
     context_type=MenuContext,
@@ -119,6 +206,14 @@ async def build_plugins_list_menu(
         for index, duplicate in enumerate(duplicates.get(package, ())):
             menu.main_keyboard.append(_plugin_button(manager, duplicate, index))
 
+    menu.footer_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='hubplatform.plugins.open_repositories_list',
+            text=translator.translate('telegram-ui-plugins-repositories-open'),
+            callback_data=OpenMenu(menu_id=MenuIDs.plugins.repositories_list_menu, context={}),
+            style='success',
+        )
+    )
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
 
 
@@ -166,60 +261,22 @@ async def build_plugin_menu(
     else:
         status = 'starting'
 
-    description = manifest.description.strip()
-    if len(description) > MAX_DESCRIPTION_LENGTH:
-        description = f'{description[:MAX_DESCRIPTION_LENGTH].rstrip()}...'
-    if description:
-        description = escape(description).replace('\n', '<br/>')
-    else:
-        description = f'<i>{tr("telegram-ui-plugins-plugin-no_description")}</i>'
-
+    error = plugin.error if isinstance(plugin, FailedPlugin) else None
     rows = [('version', escape(str(manifest.version)))]
     if isinstance(plugin, VerifiedPlugin):
         source = 'official' if plugin.trusted else 'unofficial'
         rows.append(('source', tr(f'telegram-ui-plugins-plugin-{source}')))
     rows.append(('folder', f'<code>{escape(str(plugin.path.absolute()))}</code>'))
 
-    details = [
-        ('package', f'<code>{escape(package)}</code>'),
-        ('app_version', f'<code>{escape(str(manifest.app_version)) or "—"}</code>'),
-    ]
-    if isinstance(plugin, FailedPlugin):
-        details.append(('error', escape(str(plugin.error)[:MAX_ERROR_LENGTH])))
-
-    table, details_table = (
-        ''.join(
-            f'<tr><td>{tr(f"telegram-ui-plugins-plugin-{k}")}</td><td>{v}</td></tr>' for k, v in i
-        )
-        for i in (rows, details)
-    )
-
-    # A link can contain a password or a token, so the menu does not show it.
-    requirements = [
-        f'<code>{escape((str(i) if i.url is None else i.name)[:MAX_REQUIREMENT_LENGTH])}</code>'
-        f'{"" if i.url is None else f" ({tr('telegram-ui-plugins-plugin-from_link')})"}'
-        for i in manifest.dependencies[:MAX_REQUIREMENTS]
-    ]
-    if not requirements:
-        requirements.append(tr('telegram-ui-plugins-plugin-no_requirements'))
-    elif len(manifest.dependencies) > MAX_REQUIREMENTS:
-        hidden = len(manifest.dependencies) - MAX_REQUIREMENTS
-        requirements.append(f'{tr("telegram-ui-plugins-plugin-more_requirements")}: {hidden}')
-    details_table += (
-        f'<tr><th colspan="2">{tr("telegram-ui-plugins-plugin-requirements")}</th></tr>'
-        + ''.join(f'<tr><td colspan="2">{i}</td></tr>' for i in requirements)
-    )
-
     menu.header_text = f'<h2>🧩 {escape(manifest.name)}</h2>'
     menu.body_text = (
-        f'<blockquote>{description}</blockquote>{tr(f"telegram-ui-plugins-status-{status}")}'
+        f'{_description(manifest, translator)}{tr(f"telegram-ui-plugins-status-{status}")}'
     )
     if isinstance(plugin, FailedPlugin) and plugin is original and disabled:
         menu.body_text += tr('telegram-ui-plugins-status-also_disabled')
     menu.body_text += (
-        f'<table bordered compact>{table}</table>'
-        f'<details><summary>{tr("telegram-ui-plugins-plugin-details")}</summary>'
-        f'<table bordered compact>{details_table}</table></details>'
+        f'<table bordered compact>{_table_rows(rows, translator)}</table>'
+        f'{_details(manifest, translator, error)}'
     )
 
     # The manager enables and disables the original plugin, not its copies.
@@ -248,29 +305,44 @@ async def build_plugin_menu(
 
 
 @plugins_ui_registry.add_menu_builder(
-    menu_id=MenuIDs.plugins.unofficial_plugin_menu,
-    context_type=UnofficialPluginMenuContext,
+    menu_id=MenuIDs.plugins.confirm_installation_menu,
+    context_type=ConfirmInstallationMenuContext,
 )
-async def build_unofficial_plugin_menu(
-    ctx: MenuBuildContext[UnofficialPluginMenuContext], translator: Translator
+async def build_confirm_installation_menu(
+    ctx: MenuBuildContext[ConfirmInstallationMenuContext], translator: Translator
 ) -> MenuSpec:
+    tr = translator.translate
+    overwrite = ctx.context.installed_version is not None
+    kind = 'overwrite' if ctx.context.trusted else 'warning'
+
     menu = MenuSpec()
-    menu.header_text = f'<h2>{translator.translate("telegram-ui-plugins-warning-title")}</h2>'
+    menu.header_text = f'<h2>{tr(f"telegram-ui-plugins-{kind}-title")}</h2>'
     menu.body_text = (
-        f'<p>{translator.translate("telegram-ui-plugins-warning-plugin")}: '
+        f'<p>{tr("telegram-ui-plugins-plugin-title")}: '
         f'<b>{escape(ctx.context.plugin_name)}</b></p>'
-        f'{translator.translate("telegram-ui-plugins-warning-description")}'
     )
+    if ctx.context.installed_version is not None:
+        menu.body_text += (
+            f'<p>{tr("telegram-ui-plugins-overwrite-installed_version")}: '
+            f'<b>{escape(ctx.context.installed_version)}</b><br/>'
+            f'{tr("telegram-ui-plugins-overwrite-new_version")}: '
+            f'<b>{escape(ctx.context.version)}</b></p>'
+            f'{tr("telegram-ui-plugins-overwrite-description")}'
+        )
+    if not ctx.context.trusted:
+        menu.body_text += tr('telegram-ui-plugins-warning-description')
+
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='hubplatform.plugins.unofficial_plugin_actions',
+            block_id='hubplatform.plugins.confirm_installation_actions',
             block=[
                 Button(
                     button_id='install',
-                    text=translator.translate('telegram-ui-plugins-warning-install'),
+                    text=tr(f'telegram-ui-plugins-{kind}-install'),
                     callback_data=cbs.InstallPreparedPlugin(
                         path=ctx.context.path,
                         return_session_id=ctx.context.return_session_id,
+                        overwrite=overwrite,
                     ),
                     style='danger',
                 ),
@@ -286,3 +358,93 @@ async def build_unofficial_plugin_menu(
         )
     )
     return menu
+
+
+@plugins_ui_registry.add_menu_builder(
+    menu_id=MenuIDs.plugins.repositories_list_menu,
+    context_type=MenuContext,
+)
+async def build_repositories_list_menu(
+    ctx: MenuBuildContext[MenuContext], app: HubPlatformApp, translator: Translator
+) -> MenuBuildingSpec:
+    repositories = app.plugin_manager.repositories_manager.repositories
+    text_id = 'description' if repositories else 'empty'
+
+    menu = MenuSpec()
+    menu.header_text = f'<h2>{translator.translate("telegram-ui-plugins-repositories-title")}</h2>'
+    menu.body_text = (
+        f'<p>{translator.translate(f"telegram-ui-plugins-repositories-{text_id}")}</p>'
+    )
+    for id, repository in repositories.items():
+        menu.main_keyboard.append(
+            KeyboardBlockSpec.callback_button(
+                block_id=f'hubplatform.plugins.open_repository.{id}',
+                text=escape(repository.name),
+                callback_data=cbs.OpenRepository(repository_id=id),
+            )
+        )
+    return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
+
+
+@plugins_ui_registry.add_menu_builder(
+    menu_id=MenuIDs.plugins.repository_menu,
+    context_type=RepositoryMenuContext,
+)
+async def build_repository_menu(
+    ctx: MenuBuildContext[RepositoryMenuContext], app: HubPlatformApp, translator: Translator
+) -> MenuBuildingSpec:
+    manager = app.plugin_manager
+    repository_id = ctx.context.repository_id
+    repository = manager.repositories_manager.repositories.get(repository_id)
+    name = repository.name if repository is not None else repository_id
+    text_id = 'description' if ctx.context.plugins else 'empty'
+
+    menu = MenuSpec()
+    menu.header_text = f'<h2>🗂 {escape(name)}</h2>'
+    menu.body_text = f'<p>{translator.translate(f"telegram-ui-plugins-repository-{text_id}")}</p>'
+    for package, plugin_name in ctx.context.plugins.items():
+        installed = package in manager.plugins or package in manager.duplicates
+        menu.main_keyboard.append(
+            KeyboardBlockSpec.callback_button(
+                block_id=f'hubplatform.plugins.open_repository_plugin.{package}',
+                text=f'{"🔽 " if installed else ""}{escape(plugin_name)}',
+                callback_data=cbs.OpenRepositoryPlugin(
+                    repository_id=repository_id, package_name=package
+                ),
+            )
+        )
+    return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
+
+
+@plugins_ui_registry.add_menu_builder(
+    menu_id=MenuIDs.plugins.repository_plugin_menu,
+    context_type=RepositoryPluginMenuContext,
+)
+async def build_repository_plugin_menu(
+    ctx: MenuBuildContext[RepositoryPluginMenuContext], translator: Translator
+) -> MenuBuildingSpec:
+    manifest = ctx.context.manifest
+    rows = [('last_version', escape(str(manifest.version)))]
+    text_id = 'choose_version' if ctx.context.versions else 'no_versions'
+
+    menu = MenuSpec()
+    menu.header_text = f'<h2>🧩 {escape(manifest.name)}</h2>'
+    menu.body_text = (
+        f'{_description(manifest, translator)}'
+        f'<table bordered compact>{_table_rows(rows, translator)}</table>'
+        f'{_details(manifest, translator)}'
+        f'<p>{translator.translate(f"telegram-ui-plugins-repository-{text_id}")}</p>'
+    )
+    for version in ctx.context.versions:
+        menu.main_keyboard.append(
+            KeyboardBlockSpec.callback_button(
+                block_id=f'hubplatform.plugins.install_release.{version}',
+                text=f'📥 {escape(version)}',
+                callback_data=cbs.InstallRelease(
+                    repository_id=ctx.context.repository_id,
+                    package_name=manifest.package,
+                    version=version,
+                ),
+            )
+        )
+    return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())

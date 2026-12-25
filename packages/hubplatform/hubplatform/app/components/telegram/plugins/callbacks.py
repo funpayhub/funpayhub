@@ -7,6 +7,9 @@ __all__ = [
     'DeletePlugin',
     'InstallPreparedPlugin',
     'DiscardPreparedPlugin',
+    'OpenRepository',
+    'OpenRepositoryPlugin',
+    'InstallRelease',
 ]
 
 from hubplatform.telegram.ui.session_callback_data import SessionCallbackData
@@ -43,24 +46,49 @@ class DeletePlugin(SessionCallbackData, identifier='hubplatform.plugins.delete_p
 class InstallPreparedPlugin(
     SessionCallbackData, identifier='hubplatform.plugins.install_prepared_plugin'
 ):
-    """Installs the plugin from the warning menu.
+    """Installs the plugin from the confirmation menu.
 
     :param path: Path to the prepared plugin.
-    :param return_session_id: Session with the plugins list, or ``None`` if there is none.
+    :param return_session_id: Session with the previous menu, or ``None`` if there is none.
+    :param overwrite: Replace the installed plugin.
     """
 
     path: str
     return_session_id: str | None
+    overwrite: bool = False
 
 
 class DiscardPreparedPlugin(
     SessionCallbackData, identifier='hubplatform.plugins.discard_prepared_plugin'
 ):
-    """Cancels the installation of the plugin from the warning menu.
+    """Cancels the installation of the plugin from the confirmation menu.
 
     :param path: Path to the prepared plugin.
-    :param return_session_id: Session with the plugins list, or ``None`` if there is none.
+    :param return_session_id: Session with the previous menu, or ``None`` if there is none.
     """
 
     path: str
     return_session_id: str | None
+
+
+class OpenRepository(SessionCallbackData, identifier='hubplatform.plugins.open_repository'):
+    """Opens the list of plugins from a repository."""
+
+    repository_id: str
+
+
+class OpenRepositoryPlugin(
+    SessionCallbackData, identifier='hubplatform.plugins.open_repository_plugin'
+):
+    """Opens the menu of a plugin from a repository."""
+
+    repository_id: str
+    package_name: str
+
+
+class InstallRelease(SessionCallbackData, identifier='hubplatform.plugins.install_release'):
+    """Downloads and installs one version of a plugin from a repository."""
+
+    repository_id: str
+    package_name: str
+    version: str

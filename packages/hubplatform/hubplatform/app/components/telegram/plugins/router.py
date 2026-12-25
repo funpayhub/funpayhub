@@ -3,21 +3,21 @@ from __future__ import annotations
 
 __all__ = ['plugins_router']
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING
+from asyncio import gather
 from contextlib import suppress
 
 from aiogram.types import Message, CallbackQuery as Query
-from aiogram.filters import Filter
 
 from hubplatform.i18n import Translator
 from hubplatform.telegram import Router
 from hubplatform.telegram.ui import UIManager, MenuContext
 from hubplatform.plugin.source import PluginSource, UrlPluginSource
-from hubplatform.telegram.meta import MetaDecodeError
 from hubplatform.logging.loggers import telegram as telegram_loggers
 from hubplatform.plugin.exceptions import (
     PluginError,
     PluginFetchError,
+    PluginRepositoryError,
     PluginInstallationError,
     PluginNotInstalledError,
     PluginVerificationError,
@@ -61,13 +61,13 @@ def _error_text_id(error: Exception) -> str:
             return 'telegram-ui-plugins-error-unknown'
 
 
-async def _install(manager: PluginsManager, path: Path | str) -> str:
+async def _install(manager: PluginsManager, path: Path | str, overwrite: bool = False) -> str:
     """Install a prepared plugin and return the ID of the result text.
 
     :raises PreparedPluginNotFoundError: If there is no prepared plugin at this path.
     """
     try:
-        await manager.install_prepared(path)
+        plugin = await manager.install_prepared(path, overwrite=overwrite)
     except PreparedPluginNotFoundError:
         raise
     except (PluginError, OSError) as e:
@@ -75,19 +75,74 @@ async def _install(manager: PluginsManager, path: Path | str) -> str:
         with suppress(PreparedPluginNotFoundError):
             await manager.discard_prepared(path)
         return _error_text_id(e)
+    if manager.is_disabled(plugin.manifest.package):
+        return 'telegram-ui-plugins-installed_disabled'
     return 'telegram-ui-plugins-installed'
 
 
-async def _open_list(
+async def _open_previous_menu(
     ui_manager: UIManager, session_id: str | None, environment: Message | Query
 ) -> None:
-    """Send the plugins list again. If its session is gone, send a new list."""
+    """Send the menu of the session again. If the session is gone, send the plugins list."""
     if session_id is not None:
         with suppress(MenuSessionNotFoundError):
             await ui_manager.clone_session(session_id, environment=environment)
             return
     await ui_manager.open_menu(
         menu_id=MenuIDs.plugins.plugins_list_menu, context=MenuContext(), environment=environment
+    )
+
+
+async def _add_from_source(
+    source: PluginSource,
+    environment: Message | Query,
+    return_session_id: str | None,
+    manager: PluginsManager,
+    ui_manager: UIManager,
+    translator: Translator,
+    from_repository: bool = False,
+) -> None:
+    """Prepare a plugin, then install it or ask the user first.
+
+    :param from_repository: The user chose the plugin in a repository.
+        If the plugin is already installed, the user can replace it.
+    """
+    m = environment.message if isinstance(environment, Query) else environment
+    if m is None:
+        return
+
+    status = await m.answer(translator.translate('telegram-ui-plugins-preparing'))
+    try:
+        plugin = await manager.prepare(source)
+    except (PluginError, OSError) as e:
+        telegram_loggers.ui.warning('Unable to prepare a plugin.', exc_info=True)
+        text_id = _error_text_id(e)
+        if from_repository and isinstance(e, PluginFetchError):
+            text_id = 'telegram-ui-plugins-repository-unable_to_download'
+        await m.answer(translator.translate(text_id))
+        return
+    finally:
+        with suppress(Exception):
+            await status.delete()
+
+    installed = manager.plugins.get(plugin.manifest.package) if from_repository else None
+    if plugin.trusted and installed is None:
+        text_id = await _install(manager, plugin.path)
+        await m.answer(translator.translate(text_id))
+        await _open_previous_menu(ui_manager, return_session_id, environment)
+        return
+
+    await ui_manager.open_menu(
+        menu_id=MenuIDs.plugins.confirm_installation_menu,
+        context=builders.ConfirmInstallationMenuContext(
+            plugin_name=plugin.manifest.name,
+            version=str(plugin.manifest.version),
+            path=str(plugin.path),
+            trusted=plugin.trusted,
+            installed_version=str(installed.manifest.version) if installed is not None else None,
+            return_session_id=return_session_id,
+        ),
+        environment=environment,
     )
 
 
@@ -201,32 +256,7 @@ async def add_plugin(
         await m.answer(translator.translate('telegram-ui-plugins-error-wrong_input'))
         return
 
-    status = await m.answer(translator.translate('telegram-ui-plugins-preparing'))
-    try:
-        plugin = await app.plugin_manager.prepare(source)
-    except (PluginError, OSError) as e:
-        telegram_loggers.ui.warning('Unable to prepare a plugin.', exc_info=True)
-        await m.answer(translator.translate(_error_text_id(e)))
-        return
-    finally:
-        with suppress(Exception):
-            await bot.delete_message(chat_id=status.chat.id, message_id=status.message_id)
-
-    if plugin.trusted:
-        text_id = await _install(app.plugin_manager, plugin.path)
-        await m.answer(translator.translate(text_id))
-        await _open_list(ui_manager, meta.session_id, m)
-        return
-
-    await ui_manager.open_menu(
-        menu_id=MenuIDs.plugins.unofficial_plugin_menu,
-        context=builders.UnofficialPluginMenuContext(
-            plugin_name=plugin.manifest.name,
-            path=str(plugin.path),
-            return_session_id=meta.session_id,
-        ),
-        environment=m,
-    )
+    await _add_from_source(source, m, meta.session_id, app.plugin_manager, ui_manager, translator)
 
 
 @plugins_router.callback_query(cbs.InstallPreparedPlugin.filter())
@@ -238,7 +268,7 @@ async def install_prepared_plugin(
     translator: Translator,
 ) -> None:
     try:
-        text_id = await _install(app.plugin_manager, cbd.path)
+        text_id = await _install(app.plugin_manager, cbd.path, cbd.overwrite)
     except PreparedPluginNotFoundError:
         text = translator.translate('telegram-ui-plugins-warning-expired')
         await q.answer(text, show_alert=True)
@@ -246,7 +276,7 @@ async def install_prepared_plugin(
 
     await q.answer(translator.translate(text_id), show_alert=True)
     await ui_manager.close_session(cbd.session_id, trigger=q)
-    await _open_list(ui_manager, cbd.return_session_id, q)
+    await _open_previous_menu(ui_manager, cbd.return_session_id, q)
 
 
 @plugins_router.callback_query(cbs.DiscardPreparedPlugin.filter())
@@ -266,4 +296,112 @@ async def discard_prepared_plugin(
 
     await q.answer()
     await ui_manager.close_session(cbd.session_id, trigger=q)
-    await _open_list(ui_manager, cbd.return_session_id, q)
+    await _open_previous_menu(ui_manager, cbd.return_session_id, q)
+
+
+@plugins_router.callback_query(cbs.OpenRepository.filter())
+async def open_repository(
+    q: Query,
+    cbd: cbs.OpenRepository,
+    app: HubPlatformApp,
+    ui_manager: UIManager,
+    translator: Translator,
+) -> None:
+    if q.message is None:
+        return
+    # The server can be slow, and Telegram does not wait long for the answer.
+    await q.answer(translator.translate('telegram-ui-plugins-repository-loading'))
+    try:
+        repository = app.plugin_manager.repositories_manager.repositories[cbd.repository_id]
+        packages = await repository.get_packages()
+        names = await repository.get_names(packages) if packages else {}
+    except (KeyError, PluginRepositoryError):
+        telegram_loggers.ui.warning('Unable to read a plugin repository.', exc_info=True)
+        text = translator.translate('telegram-ui-plugins-repository-unavailable')
+        await q.message.answer(text)
+        return
+
+    await ui_manager.replace_menu(
+        session_id=cbd.session_id,
+        menu_id=MenuIDs.plugins.repository_menu,
+        context=builders.RepositoryMenuContext(
+            repository_id=cbd.repository_id,
+            plugins=dict(sorted(names.items(), key=lambda i: i[1].casefold())),
+        ),
+        trigger=q,
+        expected_revision=cbd.revision,
+    )
+
+
+@plugins_router.callback_query(cbs.OpenRepositoryPlugin.filter())
+async def open_repository_plugin(
+    q: Query,
+    cbd: cbs.OpenRepositoryPlugin,
+    app: HubPlatformApp,
+    ui_manager: UIManager,
+    translator: Translator,
+) -> None:
+    if q.message is None:
+        return
+    await q.answer(translator.translate('telegram-ui-plugins-repository-loading'))
+    try:
+        repository = app.plugin_manager.repositories_manager.repositories[cbd.repository_id]
+        manifest, releases = await gather(
+            repository.get_manifest(cbd.package_name), repository.get_versions(cbd.package_name)
+        )
+    except (KeyError, PluginRepositoryError):
+        telegram_loggers.ui.warning('Unable to read a plugin repository.', exc_info=True)
+        text = translator.translate('telegram-ui-plugins-repository-unavailable')
+        await q.message.answer(text)
+        return
+
+    await ui_manager.replace_menu(
+        session_id=cbd.session_id,
+        menu_id=MenuIDs.plugins.repository_plugin_menu,
+        context=builders.RepositoryPluginMenuContext(
+            repository_id=cbd.repository_id,
+            manifest=manifest,
+            versions=tuple(str(i.version) for i in releases),
+        ),
+        trigger=q,
+        expected_revision=cbd.revision,
+    )
+
+
+@plugins_router.callback_query(cbs.InstallRelease.filter())
+async def install_release(
+    q: Query,
+    cbd: cbs.InstallRelease,
+    app: HubPlatformApp,
+    ui_manager: UIManager,
+    translator: Translator,
+) -> None:
+    if q.message is None:
+        return
+    await q.answer()
+    manager = app.plugin_manager
+    try:
+        repository = manager.repositories_manager.repositories[cbd.repository_id]
+        releases = await repository.get_versions(cbd.package_name)
+        release = next((i for i in releases if str(i.version) == cbd.version), None)
+        source = repository.get_source(release) if release is not None else None
+    except (KeyError, PluginError):
+        telegram_loggers.ui.warning('Unable to read a plugin repository.', exc_info=True)
+        text = translator.translate('telegram-ui-plugins-repository-unavailable')
+        await q.message.answer(text)
+        return
+
+    if source is None:
+        text = translator.translate('telegram-ui-plugins-repository-version_not_found')
+        await q.message.answer(text)
+        return
+
+    await _add_from_source(
+        source,
+        q,
+        cbd.session_id,
+        manager,
+        ui_manager,
+        translator,
+        from_repository=True,
+    )

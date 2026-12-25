@@ -3,9 +3,13 @@ from __future__ import annotations
 import os
 import sys
 import asyncio
+from pathlib import Path
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pyconfigtree import Properties, IntParameter, FloatParameter, StringParameter
 from aiogram.types import Message
+
+from hubplatform.plugin.repository import PypiPluginRepository
 from trait_examples import register_example_trait_providers
 from aiogram.filters import Command
 from hubplatform.app import HubPlatformApp
@@ -95,7 +99,11 @@ app = HubPlatformApp(
     expressions_manager=expressions,
     translator=global_translator(),
     components=[telegram_component],
+    plugins_trusted_keys=[
+        Ed25519PublicKey.from_public_bytes(Path(__file__).with_name('trusted_key').read_bytes())
+    ]
 )
+app.plugin_manager.repositories_manager.add_repository('official', PypiPluginRepository('Официальный репозиторий', 'https://conclave.help/'))
 setup_logging(translator=app.translator)
 
 
