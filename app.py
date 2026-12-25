@@ -12,19 +12,6 @@ import sys
 import tomllib
 from pathlib import Path
 
-from dothub.intro import Intro
-
-
-def read_version() -> str:
-    with (Path(__file__).parent / 'pyproject.toml').open('rb') as f:
-        return str(tomllib.load(f)['project']['version'])
-
-
-# Splash screen: played first, before the heavy imports below and before anything is logged.
-sys.stdout.write('\033]0;.hub\007')
-sys.stdout.flush()
-Intro(version=read_version()).play()
-
 
 import html
 from typing import Any
