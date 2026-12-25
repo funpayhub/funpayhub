@@ -117,7 +117,7 @@ launcher-protocol = 1
 
 [tool.uv.sources.hubplatform]
 git = "https://github.com/funpayhub/platform"
-rev = "ed2e6839b11b176a393d5e14f3ff4ba07f0c7fdb"
+rev = "05e65d619635e5541f40cdd4832c26aeda3e45fd"
 subdirectory = "packages/hubplatform"
 
 
