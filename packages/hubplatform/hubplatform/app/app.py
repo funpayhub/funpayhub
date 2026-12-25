@@ -110,13 +110,7 @@ class HubPlatformApp:
         self._exit_code: int = ExitCodes.SHUTDOWN
 
         # todo: repositories.
-        self._plugin_manager = PluginsManager(
-            app=self,
-            plugins_dir=plugins_path,
-            loader=PluginLoader(trusted_keys=plugins_trusted_keys),
-            disabled_plugins_path=disabled_plugins_path,
-            safe_mode=not load_plugins,
-        )
+        self._plugin_manager = PluginsManager(app=self, plugins_dir=plugins_path, loader=PluginLoader(trusted_keys=plugins_trusted_keys), disabled_plugins_path=disabled_plugins_path, safe_mode=not load_plugins)
 
     async def _on_node_attached_hook(self, attached_node: Node, attached_to: Node) -> None:
         event = NodeAttachedEvent(attached_node=attached_node, attached_to=attached_to)

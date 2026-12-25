@@ -21,6 +21,7 @@ from hubplatform.i18n import I18nString
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 lazy from hubplatform.app import HubPlatformApp
+from .repository import PluginRepositoriesManager
 
 from .utils import run_in_thread
 from .loader import PluginLoader
@@ -85,6 +86,7 @@ class PluginsManager:
         disabled_plugins_path: Path | str = Path('plugins/disabled'),
         dependencies_installer: PluginDependenciesInstaller | None = None,
         safe_mode: bool = False,
+        repositories_manager: PluginRepositoriesManager | None = None,
     ) -> None:
         self._app = app
         self._plugins_dir = Path(plugins_dir)
@@ -104,6 +106,7 @@ class PluginsManager:
         self._duplicates: dict[str, list[FailedPlugin]] = defaultdict(list)
         self._disabled_plugins: set[str] = set()
         self._dependencies_error: PluginDependenciesError | None = None
+        self._repositories_manager = repositories_manager if repositories_manager is not None else PluginRepositoriesManager()
 
         self._lock = asyncio.Lock()
         self._state = PluginManagerState.INITIAL
@@ -582,6 +585,10 @@ class PluginsManager:
     def app(self) -> HubPlatformApp:
         """App that the plugins get."""
         return self._app
+
+    @property
+    def repositories_manager(self) -> PluginRepositoriesManager:
+        return self._repositories_manager
 
     @property
     def plugins_dir(self) -> Path:
