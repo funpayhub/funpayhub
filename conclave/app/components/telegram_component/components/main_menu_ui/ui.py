@@ -1,0 +1,226 @@
+from __future__ import annotations
+
+import sys
+import html
+import random
+from typing import TYPE_CHECKING
+
+from hubplatform.i18n import I18nString
+from hubplatform.runtime import ExitCodes
+from hubplatform.telegram.ui import (
+    Button,
+    MenuSpec,
+    UIRegistry,
+    MenuContext,
+    MenuBuildContext,
+    MenuBuildingSpec,
+    KeyboardBlockSpec,
+)
+from hubplatform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
+from hubplatform.app.components.telegram.ui.widgets import confirmable_button
+from hubplatform.app.components.telegram.ui.callbacks import OpenMenu
+from hubplatform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
+from hubplatform.app.components.telegram.properties.builders import NodeMenuContext
+
+from .callbacks import StopApp
+from ..updates_ui import CheckForUpdates
+from ..components_ui import ComponentsUIMenuIDs
+from ..notifications_ui.ui import NotificationsMenuContext
+from ..notifications_ui.menu_ids import NotificationsUIMenuIDs
+
+
+if TYPE_CHECKING:
+    from aiogram import Bot
+    from hubplatform.app import HubPlatformApp
+    from hubplatform.telegram.callback_data.hash import HashService
+
+
+APP_NAME = 'Conclave'
+
+GREETINGS = (
+    '👋 Чем займёмся сегодня?',
+    '☕️ С чего начнём?',
+    '🚀 Куда отправимся?',
+    '🛠 Что будем настраивать?',
+    '🤔 Что нужно сделать?',
+    '✨ Готов к работе, что делаем?',
+    '🎯 Какая задача на сегодня?',
+    '📈 Поднимем продажи?',
+    '🧭 Куда держим курс?',
+    '😎 Всё под контролем, что дальше?',
+    '🔧 Что подкрутим?',
+    '💡 Есть идеи? Выбирайте раздел',
+    '🌟 Рад вас видеть! Чем помочь?',
+    '🕹 Выбирайте, я слушаю',
+    '📋 Что в планах?',
+    '🐾 Куда заглянем?',
+    '🍀 Пусть сегодня всё продаётся! С чего начнём?',
+    '⚡️ Погнали! Что открываем?',
+    '🧩 Какой раздел нужен?',
+    '🎛 Что будем менять?',
+    '🌙 Даже ночью на посту, что нужно?',
+    '🦾 Работаю без выходных, что делаем?',
+    '📦 Что сегодня в работе?',
+    '🔍 Что ищем?',
+    '🎉 Отличный день для продаж! Куда идём?',
+    '🧘 Спокойно, всё работает, что посмотрим?',
+)
+
+
+def _code_or_dash(value: int | None) -> str:
+    return f'<code>{value}</code>' if value is not None else '—'
+
+
+async def _username(bot: Bot, user_id: int | None) -> str:
+    if user_id is None:
+        return '—'
+    try:
+        chat = await bot.get_chat(user_id)
+    except Exception:
+        return '—'
+    return f'@{html.escape(chat.username)}' if chat.username else '—'
+
+
+def is_safe_mode() -> bool:
+    """Whether the launcher started the app in safe mode."""
+    return '--safe' in sys.argv
+
+
+def _power_buttons(ctx: MenuContext) -> list[Button]:
+    """Shutdown, restart and safe / normal restart buttons (with confirmations)."""
+    if is_safe_mode():
+        mode_id, mode_text, mode_code = (
+            'restart_normal',
+            '🔓 Норм. режим',
+            ExitCodes.RESTART_NORMAL,
+        )
+    else:
+        mode_id, mode_text, mode_code = 'restart_safe', '🛡 Безоп. режим', ExitCodes.RESTART_SAFE
+
+    buttons = [
+        ('shutdown', '🛑 Выкл.', ExitCodes.SHUTDOWN, 'danger'),
+        ('restart', '🔄 Перезапуск', ExitCodes.RESTART, None),
+        (mode_id, mode_text, mode_code, None),
+    ]
+    return [
+        button
+        for button_id, text, exit_code, style in buttons
+        for button in confirmable_button(
+            id=f'app:{button_id}',
+            ctx=ctx,
+            text=text,
+            callback_data=StopApp(exit_code=exit_code),
+            style=style,
+            cancel_button_text='❌',
+        )
+    ]
+
+
+registry = UIRegistry()
+
+
+@registry.add_menu_builder(menu_id='app:main_menu')
+async def build_main_menu(
+    ctx: MenuBuildContext[MenuContext],
+    app: HubPlatformApp,
+    telegram_bot: Bot,
+    hash_service: HashService,
+) -> MenuBuildingSpec:
+    menu = MenuSpec()
+    check_for_updates_button = Button(
+        button_id='check_for_updates',
+        text='🔄 Проверить обновления',
+        callback_data=CheckForUpdates(),
+    )
+    power_buttons = ' '.join(i.to_html(hash_service) for i in _power_buttons(ctx.context))
+    menu.header_text = (
+        '<table compact>'
+        f'<tr><td align="center"><b>💠 {APP_NAME} {app.version}</b></td></tr>'
+        f'<tr><td align="center">{check_for_updates_button.to_html(hash_service)}</td></tr>'
+        f'<tr><td align="center">{power_buttons}</td></tr>'
+        '</table>'
+    )
+
+    body = ''
+    env = ctx.environment
+    if env is not None and env.chat_id is not None:
+        username = await _username(telegram_bot, env.actor_id)
+        body += (
+            '<table bordered compact>'
+            f'<tr><td>🆔 ID чата</td><td>{_code_or_dash(env.chat_id)}</td></tr>'
+            f'<tr><td>🧵 ID топика</td><td>{_code_or_dash(env.thread_id)}</td></tr>'
+            f'<tr><td>👤 Имя пользователя</td><td>{username}</td></tr>'
+            f'<tr><td>🪪 ID пользователя</td><td>{_code_or_dash(env.actor_id)}</td></tr>'
+            '</table>'
+            '<hr/>'
+        )
+    body += f'<p><i>{random.choice(GREETINGS)}</i></p>'
+    menu.body_text = body
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_properties',
+            text=I18nString('⚙️ Настройки'),
+            callback_data=OpenMenu(
+                menu_id=PlatformMenuIDs.properties.properties_menu,
+                context=NodeMenuContext(node_path=[]).dump(),
+            ),
+        ),
+    )
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_components',
+            text=I18nString('🔌 Интеграции'),
+            callback_data=OpenMenu(
+                menu_id=ComponentsUIMenuIDs.components_menu,
+                context=MenuContext().dump(),
+            ),
+        ),
+    )
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_current_chat_notifications',
+            text=I18nString('🔔 Уведомления'),
+            callback_data=OpenMenu(
+                menu_id=NotificationsUIMenuIDs.current_chat_notifications,
+                context=NotificationsMenuContext(category_path=[]).dump(),
+            ),
+        ),
+    )
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_goods_sources',
+            text=I18nString('📦 Источники товаров'),
+            callback_data=OpenMenu(
+                menu_id=PlatformMenuIDs.goods_sources.sources_list_menu,
+                context=MenuContext().dump(),
+            ),
+        ),
+    )
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_expressions_list',
+            text=I18nString('♾️ Выражения'),
+            callback_data=OpenMenu(
+                menu_id=PlatformMenuIDs.expressions.situations_list_menu,
+                context=MenuContext().dump(),
+            ),
+        ),
+    )
+
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_plugins',
+            text=I18nString('🧩 Плагины'),
+            callback_data=OpenMenu(
+                menu_id=PlatformMenuIDs.plugins.plugins_list_menu,
+                context=MenuContext().dump(),
+            ),
+        ),
+    )
+
+    return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())

@@ -9,7 +9,7 @@ dependencies = [
     "eventry~=0.7.2",
     "funpaybotengine==0.11.0rc5",
     "hubplatform",
-    "packaging~=25.0",
+    "packaging~=26.0",
     "pillow~=13.0",
 ]
 
@@ -117,7 +117,7 @@ launcher-protocol = 1
 
 [tool.uv.sources.hubplatform]
 git = "https://github.com/funpayhub/platform"
-rev = "dc805fd0961bbf518a203ed4412955f13fd675c1"
+rev = "05e65d619635e5541f40cdd4832c26aeda3e45fd"
 subdirectory = "packages/hubplatform"
 
 

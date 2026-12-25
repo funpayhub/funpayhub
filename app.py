@@ -12,22 +12,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-from dothub.intro import Intro
-
-
-def read_version() -> str:
-    with (Path(__file__).parent / 'pyproject.toml').open('rb') as f:
-        return str(tomllib.load(f)['project']['version'])
-
-
-# Splash screen: played first, before the heavy imports below and before anything is logged.
-sys.stdout.write('\033]0;.hub\007')
-sys.stdout.flush()
-Intro(version=read_version()).play()
-
-
-import os
 import html
+import os
 import logging
 from typing import Any
 
@@ -42,17 +28,21 @@ from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
 from hubplatform.plugin.exceptions import PluginError
 
-from dothub.loggers import app as logger
-from dothub.app.properties import FunPayHubProperties
-from dothub.app.expressions import get_app_expressions_manager
-from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
-from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
-from dothub.app.components.telegram_component.components.main_menu_ui.ui import is_safe_mode
+from conclave.loggers import app as logger
+from conclave.app.properties import FunPayHubProperties
+from conclave.app.expressions import get_app_expressions_manager
+from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
+from conclave.app.components.telegram_component import TelegramComponent, TelegramProperties
 
 
 setup_logging(global_translator())
 
 REPO_URL = 'https://github.com/funpayhub/funpayhub'
+
+
+def read_version() -> str:
+    with (Path(__file__).parent / 'pyproject.toml').open('rb') as f:
+        return str(tomllib.load(f)['project']['version'])
 
 
 def notify_update_result(installer: ReleaseInstaller, telegram: TelegramComponent) -> None:
@@ -105,7 +95,7 @@ async def load_file_goods_sources(goods_manager: GoodsSourcesManager) -> None:
 async def main() -> int:
     logger.info('Загружаю переводчик...')
     translator = global_translator()
-    translator.add_translations('dothub/locales')
+    translator.add_translations('conclave/locales')
 
     logger.info('Загружаю настройки приложения...')
     props = FunPayHubProperties()
@@ -137,7 +127,6 @@ async def main() -> int:
         goods_manager=goods_manager,
         translator=translator,
         components=[telegram_component, funpay_component],
-        load_plugins=not is_safe_mode(),
     )
     app.expressions_manager.merge_from(get_app_expressions_manager())
 

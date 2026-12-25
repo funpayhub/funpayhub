@@ -7,8 +7,8 @@ from collections.abc import AsyncIterator
 import pytest
 import pytest_asyncio
 
-from dothub.app.components.funpay_component import greetings_cache
-from dothub.app.components.funpay_component.greetings_cache import GreetingsCache
+from conclave.app.components.funpay_component import greetings_cache
+from conclave.app.components.funpay_component.greetings_cache import GreetingsCache
 
 
 pytestmark = pytest.mark.asyncio
