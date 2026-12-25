@@ -127,6 +127,15 @@ async def send_expressions_menu(message: Message, ui_manager: UIManager) -> None
     )
 
 
+@telegram_component.dispatcher.message(Command('plugins'))
+async def send_plugins_menu(message: Message, ui_manager: UIManager) -> None:
+    await ui_manager.open_menu(
+        menu_id=MenuIDs.plugins.plugins_list_menu,
+        context=MenuContext(),
+        environment=message,
+    )
+
+
 async def main() -> None:
     if app.state is not AppState.READY:
         await app.setup()

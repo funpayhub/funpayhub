@@ -41,6 +41,7 @@ from .exceptions import (
     PluginInstantiationError,
     PluginIdentificationError,
     PluginAlreadyInstalledError,
+    PreparedPluginNotFoundError,
 )
 from .dependencies import PluginDependenciesInstaller, UvPluginDependenciesInstaller
 
@@ -302,8 +303,8 @@ class PluginsManager:
     async def prepare(self, source: PluginSource) -> VerifiedPlugin:
         """Get a plugin and check it, but do not install it.
 
-        Call this method after :meth:`load`. Then pass the result to :meth:`install_prepared`
-        or :meth:`discard_prepared`.
+        Call this method after :meth:`load`. Then pass the path of the result
+        to :meth:`install_prepared` or :meth:`discard_prepared`.
 
         :param source: Source of the plugin files.
         :return: Checked plugin in a temporary folder. Its ``trusted`` is ``False``
@@ -338,42 +339,38 @@ class PluginsManager:
         return plugin
 
     async def install_prepared(
-        self, plugin: VerifiedPlugin, *, overwrite: bool = False
+        self, path: Path | str, *, overwrite: bool = False
     ) -> VerifiedPlugin:
-        """Put a prepared plugin into the plugins folder.
+        """Check a prepared plugin again and put it into the plugins folder.
 
         The new plugin starts only after a restart. If this method fails, the installed
         plugins do not change, and the prepared plugin stays until :meth:`discard_prepared`.
 
-        :param plugin: Result of :meth:`prepare`.
+        :param path: Path of the plugin from :meth:`prepare`.
         :param overwrite: Replace the plugin if it is already installed.
         :return: Installed plugin.
+        :raises PreparedPluginNotFoundError: If there is no prepared plugin at this path.
         :raises PluginAlreadyInstalledError: If the plugin is already installed
             and ``overwrite`` is ``False``.
-        :raises PluginInstallationError: If ``plugin`` is not a prepared plugin, is already
-            used or discarded, or its folder name is in use.
+        :raises PluginError: If the plugin is not valid or its folder name is in use.
         :raises OSError: If it is not possible to move the plugin files.
         """
-        self._check_prepared(plugin)
         async with self._lock:
-            return await run_in_thread(self._install_prepared, plugin, overwrite)
+            return await run_in_thread(self._install_prepared, Path(path), overwrite)
 
-    async def discard_prepared(self, plugin: VerifiedPlugin) -> None:
+    async def discard_prepared(self, path: Path | str) -> None:
         """Delete the files of a prepared plugin.
 
-        If the plugin is already used or discarded, this method does nothing.
-
-        :param plugin: Result of :meth:`prepare`.
-        :raises PluginInstallationError: If ``plugin`` is not a prepared plugin.
+        :param path: Path of the plugin from :meth:`prepare`.
+        :raises PreparedPluginNotFoundError: If there is no prepared plugin at this path.
         """
-        self._check_prepared(plugin)
-        logger.debug(
-            I18nString('platform-plugins-logs-discarding', 'Deleting prepared plugin %s at %s.'),
-            plugin.manifest.package,
-            plugin.path,
-        )
         async with self._lock:
-            await run_in_thread(shutil.rmtree, plugin.path, ignore_errors=True)
+            path = self._find_prepared(Path(path))
+            logger.debug(
+                I18nString('platform-plugins-logs-discarding', 'Deleting prepared plugin at %s.'),
+                path,
+            )
+            await run_in_thread(shutil.rmtree, path, ignore_errors=True)
 
     async def uninstall(self, path: Path | str) -> None:
         """Delete a plugin folder. Other copies of the plugin stay.
@@ -489,17 +486,21 @@ class PluginsManager:
             raise PluginInstallationError(f'Package name {package!r} is not valid.')
         return plugin
 
-    def _check_prepared(self, plugin: VerifiedPlugin) -> None:
-        """Raise an error if the plugin is not from :meth:`prepare`."""
-        path = plugin.path
-        if path.parent != self._plugins_dir or not path.name.startswith(_TEMP_PREFIX):
-            raise PluginInstallationError(f'Plugin at {path} is not a prepared plugin.')
+    def _find_prepared(self, path: Path) -> Path:
+        """Return the path of a prepared plugin, or raise an error if there is none."""
+        prepared = self._plugins_dir / path.name
+        if (
+            path.parent.resolve() != self._plugins_dir.resolve()
+            or not path.name.startswith(_TEMP_PREFIX)
+            or not prepared.is_dir()
+        ):
+            raise PreparedPluginNotFoundError(path)
+        return prepared
 
-    def _install_prepared(self, plugin: VerifiedPlugin, overwrite: bool) -> VerifiedPlugin:
-        """Move the prepared plugin to the plugins folder."""
+    def _install_prepared(self, path: Path, overwrite: bool) -> VerifiedPlugin:
+        """Check the prepared plugin and move it to the plugins folder."""
+        plugin = self._check_new_plugin(self._find_prepared(path))
         package = plugin.manifest.package
-        if not plugin.path.is_dir():
-            raise PluginInstallationError(f'Prepared plugin {package} not found.')
 
         installed = self._plugins.get(package)
         if installed and not overwrite:

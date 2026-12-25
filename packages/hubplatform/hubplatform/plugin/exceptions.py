@@ -15,6 +15,7 @@ __all__ = [
     'PluginInstallationError',
     'PluginFetchError',
     'PluginAlreadyInstalledError',
+    'PreparedPluginNotFoundError',
     'PluginNotInstalledError',
     'OfficialPluginInstalledError',
     'PluginNameReservedError',
@@ -160,6 +161,19 @@ class PluginAlreadyInstalledError(PluginInstallationError):
             f'Plugin {self.plugin.manifest.package} {self.plugin.manifest.version} '
             f'is already installed in {self.plugin.path}.'
         )
+
+
+class PreparedPluginNotFoundError(PluginInstallationError):
+    """There is no prepared plugin at this path. It can be already installed or discarded.
+
+    :param path: Path that is not a prepared plugin.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def __str__(self) -> str:
+        return f'There is no prepared plugin at {self.path}.'
 
 
 class PluginNotInstalledError(PluginError):

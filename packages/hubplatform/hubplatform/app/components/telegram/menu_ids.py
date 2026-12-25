@@ -27,7 +27,8 @@ class GoodsSourcesMenuIDs:
 
 class PluginsMenuIDs:
     plugins_list_menu = 'hubplatform.plugins.list'
-    adding_plugin_menu = 'hubplatform.plugins.adding_plugin'
+    plugin_menu = 'hubplatform.plugins.plugin'
+    unofficial_plugin_menu = 'hubplatform.plugins.unofficial_plugin'
 
 
 class BasicUIMenuIDs:

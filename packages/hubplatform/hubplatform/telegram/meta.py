@@ -266,23 +266,35 @@ class Meta(BaseModel):
         return cls.from_envelope(MetaEnvelope.unpack(name))
 
     @classmethod
-    def filter(cls, rule: MagicFilter | None = None) -> MetaFilter:
+    def filter(cls, rule: MagicFilter | None = None, in_reply: bool = False) -> MetaFilter:
         """Make an aiogram filter for this meta.
 
         :param rule: Magic filter rule to check the meta with.
         :return: A filter that passes messages with a matching meta.
         """
-        return MetaFilter(meta=cls, rule=rule)
+        return MetaFilter(meta=cls, rule=rule, in_reply=in_reply)
 
 
 class MetaFilter(Filter):
     """Extract a typed meta from a message and check it."""
 
-    def __init__(self, *, meta: type[Meta], rule: MagicFilter | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        meta: type[Meta],
+        rule: MagicFilter | None = None,
+        in_reply: bool = False,
+    ) -> None:
         self.meta = meta
         self.rule = rule
+        self.in_reply = in_reply
 
     async def __call__(self, message: Message) -> Literal[False] | dict[str, Any]:
+        if not isinstance(message, Message):
+            return False
+
+        message = message if not self.in_reply else message.reply_to_message
+
         if not isinstance(message, Message):
             return False
 
