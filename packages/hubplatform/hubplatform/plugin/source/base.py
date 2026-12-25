@@ -13,7 +13,7 @@ class PluginSource(ABC):
     """Gets the files of a plugin.
 
     A source does not check the plugin and does not change the plugins folder.
-    To install a plugin, use :meth:`PluginManager.install`.
+    To install a plugin, use :meth:`PluginsManager.prepare`.
     """
 
     async def fetch(self, destination: Path) -> None:

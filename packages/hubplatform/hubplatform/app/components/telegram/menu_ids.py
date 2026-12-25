@@ -25,6 +25,11 @@ class GoodsSourcesMenuIDs:
     source_input_menu = 'hubplatform.goods_sources.source_input'
 
 
+class PluginsMenuIDs:
+    plugins_list_menu = 'hubplatform.plugins.list'
+    adding_plugin_menu = 'hubplatform.plugins.adding_plugin'
+
+
 class BasicUIMenuIDs:
     manual_change_page_menu = 'hubplatform.basic_ui.manual_change_page_menu'
 
@@ -33,4 +38,5 @@ class MenuIDs:
     properties = PropertiesMenuIDs
     expressions = ExpressionsMenuIDs
     goods_sources = GoodsSourcesMenuIDs
+    plugins = PluginsMenuIDs
     basic_ui = BasicUIMenuIDs

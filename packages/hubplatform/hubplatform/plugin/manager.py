@@ -11,7 +11,7 @@ from typing import Final
 from enum import Enum, auto
 from types import MappingProxyType
 from pathlib import Path
-from tempfile import TemporaryDirectory, mkdtemp
+from tempfile import mkdtemp
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
@@ -111,6 +111,7 @@ class PluginsManager:
 
         A rejected plugin or a duplicate does not stop the other plugins.
         In safe mode, this method does not start plugins.
+        This method also deletes prepared plugins that stayed after the last run.
 
         :raises DisabledPluginsFileError: If it is not possible to read the file with
             disabled plugins. No plugin code ran. In safe mode, the manager only logs it.
@@ -121,6 +122,9 @@ class PluginsManager:
         """
         async with self._lock:
             self._check_state(PluginManagerState.INITIAL)
+
+            for folder in self._plugins_dir.glob(f'{_TEMP_PREFIX}*'):
+                shutil.rmtree(folder, ignore_errors=True)
 
             try:
                 self._disabled_plugins = self._read_disabled_plugins()
@@ -232,29 +236,59 @@ class PluginsManager:
 
         self._state = PluginManagerState.READY
 
-    async def install(self, source: PluginSource, *, overwrite: bool = False) -> VerifiedPlugin:
-        """Check a plugin and put it into the plugins folder.
+    async def prepare(self, source: PluginSource) -> VerifiedPlugin:
+        """Get a plugin and check it, but do not install it.
 
-        Call this method after :meth:`load`. The new plugin starts only after a restart.
-        If this method fails, the installed plugins do not change.
+        Call this method after :meth:`load`. Then pass the result to :meth:`install_prepared`
+        or :meth:`discard_prepared`.
 
         :param source: Source of the plugin files.
-        :param overwrite: Replace the plugin if it is already installed.
-        :return: Installed plugin. Its ``trusted`` is ``False`` if it is not signed.
-        :raises PluginAlreadyInstalledError: If the plugin is already installed
-            and ``overwrite`` is ``False``.
+        :return: Checked plugin in a temporary folder. Its ``trusted`` is ``False``
+            if it is not signed.
         :raises PluginError: If it is not possible to get the plugin or it is not valid.
-        :raises OSError: If it is not possible to move the plugin files.
         """
         self._plugins_dir.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(
-            prefix=_TEMP_PREFIX, dir=self._plugins_dir, ignore_cleanup_errors=True
-        ) as temp:
-            files = Path(temp) / 'files'
-            files.mkdir()
-            await source.fetch(files)
-            async with self._lock:
-                return await run_in_thread(self._install, files, overwrite)
+        folder = self._plugins_dir / f'{_TEMP_PREFIX}{secrets.token_hex(8)}'
+        folder.mkdir()
+        try:
+            await source.fetch(folder)
+            return await run_in_thread(self._check_new_plugin, folder)
+        except BaseException:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise
+
+    async def install_prepared(
+        self, plugin: VerifiedPlugin, *, overwrite: bool = False
+    ) -> VerifiedPlugin:
+        """Put a prepared plugin into the plugins folder.
+
+        The new plugin starts only after a restart. If this method fails, the installed
+        plugins do not change, and the prepared plugin stays until :meth:`discard_prepared`.
+
+        :param plugin: Result of :meth:`prepare`.
+        :param overwrite: Replace the plugin if it is already installed.
+        :return: Installed plugin.
+        :raises PluginAlreadyInstalledError: If the plugin is already installed
+            and ``overwrite`` is ``False``.
+        :raises PluginInstallationError: If ``plugin`` is not a prepared plugin, is already
+            used or discarded, or its folder name is in use.
+        :raises OSError: If it is not possible to move the plugin files.
+        """
+        self._check_prepared(plugin)
+        async with self._lock:
+            return await run_in_thread(self._install_prepared, plugin, overwrite)
+
+    async def discard_prepared(self, plugin: VerifiedPlugin) -> None:
+        """Delete the files of a prepared plugin.
+
+        If the plugin is already used or discarded, this method does nothing.
+
+        :param plugin: Result of :meth:`prepare`.
+        :raises PluginInstallationError: If ``plugin`` is not a prepared plugin.
+        """
+        self._check_prepared(plugin)
+        async with self._lock:
+            await run_in_thread(shutil.rmtree, plugin.path, ignore_errors=True)
 
     async def uninstall(self, path: Path | str) -> None:
         """Delete a plugin folder. Other copies of the plugin stay.
@@ -356,12 +390,27 @@ class PluginsManager:
             ) from e
         self._disabled_plugins = disabled_plugins
 
-    def _install(self, files: Path, overwrite: bool) -> VerifiedPlugin:
-        """Check the fetched plugin and move it to the plugins folder."""
+    def _check_new_plugin(self, files: Path) -> VerifiedPlugin:
+        """Check the fetched plugin."""
         plugin = self._verify(self._loader.identify(files))
         package = plugin.manifest.package
         if not is_normalized_name(package):
             raise PluginInstallationError(f'Package name {package!r} is not valid.')
+        return plugin
+
+    def _check_prepared(self, plugin: VerifiedPlugin) -> None:
+        """Raise an error if the plugin is not from :meth:`prepare`."""
+        path = plugin.path
+        if path.parent != self._plugins_dir or not path.name.startswith(_TEMP_PREFIX):
+            raise PluginInstallationError(f'Plugin at {path} is not a prepared plugin.')
+
+    def _install_prepared(self, plugin: VerifiedPlugin, overwrite: bool) -> VerifiedPlugin:
+        """Move the prepared plugin to the plugins folder."""
+        package = plugin.manifest.package
+        if not plugin.path.is_dir():
+            raise PluginInstallationError(
+                f'Prepared plugin {package} is already installed or discarded.'
+            )
 
         installed = self._plugins.get(package)
         if installed and not overwrite:
@@ -375,17 +424,16 @@ class PluginsManager:
             raise PluginInstallationError(f'Folder {target} is already in use.')
 
         try:
-            replace_with_retry(files, target)
+            replace_with_retry(plugin.path, target)
         except BaseException:
             if installed:
                 replace_with_retry(backup, target)
             raise
         shutil.rmtree(backup, ignore_errors=True)
 
-        self._plugins[package] = VerifiedPlugin(
-            path=target, manifest=plugin.manifest, trusted=plugin.trusted
-        )
-        return self._plugins[package]
+        result = VerifiedPlugin(path=target, manifest=plugin.manifest, trusted=plugin.trusted)
+        self._plugins[package] = result
+        return result
 
     def _uninstall(self, path: Path) -> None:
         """Delete the plugin folder and forget the plugins that no longer exist."""
