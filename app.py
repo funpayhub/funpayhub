@@ -146,7 +146,6 @@ async def main() -> int:
             await app.setup()
         except PluginError:
             logger.critical('Ошибка плагинов. Нужен безопасный режим.', exc_info=True)
-            # Open database connections keep the process alive, so a normal exit can hang.
             logging.shutdown()
             os._exit(ExitCodes.RESTART_SAFE)
         if installer is not None:
