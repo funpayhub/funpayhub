@@ -36,7 +36,7 @@ def console_formatter(
 
 
 def setup_logging(translator: Translator) -> None:
-    """Sets up the root logger: INFO and above to the console, everything to ``hub.log``."""
+    """Sets up the root logger: INFO and above to the console, everything to ``app.log``."""
     root = logging.getLogger()
     root.setLevel(logging.DEBUG)
     root.handlers.clear()
@@ -45,7 +45,7 @@ def setup_logging(translator: Translator) -> None:
     console.setLevel(logging.INFO)
     console.setFormatter(console_formatter(translator, console.stream))
 
-    file = logging.FileHandler('hub.log', encoding='utf-8')
+    file = logging.FileHandler('app.log', encoding='utf-8')
     file.setLevel(logging.DEBUG)
     file.setFormatter(FileFormatter())
 
