@@ -57,7 +57,7 @@ class ExitCodes(IntEnum):
 class LauncherEnvironment:
     protocol: int = int(os.environ.get('HUBPLATFORM_LAUNCHER_PROTOCOL', 1))
     releases_dir: Path = Path(os.environ.get('HUBPLATFORM_RELEASES_DIR', Path('./releases')))
-    health_file: str = str(os.environ.get('HUBPLATFORM_HEALTH_FILE', '.health'))
+    health_file: Path = Path(os.environ.get('HUBPLATFORM_HEALTH_FILE', '.health'))
 
 
 @cache
