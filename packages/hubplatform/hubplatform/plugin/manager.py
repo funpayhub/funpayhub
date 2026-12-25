@@ -34,6 +34,7 @@ from .exceptions import (
     PluginSetupError,
     DuplicatePluginsError,
     PluginDependenciesError,
+    PluginNotInstalledError,
     PluginInstallationError,
     DisabledPluginsFileError,
     PluginInstantiationError,
@@ -255,6 +256,24 @@ class PluginsManager:
             async with self._lock:
                 return await run_in_thread(self._install, files, overwrite)
 
+    async def uninstall(self, path: Path | str) -> None:
+        """Delete a plugin folder. Other copies of the plugin stay.
+
+        Call this method after :meth:`load`. A running plugin stops only after a restart.
+
+        :param path: Path to the plugin folder. It must be directly in the plugins folder.
+        :raises PluginNotInstalledError: If there is no plugin at this path.
+        :raises OSError: If it is not possible to delete the plugin files.
+        """
+        async with self._lock:
+            self._check_state(
+                PluginManagerState.LOADED,
+                PluginManagerState.PRE_SETUP_DONE,
+                PluginManagerState.READY,
+                PluginManagerState.FAILED,
+            )
+            await run_in_thread(self._uninstall, Path(path))
+
     def disable_plugin(self, package_name: str) -> None:
         """Disable a plugin and save the file with disabled plugins.
 
@@ -367,6 +386,22 @@ class PluginsManager:
             path=target, manifest=plugin.manifest, trusted=plugin.trusted
         )
         return self._plugins[package]
+
+    def _uninstall(self, path: Path) -> None:
+        """Delete the plugin folder and forget the plugins that no longer exist."""
+        path = path.parent.resolve() / path.name
+        if path not in [i.path for i in self._loader.discover(self._plugins_dir)]:
+            raise PluginNotInstalledError(path)
+
+        backup = self._plugins_dir / f'{_BACKUP_PREFIX}{secrets.token_hex(8)}'
+        replace_with_retry(path, backup)
+        shutil.rmtree(backup, ignore_errors=True)
+
+        self._plugins = {k: v for k, v in self._plugins.items() if v.path.exists()}
+        for package, copies in list(self._duplicates.items()):
+            copies[:] = [i for i in copies if i.path.exists()]
+            if not copies:
+                del self._duplicates[package]
 
     def _verify(self, plugin: IdentifiedPlugin) -> VerifiedPlugin:
         """Check the app version, the signature and the files of the plugin."""
