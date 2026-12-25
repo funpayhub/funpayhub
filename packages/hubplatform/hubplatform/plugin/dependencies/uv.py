@@ -12,6 +12,7 @@ from collections.abc import Sequence
 
 from packaging.requirements import Requirement
 
+from hubplatform.i18n import I18nString
 from hubplatform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginDependenciesInstaller
@@ -46,6 +47,13 @@ class UvPluginDependenciesInstaller(PluginDependenciesInstaller):
         if no_cache:
             args.append('--no-cache')
 
+        logger.debug(
+            I18nString(
+                'platform-plugins-logs-running_uv', 'Running uv. Packages: %d, only check: %s.'
+            ),
+            len(requirements),
+            dry_run,
+        )
         try:
             process = await asyncio.create_subprocess_exec(
                 _find_uv(),
@@ -68,7 +76,11 @@ class UvPluginDependenciesInstaller(PluginDependenciesInstaller):
             raise
 
         text = output.decode(errors='replace').strip()
-        logger.debug('uv exited with code %s:\n%s', process.returncode, text)
+        logger.debug(
+            I18nString('platform-plugins-logs-uv_exited', 'uv exited with code %s:\n%s'),
+            process.returncode,
+            text,
+        )
         if process.returncode == 0:
             return None
         if process.returncode == _CONFLICT_CODE:

@@ -12,10 +12,15 @@ from collections.abc import Mapping
 
 import aiohttp
 
+from hubplatform.i18n import I18nString
+from hubplatform.logging.loggers import plugin as plugin_loggers
+
 from .base import PluginSource
 from .archive import ZipPluginSource, TarGzPluginSource, ArchivePluginSource
 from ..exceptions import PluginFetchError, PluginInstallationError
 
+
+logger: Final = plugin_loggers.installer
 
 _MAX_SIZE: Final = 100 * 1024 * 1024
 _TIMEOUT: Final = 10 * 60
@@ -78,6 +83,11 @@ class UrlPluginSource(PluginSource):
 
     async def _download(self, archive: IO[bytes]) -> type[ArchivePluginSource]:
         """Download the file to ``archive`` and return the source for its type."""
+        # Other parts of the link can contain a password or a token.
+        logger.debug(
+            I18nString('platform-plugins-logs-downloading', 'Downloading a plugin from %s...'),
+            urlsplit(self._url).hostname,
+        )
         async with (
             aiohttp.ClientSession(
                 headers=_HEADERS,
@@ -105,6 +115,7 @@ class UrlPluginSource(PluginSource):
                 digest.update(chunk)
                 archive.write(chunk)
 
+        logger.debug(I18nString('platform-plugins-logs-downloaded', 'Downloaded bytes: %d.'), size)
         if self._sha256 is not None and digest.hexdigest() != self._sha256.lower():
             raise PluginFetchError('The SHA-256 of the archive is not correct.')
         return source

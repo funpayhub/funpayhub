@@ -13,12 +13,16 @@ from typing import IO, Final
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePosixPath
 
+from hubplatform.i18n import I18nString
+from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 
 from .base import PluginSource
 from ..utils import run_in_thread
 from ..manifest import MANIFEST_NAME
 
+
+logger: Final = plugin_loggers.installer
 
 _MAX_UNPACKED_SIZE: Final = 200 * 1024 * 1024
 _MAX_FILES: Final = 10_000
@@ -41,11 +45,17 @@ class ArchivePluginSource(PluginSource, ABC):
         await run_in_thread(self._unpack_to, destination)
 
     def _unpack_to(self, destination: Path) -> None:
+        unpacker = _Unpacker(destination)
         if isinstance(self._archive, Path):
             with self._archive.open('rb') as file:
-                self._unpack(file, _Unpacker(destination))
+                self._unpack(file, unpacker)
         else:
-            self._unpack(self._archive, _Unpacker(destination))
+            self._unpack(self._archive, unpacker)
+        logger.debug(
+            I18nString('platform-plugins-logs-unpacked', 'Unpacked files: %d, bytes: %d.'),
+            unpacker.files,
+            unpacker.size,
+        )
         _remove_top_folder(destination)
 
     @abstractmethod
@@ -101,8 +111,8 @@ class _Unpacker:
 
     def __init__(self, target: Path) -> None:
         self._target = target
-        self._files = 0
-        self._size = 0
+        self.files = 0
+        self.size = 0
 
     def add(self, name: str, src: IO[bytes]) -> None:
         """Write one file.
@@ -111,8 +121,8 @@ class _Unpacker:
         :param src: File content.
         :raises ValueError: If the path is not safe or the archive is too large.
         """
-        self._files += 1
-        if self._files > _MAX_FILES:
+        self.files += 1
+        if self.files > _MAX_FILES:
             raise ValueError(f'The archive has more than {_MAX_FILES} files.')
 
         parts = PurePosixPath(name).parts
@@ -124,8 +134,8 @@ class _Unpacker:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as dst:
             while chunk := src.read(_CHUNK_SIZE):
-                self._size += len(chunk)
-                if self._size > _MAX_UNPACKED_SIZE:
+                self.size += len(chunk)
+                if self.size > _MAX_UNPACKED_SIZE:
                     raise ValueError(
                         f'The archive is larger than {_MAX_UNPACKED_SIZE} bytes when unpacked.'
                     )

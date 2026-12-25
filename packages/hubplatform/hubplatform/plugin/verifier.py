@@ -12,9 +12,14 @@ from collections.abc import Iterator, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+from hubplatform.i18n import I18nString
+from hubplatform.logging.loggers import plugin as plugin_loggers
+
 from .stages import VerifiedPlugin, IdentifiedPlugin
 from .exceptions import PluginVerificationError
 
+
+logger: Final = plugin_loggers.loader
 
 FILES_LIST: Final = 'files.json'
 SIGNATURE: Final = 'files.json.sig'
@@ -37,6 +42,10 @@ class PluginVerifier:
         """
         try:
             if not (plugin.path / SIGNATURE).exists():
+                logger.debug(
+                    I18nString('platform-plugins-logs-not_signed', 'Plugin %s is not signed.'),
+                    plugin.manifest.package,
+                )
                 return VerifiedPlugin.from_identified_plugin(plugin, False)
 
             files_list = (plugin.path / FILES_LIST).read_bytes()
@@ -46,6 +55,13 @@ class PluginVerifier:
             raise
         except Exception as e:
             raise PluginVerificationError(plugin) from e
+        logger.debug(
+            I18nString(
+                'platform-plugins-logs-signed',
+                'Plugin %s has a trusted signature, and its files are not modified.',
+            ),
+            plugin.manifest.package,
+        )
         return VerifiedPlugin.from_identified_plugin(plugin, True)
 
     def is_signed(self, plugin: IdentifiedPlugin) -> bool:

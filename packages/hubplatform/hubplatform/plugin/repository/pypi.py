@@ -13,11 +13,16 @@ from pydantic import TypeAdapter
 from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist_filename
 from packaging.version import Version
 
+from hubplatform.i18n import I18nString
+from hubplatform.logging.loggers import plugin as plugin_loggers
+
 from .base import PluginRelease, PluginRepository
 from ..source import PluginSource, UrlPluginSource
 from ..manifest import PluginManifest
 from ..exceptions import PluginRepositoryError
 
+
+logger: Final = plugin_loggers.installer
 
 _TIMEOUT: Final = 30
 _HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept': 'text/html, */*;q=0.1'}
@@ -67,7 +72,15 @@ class PypiPluginRepository(PluginRepository):
         links = await self._get_links(self._url)
         if links is None:
             raise PluginRepositoryError(self.name, f'There is no index at {self._url}.')
-        return sorted({canonicalize_name(_get_last_part(i)) for i in links})
+        packages: list[str] = sorted({canonicalize_name(_get_last_part(i)) for i in links})
+        logger.debug(
+            I18nString(
+                'platform-plugins-logs-repository_packages', 'Repository %s: packages found: %d.'
+            ),
+            self.name,
+            len(packages),
+        )
+        return packages
 
     async def get_names(self, packages: list[str]) -> dict[str, str]:
         url = f'{self._api_url}names'
@@ -114,6 +127,15 @@ class PypiPluginRepository(PluginRepository):
                 raise PluginRepositoryError(self.name, f'The link to {file} has no SHA-256.')
             sha256 = digest.removeprefix(_HASH_PREFIX)
             releases.setdefault(version, PluginRelease(package, version, url, sha256))
+        logger.debug(
+            I18nString(
+                'platform-plugins-logs-repository_versions',
+                'Repository %s: versions of %s found: %d.',
+            ),
+            self.name,
+            package,
+            len(releases),
+        )
         return [releases[i] for i in sorted(releases, reverse=True)]
 
     def get_source(self, release: PluginRelease) -> PluginSource:
@@ -149,6 +171,15 @@ class PypiPluginRepository(PluginRepository):
                     method, url, json=json, headers=self._headers, allow_redirects=False
                 ) as response,
             ):
+                logger.debug(
+                    I18nString(
+                        'platform-plugins-logs-repository_response',
+                        'Repository %s: %s request, status %d.',
+                    ),
+                    self.name,
+                    method,
+                    response.status,
+                )
                 if response.status == 404:
                     return None
                 if response.status != 200:

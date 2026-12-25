@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 
 from packaging.utils import canonicalize_name, is_normalized_name
 
+from hubplatform.i18n import I18nString
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 lazy from hubplatform.app import HubPlatformApp
@@ -122,8 +123,19 @@ class PluginsManager:
         """
         async with self._lock:
             self._check_state(PluginManagerState.INITIAL)
+            logger.info(
+                I18nString('platform-plugins-logs-loading', 'Loading plugins from %s...'),
+                self._plugins_dir,
+            )
 
             for folder in self._plugins_dir.glob(f'{_TEMP_PREFIX}*'):
+                logger.debug(
+                    I18nString(
+                        'platform-plugins-logs-removing_prepared',
+                        'Removing old prepared plugin %s.',
+                    ),
+                    folder,
+                )
                 shutil.rmtree(folder, ignore_errors=True)
 
             try:
@@ -131,14 +143,23 @@ class PluginsManager:
             except DisabledPluginsFileError:
                 if not self._safe_mode:
                     raise
-                logger.warning('Unable to read disabled plugins.', exc_info=True)
+                logger.warning(
+                    I18nString(
+                        'platform-plugins-logs-unable_to_read_disabled',
+                        'Unable to read disabled plugins.',
+                    ),
+                    exc_info=True,
+                )
 
             for i in self._loader.discover(self._plugins_dir):
                 try:
                     plugin = self._loader.identify(path=i.path)
                 except Exception as e:
                     logger.warning(
-                        'Failed to identify plugin at %s: %s. Skipping.',
+                        I18nString(
+                            'platform-plugins-logs-unable_to_identify',
+                            'Failed to identify plugin at %s: %s. Skipping.',
+                        ),
                         i.path,
                         str(e),
                         exc_info=True,
@@ -150,7 +171,12 @@ class PluginsManager:
                     err = DuplicatePluginsError(self._plugins[package_name], plugin)
                     self._duplicates[package_name].append(FailedPlugin.from_plugin(plugin, err))
                     logger.warning(
-                        'Duplicate plugin %s at %s. Skipping.', package_name, plugin.path
+                        I18nString(
+                            'platform-plugins-logs-duplicate',
+                            'Duplicate plugin %s at %s. Skipping.',
+                        ),
+                        package_name,
+                        plugin.path,
                     )
                     continue
 
@@ -159,7 +185,10 @@ class PluginsManager:
                 except Exception as e:
                     self._plugins[plugin.manifest.package] = FailedPlugin.from_plugin(plugin, e)
                     logger.warning(
-                        'Failed to verify plugin %s at %s: %s.',
+                        I18nString(
+                            'platform-plugins-logs-unable_to_verify',
+                            'Failed to verify plugin %s at %s: %s.',
+                        ),
                         package_name,
                         plugin.path,
                         str(e),
@@ -168,6 +197,13 @@ class PluginsManager:
 
             if self._safe_mode:
                 self._state = PluginManagerState.LOADED
+                logger.info(
+                    I18nString(
+                        'platform-plugins-logs-safe_mode',
+                        'Safe mode: plugins are not started. Plugins found: %d.',
+                    ),
+                    len(self._plugins),
+                )
                 return
 
             # Python executes compiled cache if it exists, but verifier doesn't check it,
@@ -180,6 +216,13 @@ class PluginsManager:
                 for k, v in self._plugins.items()
                 if not isinstance(v, FailedPlugin) and k not in self._disabled_plugins
             }
+            for name in sorted(self._plugins.keys() & self._disabled_plugins):
+                logger.info(
+                    I18nString(
+                        'platform-plugins-logs-disabled', 'Plugin %s is disabled. Skipping.'
+                    ),
+                    name,
+                )
 
             try:
                 await self._dependencies_installer.install(enabled.values())
@@ -197,8 +240,18 @@ class PluginsManager:
                 except PluginInstantiationError:
                     self._state = PluginManagerState.FAILED
                     raise
+                logger.info(
+                    I18nString('platform-plugins-logs-loaded', 'Plugin %s %s loaded.'),
+                    name,
+                    pl.manifest.version,
+                )
 
             self._state = PluginManagerState.LOADED
+            logger.info(
+                I18nString('platform-plugins-logs-all_loaded', 'Plugins loaded: %d of %d.'),
+                len(self._instantiated_plugins),
+                len(self._plugins),
+            )
 
     async def pre_setup(self) -> None:
         """Run ``pre_setup`` of every running plugin.
@@ -210,6 +263,11 @@ class PluginsManager:
         self._check_state(PluginManagerState.LOADED)
 
         for name, plugin in self._instantiated_plugins.items():
+            logger.debug(
+                I18nString('platform-plugins-logs-running_stage', 'Running %s of plugin %s...'),
+                'pre_setup',
+                name,
+            )
             try:
                 await plugin.pre_setup()
             except Exception as e:
@@ -228,6 +286,11 @@ class PluginsManager:
         self._check_state(PluginManagerState.PRE_SETUP_DONE)
 
         for name, plugin in self._instantiated_plugins.items():
+            logger.debug(
+                I18nString('platform-plugins-logs-running_stage', 'Running %s of plugin %s...'),
+                'post_setup',
+                name,
+            )
             try:
                 await plugin.post_setup()
             except Exception as e:
@@ -250,12 +313,29 @@ class PluginsManager:
         self._plugins_dir.mkdir(parents=True, exist_ok=True)
         folder = self._plugins_dir / f'{_TEMP_PREFIX}{secrets.token_hex(8)}'
         folder.mkdir()
+        logger.info(
+            I18nString('platform-plugins-logs-preparing', 'Getting and checking a new plugin...')
+        )
+        logger.debug(
+            I18nString(
+                'platform-plugins-logs-preparing_details',
+                'Plugin source: %s. Temporary folder: %s.',
+            ),
+            type(source).__name__,
+            folder,
+        )
         try:
             await source.fetch(folder)
-            return await run_in_thread(self._check_new_plugin, folder)
+            plugin = await run_in_thread(self._check_new_plugin, folder)
         except BaseException:
             shutil.rmtree(folder, ignore_errors=True)
             raise
+        logger.info(
+            I18nString('platform-plugins-logs-prepared', 'Plugin %s %s is ready to install.'),
+            plugin.manifest.package,
+            plugin.manifest.version,
+        )
+        return plugin
 
     async def install_prepared(
         self, plugin: VerifiedPlugin, *, overwrite: bool = False
@@ -287,6 +367,11 @@ class PluginsManager:
         :raises PluginInstallationError: If ``plugin`` is not a prepared plugin.
         """
         self._check_prepared(plugin)
+        logger.debug(
+            I18nString('platform-plugins-logs-discarding', 'Deleting prepared plugin %s at %s.'),
+            plugin.manifest.package,
+            plugin.path,
+        )
         async with self._lock:
             await run_in_thread(shutil.rmtree, plugin.path, ignore_errors=True)
 
@@ -389,6 +474,12 @@ class PluginsManager:
                 path, msg=f'Unable to save disabled plugins to {path}: {e}'
             ) from e
         self._disabled_plugins = disabled_plugins
+        logger.info(
+            I18nString(
+                'platform-plugins-logs-disabled_changed', 'Disabled plugins after a restart: %s.'
+            ),
+            sorted(disabled_plugins),
+        )
 
     def _check_new_plugin(self, files: Path) -> VerifiedPlugin:
         """Check the fetched plugin."""
@@ -408,9 +499,7 @@ class PluginsManager:
         """Move the prepared plugin to the plugins folder."""
         package = plugin.manifest.package
         if not plugin.path.is_dir():
-            raise PluginInstallationError(
-                f'Prepared plugin {package} is already installed or discarded.'
-            )
+            raise PluginInstallationError(f'Prepared plugin {package} not found.')
 
         installed = self._plugins.get(package)
         if installed and not overwrite:
@@ -433,6 +522,25 @@ class PluginsManager:
 
         result = VerifiedPlugin(path=target, manifest=plugin.manifest, trusted=plugin.trusted)
         self._plugins[package] = result
+        if installed:
+            logger.info(
+                I18nString(
+                    'platform-plugins-logs-replaced',
+                    'Plugin %s %s replaced version %s. It starts after a restart.',
+                ),
+                package,
+                plugin.manifest.version,
+                installed.manifest.version,
+            )
+        else:
+            logger.info(
+                I18nString(
+                    'platform-plugins-logs-installed',
+                    'Plugin %s %s installed. It starts after a restart.',
+                ),
+                package,
+                plugin.manifest.version,
+            )
         return result
 
     def _uninstall(self, path: Path) -> None:
@@ -450,6 +558,7 @@ class PluginsManager:
             copies[:] = [i for i in copies if i.path.exists()]
             if not copies:
                 del self._duplicates[package]
+        logger.info(I18nString('platform-plugins-logs-uninstalled', 'Plugin at %s deleted.'), path)
 
     def _verify(self, plugin: IdentifiedPlugin) -> VerifiedPlugin:
         """Check the app version, the signature and the files of the plugin."""

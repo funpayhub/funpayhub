@@ -19,6 +19,7 @@ from collections.abc import Mapping, Iterable, Sequence
 
 from packaging.requirements import Requirement
 
+from hubplatform.i18n import I18nString
 from hubplatform.logging.loggers import plugin as plugin_loggers
 from hubplatform.updates.releases import replace_with_retry
 
@@ -70,11 +71,19 @@ class PluginDependenciesInstaller(ABC):
             i.manifest.package: i.manifest.dependencies for i in plugins if i.manifest.dependencies
         }
         if not requirements:
+            logger.debug(
+                I18nString(
+                    'platform-plugins-logs-no_dependencies', 'The plugins have no dependencies.'
+                )
+            )
             return
 
         if not self._constraints.is_file():
             logger.warning(
-                'Constraints file %s is not found, ignoring the versions of the app packages.',
+                I18nString(
+                    'platform-plugins-logs-no_constraints',
+                    'Constraints file %s is not found, ignoring the versions of the app packages.',
+                ),
                 self._constraints,
             )
 
@@ -83,6 +92,13 @@ class PluginDependenciesInstaller(ABC):
             if rebuild or not folder.is_dir():
                 await self._build(requirements, folder, rebuild)
             else:
+                logger.debug(
+                    I18nString(
+                        'platform-plugins-logs-dependencies_ready',
+                        'Plugin dependencies are already installed in %s.',
+                    ),
+                    folder,
+                )
                 await asyncio.to_thread(self._remove_old_folders, folder)
         except OSError as e:
             raise PluginDependenciesError(f'Unable to install plugin dependencies: {e}') from e
@@ -95,6 +111,18 @@ class PluginDependenciesInstaller(ABC):
         self, requirements: Mapping[str, Sequence[Requirement]], folder: Path, rebuild: bool
     ) -> None:
         """Install ``requirements`` into a temporary folder and rename it to ``folder``."""
+        logger.info(
+            I18nString(
+                'platform-plugins-logs-installing_dependencies',
+                'Installing dependencies of plugins: %s...',
+            ),
+            list(requirements),
+        )
+        # A requirement can contain a link with a password, so the log gets only names.
+        logger.debug(
+            I18nString('platform-plugins-logs-packages', 'Packages to install: %s.'),
+            sorted({j.name for i in requirements.values() for j in i}),
+        )
         self._path.mkdir(parents=True, exist_ok=True)
         temp = self._temp_folder()
         deadline = asyncio.get_running_loop().time() + self._timeout
@@ -111,14 +139,48 @@ class PluginDependenciesInstaller(ABC):
 
             if conflict is None:
                 await asyncio.to_thread(self._publish, temp, folder, rebuild)
+                logger.info(
+                    I18nString(
+                        'platform-plugins-logs-dependencies_installed',
+                        'Plugin dependencies installed.',
+                    )
+                )
+                logger.debug(
+                    I18nString(
+                        'platform-plugins-logs-dependencies_folder',
+                        'Folder with plugin dependencies: %s.',
+                    ),
+                    folder,
+                )
                 return
+
+            logger.info(
+                I18nString(
+                    'platform-plugins-logs-finding_conflicts',
+                    'Plugin dependencies conflict. Looking for the conflicting plugins...',
+                )
+            )
 
             try:
                 async with asyncio.timeout_at(deadline):
                     conflicts = await self._find_conflicts(requirements, temp)
             except TimeoutError, PluginDependenciesError:
-                logger.warning('Unable to find the conflicting plugins.', exc_info=True)
+                logger.warning(
+                    I18nString(
+                        'platform-plugins-logs-unable_to_find_conflicts',
+                        'Unable to find the conflicting plugins.',
+                    ),
+                    exc_info=True,
+                )
                 conflicts = []
+            if conflicts:
+                logger.warning(
+                    I18nString(
+                        'platform-plugins-logs-conflicts',
+                        'Plugins with conflicting dependencies: %s.',
+                    ),
+                    [' + '.join(i.plugins) for i in conflicts],
+                )
             raise PluginDependenciesConflictError(conflicts, details=conflict)
         finally:
             await asyncio.to_thread(shutil.rmtree, temp, True)
@@ -139,12 +201,23 @@ class PluginDependenciesInstaller(ABC):
                 continue
             try:
                 if not i.name.startswith(_TEMP_PREFIX):
+                    logger.debug(
+                        I18nString(
+                            'platform-plugins-logs-removing_dependencies',
+                            'Removing old plugin dependencies %s.',
+                        ),
+                        i,
+                    )
                     self._remove_folder(i)
                 # Another process can still use a new temporary folder.
                 elif time.time() - i.stat().st_mtime > self._timeout:
                     shutil.rmtree(i, ignore_errors=True)
             except OSError:
-                logger.warning('Unable to remove %s.', i, exc_info=True)
+                logger.warning(
+                    I18nString('platform-plugins-logs-unable_to_remove', 'Unable to remove %s.'),
+                    i,
+                    exc_info=True,
+                )
 
     def _remove_folder(self, folder: Path) -> None:
         # A partly removed folder must not keep its name, because the app can use it again.
