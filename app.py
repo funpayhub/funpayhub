@@ -26,24 +26,28 @@ sys.stdout.flush()
 Intro(version=read_version()).play()
 
 
+import os
 import html
+import logging
 from typing import Any
 
 from pyconfigtree import MutableParameter
 from hubplatform.app import HubPlatformApp
 from hubplatform.i18n import global_translator
-from hubplatform.runtime import LauncherEnvironment
+from hubplatform.runtime import ExitCodes, LauncherEnvironment
 from hubplatform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
 from hubplatform.goods_source import FileGoodsSource, GoodsSourcesManager, global_sources_manager
 from hubplatform.logging.setup import setup_logging
 from hubplatform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
+from hubplatform.plugin.exceptions import PluginError
 
 from dothub.loggers import app as logger
 from dothub.app.properties import FunPayHubProperties
 from dothub.app.expressions import get_app_expressions_manager
 from dothub.app.components.funpay_component import FunPayComponent, FunPayProperties
 from dothub.app.components.telegram_component import TelegramComponent, TelegramProperties
+from dothub.app.components.telegram_component.components.main_menu_ui.ui import is_safe_mode
 
 
 setup_logging(global_translator())
@@ -133,6 +137,7 @@ async def main() -> int:
         goods_manager=goods_manager,
         translator=translator,
         components=[telegram_component, funpay_component],
+        load_plugins=not is_safe_mode(),
     )
     app.expressions_manager.merge_from(get_app_expressions_manager())
 
@@ -148,7 +153,13 @@ async def main() -> int:
         )
         app.app_context.provide('App', 'versions_manager', versions_manager)
         app.app_context.provide('App', 'release_installer', installer)
-        await app.setup()
+        try:
+            await app.setup()
+        except PluginError:
+            logger.critical('Ошибка плагинов. Нужен безопасный режим.', exc_info=True)
+            # Open database connections keep the process alive, so a normal exit can hang.
+            logging.shutdown()
+            os._exit(ExitCodes.RESTART_SAFE)
         if installer is not None:
             notify_update_result(installer, telegram_component)
 

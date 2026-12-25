@@ -212,4 +212,15 @@ async def build_main_menu(
         ),
     )
 
+    menu.main_keyboard.append(
+        KeyboardBlockSpec.callback_button(
+            block_id='app:open_plugins',
+            text=I18nString('🧩 Плагины'),
+            callback_data=OpenMenu(
+                menu_id=PlatformMenuIDs.plugins.plugins_list_menu,
+                context=MenuContext().dump(),
+            ),
+        ),
+    )
+
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
