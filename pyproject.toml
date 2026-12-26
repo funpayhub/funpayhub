@@ -10,6 +10,7 @@ dependencies = [
     "aiosqlite~=0.22.1",
     "eventry~=0.7.2",
     "funpaybotengine==0.11.0rc5",
+    "aiogram~=3",
     "hubplatform",
     "packaging~=26.0",
     "pillow~=13.0",
