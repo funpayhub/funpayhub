@@ -71,7 +71,8 @@ async def set_reply_in_review_state(
 
     if isinstance(cbd, ReplyInChatCallback):
         state_data = EnteringReviewChatReplyState(
-            chat_id=cbd.chat_id, session_id=result.session.id
+            chat_id=cbd.chat_id,
+            session_id=result.session.id,
         )
     else:
         state_data = EnteringReviewReplyState(order_id=cbd.order_id, session_id=result.session.id)

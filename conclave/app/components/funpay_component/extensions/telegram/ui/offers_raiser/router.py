@@ -53,7 +53,9 @@ async def update_profile(
 
 @router.callback_query(cbs.RerenderMenuCallback.filter())
 async def rerender_menu(
-    q: Query, cbd: cbs.RerenderMenuCallback, telegram_ui_manager: UIManager
+    q: Query,
+    cbd: cbs.RerenderMenuCallback,
+    telegram_ui_manager: UIManager,
 ) -> None:
     await telegram_ui_manager.rerender_session(session_id=cbd.session_id, trigger=q)
     await q.answer()

@@ -12,7 +12,8 @@ class OpenBindGoodsMenuCallback(SessionCallbackData, identifier='open_bind_goods
 
 
 class BindGoodsSourceToAutoDeliveryCallback(
-    SessionCallbackData, identifier='bind_goods_source_to_ad'
+    SessionCallbackData,
+    identifier='bind_goods_source_to_ad',
 ):
     rule: str
     source_id: str

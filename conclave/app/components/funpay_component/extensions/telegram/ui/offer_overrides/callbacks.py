@@ -10,7 +10,8 @@ from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class OpenAddOfferOverrideMenuCallback(
-    SessionCallbackData, identifier='app.fp.open_add_offer_override'
+    SessionCallbackData,
+    identifier='app.fp.open_add_offer_override',
 ):
     node_path: list[str]
 

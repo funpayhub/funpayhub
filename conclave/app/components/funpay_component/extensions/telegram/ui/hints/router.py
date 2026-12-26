@@ -20,7 +20,9 @@ _notification_types = {
 
 @router.callback_query(HideHintCallback.filter())
 async def hide_hint(
-    q: Query, telegram_properties: TelegramProperties, cbd: HideHintCallback
+    q: Query,
+    telegram_properties: TelegramProperties,
+    cbd: HideHintCallback,
 ) -> None:
     notification_type = _notification_types.get(cbd.node_id)
     if notification_type is None:

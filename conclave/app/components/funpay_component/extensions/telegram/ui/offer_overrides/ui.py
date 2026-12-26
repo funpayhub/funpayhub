@@ -84,7 +84,8 @@ async def add_offer_override_menu(
             if offers_node.has_id(offer.id):
                 continue
             callback = AddOfferOverrideCallback(
-                node_path=ctx.context.node_path, offer_id=str(offer.id)
+                node_path=ctx.context.node_path,
+                offer_id=str(offer.id),
             )
         else:
             # Different offers may have the same name, but they share the same settings.
