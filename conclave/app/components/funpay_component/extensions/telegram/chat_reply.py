@@ -20,28 +20,7 @@ from .metas import FunPayChatMeta
 router = Router(name='app:funpay_component:telegram_extension:chat_reply')
 
 
-class ReplyToFunPayChatFilter(Filter):
-    """Pass a text message that replies to a message with a FunPay chat meta.
-
-    Gives the meta to the handler as ``meta``.
-    """
-
-    async def __call__(self, message: Message) -> Literal[False] | dict[str, Any]:
-        if not isinstance(message, Message) or not message.text:
-            return False
-        if message.reply_to_message is None:
-            return False
-
-        try:
-            meta = FunPayChatMeta.unpack(message.reply_to_message)
-        except MetaDecodeError:
-            return False
-        if meta is None:
-            return False
-        return {'meta': meta}
-
-
-@router.message(ReplyToFunPayChatFilter())
+@router.message(FunPayChatMeta.filter(in_reply=True))
 async def reply_in_funpay_chat(
     m: Message,
     meta: FunPayChatMeta,
