@@ -7,13 +7,15 @@ from contextlib import suppress
 
 from pyconfigtree import Properties
 from aiogram.types import Message, CallbackQuery
-from conclave.platform.i18n import I18nString
 from aiogram.fsm.context import FSMContext
+
+from conclave.platform.i18n import I18nString
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager
-from conclave.platform.app.components.telegram.menu_ids import PropertiesMenuIDs
-from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
-
+from conclave.app.components.telegram_component.ui.properties import (
+    NodeMenuContext,
+    PropertiesMenuIDs,
+)
 from conclave.app.components.funpay_component.properties.offer_overrides import (
     OfferIdNode,
     OffersByName,

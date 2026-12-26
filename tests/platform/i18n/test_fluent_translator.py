@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from conclave.platform.i18n.types import I18nString
 from conclave.platform.i18n.fluent import FluentTranslator
 
@@ -26,7 +27,8 @@ def translator() -> FluentTranslator:
 
 
 def test_translates_messages_and_substitutes_variables(
-    tmp_path: Path, translator: FluentTranslator
+    tmp_path: Path,
+    translator: FluentTranslator,
 ) -> None:
     write_translations(
         tmp_path,
@@ -40,7 +42,8 @@ def test_translates_messages_and_substitutes_variables(
 
 
 def test_returns_message_id_when_translation_is_missing(
-    tmp_path: Path, translator: FluentTranslator
+    tmp_path: Path,
+    translator: FluentTranslator,
 ) -> None:
     write_translations(tmp_path, 'en_US', 'known-message = Known message\n')
     translator.add_translations(tmp_path)
@@ -49,7 +52,8 @@ def test_returns_message_id_when_translation_is_missing(
 
 
 def test_loads_translations_from_all_visible_ftl_files(
-    tmp_path: Path, translator: FluentTranslator
+    tmp_path: Path,
+    translator: FluentTranslator,
 ) -> None:
     write_translations(tmp_path, 'en_US', 'first-message = First\n', 'first.ftl')
     write_translations(tmp_path, 'en_US', 'second-message = Second\n', 'second.ftl')
@@ -67,7 +71,8 @@ def test_loads_translations_from_all_visible_ftl_files(
 
 
 def test_combines_multiple_translation_sources(
-    tmp_path: Path, translator: FluentTranslator
+    tmp_path: Path,
+    translator: FluentTranslator,
 ) -> None:
     first_source = tmp_path / 'first'
     second_source = tmp_path / 'second'

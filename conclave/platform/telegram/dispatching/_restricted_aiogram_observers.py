@@ -17,7 +17,7 @@ def _check_filter_type(filter_: Any) -> None:
             'is not supported by Hub Platform. '
             'Use `hubplatform.telegram.callback_data.CallbackQueryFilter` instead. '
             "If the filter was created via aiogram's `CallbackData.filter()`, "
-            'use `hubplatform.telegram.callback_data.CallbackData.filter()` instead.'
+            'use `hubplatform.telegram.callback_data.CallbackData.filter()` instead.',
         )
 
 

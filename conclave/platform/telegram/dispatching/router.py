@@ -15,7 +15,7 @@ def _check_router_type(router: Any) -> None:
     if not isinstance(router, Router):
         raise TypeError(
             '`aiogram.Router` is not supported by Hub Platform. '
-            'Use `hubplatform.telegram.Router` instead. '
+            'Use `hubplatform.telegram.Router` instead. ',
         )
 
 
@@ -24,7 +24,8 @@ class Router(AiogramRouter):
         super().__init__(name=name)
 
         self.callback_query = RestrictedCallbackQueryObserver(
-            router=self, event_name='callback_query'
+            router=self,
+            event_name='callback_query',
         )
         self.observers['callback_query'] = self.callback_query
 

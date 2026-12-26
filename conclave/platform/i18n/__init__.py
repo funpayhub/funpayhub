@@ -55,7 +55,9 @@ def global_translator() -> Translator:
 
 
 def translate(
-    val: str | Template, translator: Translator | None = None, translate_raw_string: bool = False
+    val: str | Template,
+    translator: Translator | None = None,
+    translate_raw_string: bool = False,
 ) -> str:
     if translator is None:
         return val if isinstance(val, str) else convert(val, 's')

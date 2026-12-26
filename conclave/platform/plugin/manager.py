@@ -21,7 +21,6 @@ from conclave.platform.i18n import I18nString
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 from conclave.platform.updates.releases import replace_with_retry
 lazy from conclave.platform.app import HubPlatformApp
-from .repository import PluginRepositoriesManager
 
 from .utils import run_in_thread
 from .loader import PluginLoader
@@ -36,14 +35,15 @@ from .exceptions import (
     PluginSetupError,
     DuplicatePluginsError,
     PluginDependenciesError,
-    PluginNotInstalledError,
     PluginInstallationError,
+    PluginNotInstalledError,
     DisabledPluginsFileError,
     PluginInstantiationError,
     PluginIdentificationError,
     PluginAlreadyInstalledError,
     PreparedPluginNotFoundError,
 )
+from .repository import PluginRepositoriesManager
 from .dependencies import PluginDependenciesInstaller, UvPluginDependenciesInstaller
 
 
@@ -106,7 +106,11 @@ class PluginsManager:
         self._duplicates: dict[str, list[FailedPlugin]] = defaultdict(list)
         self._disabled_plugins: set[str] = set()
         self._dependencies_error: PluginDependenciesError | None = None
-        self._repositories_manager = repositories_manager if repositories_manager is not None else PluginRepositoriesManager()
+        self._repositories_manager = (
+            repositories_manager
+            if repositories_manager is not None
+            else PluginRepositoriesManager()
+        )
 
         self._lock = asyncio.Lock()
         self._state = PluginManagerState.INITIAL
@@ -223,7 +227,8 @@ class PluginsManager:
             for name in sorted(self._plugins.keys() & self._disabled_plugins):
                 logger.info(
                     I18nString(
-                        'platform-plugins-logs-disabled', 'Plugin %s is disabled. Skipping.'
+                        'platform-plugins-logs-disabled',
+                        'Plugin %s is disabled. Skipping.',
                     ),
                     name,
                 )
@@ -318,7 +323,7 @@ class PluginsManager:
         folder = self._plugins_dir / f'{_TEMP_PREFIX}{secrets.token_hex(8)}'
         folder.mkdir()
         logger.info(
-            I18nString('platform-plugins-logs-preparing', 'Getting and checking a new plugin...')
+            I18nString('platform-plugins-logs-preparing', 'Getting and checking a new plugin...'),
         )
         logger.debug(
             I18nString(
@@ -342,7 +347,10 @@ class PluginsManager:
         return plugin
 
     async def install_prepared(
-        self, path: Path | str, *, overwrite: bool = False
+        self,
+        path: Path | str,
+        *,
+        overwrite: bool = False,
     ) -> VerifiedPlugin:
         """Check a prepared plugin again and put it into the plugins folder.
 
@@ -471,12 +479,14 @@ class PluginsManager:
             replace_with_retry(temp, path)
         except OSError as e:
             raise DisabledPluginsFileError(
-                path, msg=f'Unable to save disabled plugins to {path}: {e}'
+                path,
+                msg=f'Unable to save disabled plugins to {path}: {e}',
             ) from e
         self._disabled_plugins = disabled_plugins
         logger.info(
             I18nString(
-                'platform-plugins-logs-disabled_changed', 'Disabled plugins after a restart: %s.'
+                'platform-plugins-logs-disabled_changed',
+                'Disabled plugins after a restart: %s.',
             ),
             sorted(disabled_plugins),
         )

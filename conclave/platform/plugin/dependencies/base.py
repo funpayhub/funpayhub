@@ -73,8 +73,9 @@ class PluginDependenciesInstaller(ABC):
         if not requirements:
             logger.debug(
                 I18nString(
-                    'platform-plugins-logs-no_dependencies', 'The plugins have no dependencies.'
-                )
+                    'platform-plugins-logs-no_dependencies',
+                    'The plugins have no dependencies.',
+                ),
             )
             return
 
@@ -108,7 +109,10 @@ class PluginDependenciesInstaller(ABC):
         importlib.invalidate_caches()
 
     async def _build(
-        self, requirements: Mapping[str, Sequence[Requirement]], folder: Path, rebuild: bool
+        self,
+        requirements: Mapping[str, Sequence[Requirement]],
+        folder: Path,
+        rebuild: bool,
     ) -> None:
         """Install ``requirements`` into a temporary folder and rename it to ``folder``."""
         logger.info(
@@ -130,11 +134,13 @@ class PluginDependenciesInstaller(ABC):
             try:
                 async with asyncio.timeout_at(deadline):
                     conflict = await self._install(
-                        [j for i in requirements.values() for j in i], temp, no_cache=rebuild
+                        [j for i in requirements.values() for j in i],
+                        temp,
+                        no_cache=rebuild,
                     )
             except TimeoutError as e:
                 raise PluginDependenciesError(
-                    f'Plugin dependencies were not installed in {self._timeout} seconds.'
+                    f'Plugin dependencies were not installed in {self._timeout} seconds.',
                 ) from e
 
             if conflict is None:
@@ -143,7 +149,7 @@ class PluginDependenciesInstaller(ABC):
                     I18nString(
                         'platform-plugins-logs-dependencies_installed',
                         'Plugin dependencies installed.',
-                    )
+                    ),
                 )
                 logger.debug(
                     I18nString(
@@ -158,7 +164,7 @@ class PluginDependenciesInstaller(ABC):
                 I18nString(
                     'platform-plugins-logs-finding_conflicts',
                     'Plugin dependencies conflict. Looking for the conflicting plugins...',
-                )
+                ),
             )
 
             try:
@@ -243,7 +249,9 @@ class PluginDependenciesInstaller(ABC):
         return hashlib.sha256('\n'.join(parts).encode()).hexdigest()[:16]
 
     async def _find_conflicts(
-        self, requirements: Mapping[str, Sequence[Requirement]], target: Path
+        self,
+        requirements: Mapping[str, Sequence[Requirement]],
+        target: Path,
     ) -> list[DependencyConflict]:
         """Return the plugins that conflict with the app or with each other.
 
@@ -259,7 +267,9 @@ class PluginDependenciesInstaller(ABC):
 
         for pair in combinations(compatible, 2):
             details = await self._install(
-                [j for i in pair for j in requirements[i]], target, dry_run=True
+                [j for i in pair for j in requirements[i]],
+                target,
+                dry_run=True,
             )
             if details is not None:
                 conflicts.append(DependencyConflict(plugins=pair, details=details))

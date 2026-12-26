@@ -9,9 +9,9 @@ from typing import Any, Literal
 
 from aiogram.types import Message, ReactionTypeEmoji
 from aiogram.filters import Filter
+
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.meta import MetaDecodeError
-
 lazy from conclave.app.components import FunPayComponent
 
 from .metas import FunPayChatMeta

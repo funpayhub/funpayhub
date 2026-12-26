@@ -6,7 +6,11 @@ __all__ = ['Dispatcher']
 from typing import Any
 from collections.abc import Mapping
 
-from eventry.asyncio import Router, Dispatcher as BaseDispatcher, DispatchingConfig
+from eventry.asyncio import (
+    Router,
+    Dispatcher as BaseDispatcher,
+    DispatchingConfig,
+)
 
 
 class Dispatcher(BaseDispatcher):

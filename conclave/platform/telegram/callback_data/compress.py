@@ -57,7 +57,7 @@ class ZLibBase85CompressionCodec(CompressionCodec):
 
         if len(self.compression_dict) > 32768:
             raise ValueError(
-                f'Compression dict is too large ({len(self.compression_dict)} > 32768).'
+                f'Compression dict is too large ({len(self.compression_dict)} > 32768).',
             )
 
     def compress(self, data: str | bytes) -> bytes:
@@ -130,7 +130,10 @@ class CompressionCodecsRegistry:
             raise VersionAlreadyExistsError(f'Version {version!r} already exists.')
 
     def add_codec(
-        self, cfg: CompressionCodec, ensure_not_exists: bool = True, set_default: bool = False
+        self,
+        cfg: CompressionCodec,
+        ensure_not_exists: bool = True,
+        set_default: bool = False,
     ) -> None:
         self.check_registry_locked()
         self.check_version(cfg.version, check_reserved=True, ensure_not_exists=ensure_not_exists)
@@ -153,7 +156,10 @@ class CompressionCodecsRegistry:
         self._default_codec_version = version
 
     def compress(
-        self, data: str | bytes, version: str | None = None, fallback_reserved: bool = False
+        self,
+        data: str | bytes,
+        version: str | None = None,
+        fallback_reserved: bool = False,
     ) -> bytes:
         if version is not None:
             try:

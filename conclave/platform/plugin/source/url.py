@@ -103,7 +103,7 @@ class UrlPluginSource(PluginSource):
             source = _find_source(self._url) or _find_source(str(response.url))
             if source is None:
                 raise PluginFetchError(
-                    f'The link must lead to one of these files: {", ".join(_SOURCES)}.'
+                    f'The link must lead to one of these files: {", ".join(_SOURCES)}.',
                 )
 
             size = 0

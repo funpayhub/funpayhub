@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pytest
+
 from conclave.platform.core import PydanticSerializableMixin
 from conclave.platform.telegram.callback_data import (
     CallbackData,

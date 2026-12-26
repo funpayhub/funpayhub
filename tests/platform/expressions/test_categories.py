@@ -4,6 +4,7 @@ from dataclasses import replace
 from collections.abc import Iterator, Sequence
 
 import pytest
+
 from conclave.platform.expressions.manager.category import (
     ExpressionsCategoryInfo,
     ExpressionsCategoryNode,
@@ -318,7 +319,8 @@ class TestExpressionsCategoryNodeDefinition:
 
     def test_definition_of_defined_node_raises_error(self) -> None:
         root = ExpressionsCategoryNode(
-            'root', info=ExpressionsCategoryInfo(name='name', description='description')
+            'root',
+            info=ExpressionsCategoryInfo(name='name', description='description'),
         )
 
         with pytest.raises(RuntimeError, match='already defined'):

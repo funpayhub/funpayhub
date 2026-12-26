@@ -10,12 +10,15 @@ from conclave.platform.telegram.ui import (
     MenuBuildingState,
 )
 from conclave.platform.goods_source import GoodsSourcesManager
-from conclave.platform.app.components.telegram.menu_ids import MenuIDs
-from conclave.platform.app.components.telegram.ui.widgets import cancel_button
-from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
-
 from conclave.app.components.funpay_component.properties import FunPayProperties
+from conclave.app.components.telegram_component.ui.properties import (
+    NodeMenuContext,
+    PropertiesMenuIDs,
+)
+from conclave.app.components.telegram_component.ui.general.widgets import cancel_button
+from conclave.app.components.telegram_component.ui.general.finalizers import (
+    StripAndNavigationFinalizer,
+)
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import (
@@ -74,7 +77,7 @@ async def is_ad_node_filter(
 
 
 @registry.add_menu_modification(
-    menu_id=MenuIDs.properties.properties_menu,
+    menu_id=PropertiesMenuIDs.properties_menu,
     modification_id='app:replace_sources_list_button',
     filter=is_ad_node_filter,
 )

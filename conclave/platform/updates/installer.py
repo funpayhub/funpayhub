@@ -153,11 +153,13 @@ class ReleaseInstaller:
     def _check_manifest(self, manifest: ReleaseManifest, version: Version) -> None:
         if manifest.version != version:
             raise ValueError(
-                f'Release archive contains version {manifest.version}, expected {version}.'
+                f'Release archive contains version {manifest.version}, expected {version}.',
             )
         if manifest.launcher_protocol > self._launcher_protocol:
             raise exc.LauncherOutdatedError(
-                version, manifest.launcher_protocol, self._launcher_protocol
+                version,
+                manifest.launcher_protocol,
+                self._launcher_protocol,
             )
 
     @staticmethod
@@ -212,7 +214,7 @@ class ReleaseInstaller:
         if process.returncode != 0:
             raise RuntimeError(
                 f'Command {args[0]!r} {" ".join(args[1:2])} exited with code '
-                f'{process.returncode}:\n{text[-4000:]}'
+                f'{process.returncode}:\n{text[-4000:]}',
             )
         if text:
             logger.debug('%s output:\n%s', Path(args[0]).name, text)

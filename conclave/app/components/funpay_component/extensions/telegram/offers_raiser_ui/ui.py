@@ -7,6 +7,8 @@ from datetime import datetime
 from collections.abc import Iterable
 
 from pydantic import BaseModel
+
+from conclave.loggers import funpay_component as logger
 from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
@@ -16,13 +18,13 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from conclave.platform.app.components.telegram.properties.callbacks import NextValue
-
-from conclave.loggers import funpay_component as logger
 from conclave.app.components.funpay_component.offers_raiser import (
     RaisingCategory,
     get_raisable_categories,
+)
+from conclave.app.components.telegram_component.ui.properties import NextValueCallback
+from conclave.app.components.telegram_component.ui.general.finalizers import (
+    StripAndNavigationFinalizer,
 )
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
@@ -148,7 +150,7 @@ async def offers_raiser_menu(
         KeyboardBlockSpec.callback_button(
             block_id='app:funpay_component:offers_raiser:toggle',
             text='⏹ Выключить автоподнятие' if enabled else '▶️ Включить автоподнятие',
-            callback_data=NextValue(node_path=list(funpay_props.auto_raise.path)),
+            callback_data=NextValueCallback(node_path=list(funpay_props.auto_raise.path)),
             style='danger' if enabled else 'success',
         ),
     )

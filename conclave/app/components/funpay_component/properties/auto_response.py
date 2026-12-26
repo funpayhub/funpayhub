@@ -7,11 +7,11 @@ __all__ = [
 ]
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
-from conclave.platform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
-from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
 
+from conclave.platform.i18n import I18nString
 from conclave.app.properties import DynamicNode, DynamicNodesMixin
+from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
 
 
 class CommandNode(DynamicNode, Properties):

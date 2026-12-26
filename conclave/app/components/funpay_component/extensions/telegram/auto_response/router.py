@@ -4,10 +4,13 @@ from typing import TYPE_CHECKING
 
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
+
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
-from conclave.platform.app.components.telegram.menu_ids import PropertiesMenuIDs
-from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
+from conclave.app.components.telegram_component.ui.properties import (
+    NodeMenuContext,
+    PropertiesMenuIDs,
+)
 
 from .states import AddingAutoResponseRule
 from ..menu_ids import MenuIDs as ExtensionMenuIDs

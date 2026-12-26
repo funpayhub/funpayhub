@@ -74,13 +74,14 @@ def validate_meta_identifier(identifier: str) -> str:
     if not isinstance(identifier, str) or not _META_IDENTIFIER_RE.fullmatch(identifier):
         raise InvalidMetaIdentifierError(
             f'Meta identifier must contain only a-zA-Z0-9_ and be 1-128 chars long, '
-            f'got {identifier!r}.'
+            f'got {identifier!r}.',
         )
     return identifier
 
 
 def iter_metadata_blocks(
-    source: SOURCE, identifier: str | None = None
+    source: SOURCE,
+    identifier: str | None = None,
 ) -> Iterator[RichBlockAnchor]:
     """Iterate over the meta anchors in a source.
 
@@ -172,7 +173,7 @@ class MetaEnvelope(BaseModel):
 
         if not isinstance(fields, dict):
             raise MetaDecodeError(
-                f'Meta {name!r} must hold a dict, got {type(fields).__name__!r}.'
+                f'Meta {name!r} must hold a dict, got {type(fields).__name__!r}.',
             )
         return cls(identifier=name, fields=fields)
 
@@ -224,7 +225,7 @@ class Meta(BaseModel):
         if envelope.identifier != cls.identifier:
             raise MetaDecodeError(
                 f'Envelope meta identifier ({envelope.identifier!r}) does not match '
-                f'{cls.__name__!r} meta identifier ({cls.identifier!r}).'
+                f'{cls.__name__!r} meta identifier ({cls.identifier!r}).',
             )
 
         try:

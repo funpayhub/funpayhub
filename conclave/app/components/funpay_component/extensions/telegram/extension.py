@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING
 from functools import partial
 
 from conclave.platform.telegram.commands import Command
-from conclave.platform.app.components.telegram.component import TelegramComponentExtension
-
-from conclave.app.components.telegram_component import TelegramComponent
+from conclave.app.components.telegram_component import (
+    TelegramComponent,
+    TelegramComponentExtension,
+)
 from conclave.app.components.funpay_component.properties.telegram_notifications import (
     FunPayNotificationsCategory,
 )

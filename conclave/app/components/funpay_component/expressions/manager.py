@@ -11,8 +11,8 @@ from funpaybotengine.dispatching import (
     OrderRelatedEvent,
     SaleStatusChanged,
 )
-from conclave.platform.expressions.manager import ExpressionsManager
 
+from conclave.platform.expressions.manager import ExpressionsManager
 lazy from conclave.app.components.funpay_component.futures.keys import AutoDelivery
 
 from .traits import FunPayGoodsTrait, FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait

@@ -120,7 +120,8 @@ class UIManager:
 
     @staticmethod
     def _environment_from_session(
-        session: MenuSession, actor_id: int | None = None
+        session: MenuSession,
+        actor_id: int | None = None,
     ) -> MenuEnvironment:
         return MenuEnvironment(
             chat_id=session.chat_id,
@@ -192,7 +193,7 @@ class UIManager:
         if (bot := self._bot_from_environment(trigger, bot)) is None:
             raise ValueError(
                 'Cannot rerender session: '
-                'Bot instance was neither found in the trigger object nor explicitly provided.'
+                'Bot instance was neither found in the trigger object nor explicitly provided.',
             )
 
         menu = await self._build_session(session, actor_id=actor_id)
@@ -327,13 +328,13 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot open menu: '
-                'Bot instance was neither found in the environment object nor explicitly provided.'
+                'Bot instance was neither found in the environment object nor explicitly provided.',
             )
 
         environment = self.environment_from_obj(environment)
         if environment.chat_id is None:
             raise ValueError(
-                'Cannot open menu: chat ID was not provided in the environment object.'
+                'Cannot open menu: chat ID was not provided in the environment object.',
             )
 
         return await self._create_and_deliver_session(
@@ -355,13 +356,13 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot clone session: '
-                'Bot instance was neither found in the environment object nor explicitly provided.'
+                'Bot instance was neither found in the environment object nor explicitly provided.',
             )
 
         environment = self.environment_from_obj(environment)
         if environment.chat_id is None:
             raise ValueError(
-                'Cannot clone session: chat ID was not provided in the environment object.'
+                'Cannot clone session: chat ID was not provided in the environment object.',
             )
 
         source = await self.session_storage.get(session_id)
@@ -393,7 +394,7 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot replace menu: '
-                'Bot instance was neither found in the environment object nor explicitly provided.'
+                'Bot instance was neither found in the environment object nor explicitly provided.',
             )
 
         async with self.session_storage.transaction(
@@ -407,7 +408,9 @@ class UIManager:
                 session.history.append(session.current)
 
             session.current = MenuFrame.from_menu_context(
-                menu_id, context, view_state if view_state is not None else MenuViewState()
+                menu_id,
+                context,
+                view_state if view_state is not None else MenuViewState(),
             )
             return await self._rerender_session(
                 session=session,

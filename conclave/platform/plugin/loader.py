@@ -62,7 +62,8 @@ class PluginLoader:
             elif not i.name.startswith('.') and i.is_dir():
                 logger.debug(
                     I18nString(
-                        'platform-plugins-logs-no_manifest', 'Folder %s has no %s. Skipping.'
+                        'platform-plugins-logs-no_manifest',
+                        'Folder %s has no %s. Skipping.',
                     ),
                     i,
                     MANIFEST_NAME,
@@ -83,7 +84,8 @@ class PluginLoader:
             manifest = PluginManifest.from_pyproject(path / MANIFEST_NAME)
         except Exception as e:
             raise PluginIdentificationError(
-                DiscoveredPlugin(path=path), msg=f'Unable to read the plugin manifest: {e}'
+                DiscoveredPlugin(path=path),
+                msg=f'Unable to read the plugin manifest: {e}',
             ) from e
 
         plugin = IdentifiedPlugin(path=path, manifest=manifest)

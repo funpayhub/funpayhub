@@ -6,6 +6,7 @@ __all__ = [
 ]
 
 from pyconfigtree import Properties, BoolParameter
+
 from conclave.platform.i18n import I18nString
 
 

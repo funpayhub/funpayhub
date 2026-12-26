@@ -17,9 +17,9 @@ from funpaybotengine import Router
 from funpaybotengine.types import Message
 from funpaybotengine.runner import EventsPack
 from funpaybotengine.dispatching import ReviewEvent
-from conclave.platform.expressions.manager import EvaluationResult
 from funpaybotengine.dispatching.events import NewSale, NewMessage, ChatChanged
 
+from conclave.platform.expressions.manager import EvaluationResult
 from conclave.app.components.telegram_component import TelegramProperties
 
 from .menu_ids import MenuIDs as ExtensionMenuIDs

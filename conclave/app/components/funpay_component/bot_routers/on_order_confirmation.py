@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from funpaybotengine import Router
-from conclave.platform.i18n import i
-from conclave.platform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import SaleStatusChanged
 
 from conclave.loggers import funpay_component as logger
+from conclave.platform.i18n import i
+from conclave.platform.expressions.manager import ExpressionsManager
 from conclave.app.components.funpay_component.expressions.fragments import FunPayImageFragment
 lazy from conclave.app.components import FunPayComponent
 lazy from conclave.app.components.funpay_component import FunPayProperties

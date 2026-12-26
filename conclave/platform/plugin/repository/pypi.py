@@ -75,7 +75,8 @@ class PypiPluginRepository(PluginRepository):
         packages: list[str] = sorted({canonicalize_name(_get_last_part(i)) for i in links})
         logger.debug(
             I18nString(
-                'platform-plugins-logs-repository_packages', 'Repository %s: packages found: %d.'
+                'platform-plugins-logs-repository_packages',
+                'Repository %s: packages found: %d.',
             ),
             self.name,
             len(packages),
@@ -102,11 +103,13 @@ class PypiPluginRepository(PluginRepository):
             manifest = PluginManifest.model_validate_json(text)
         except Exception as e:
             raise PluginRepositoryError(
-                self.name, f'The manifest of {package} is not valid: {e}'
+                self.name,
+                f'The manifest of {package} is not valid: {e}',
             ) from e
         if manifest.package != package:
             raise PluginRepositoryError(
-                self.name, f'The server returned {manifest.package} instead of {package}.'
+                self.name,
+                f'The server returned {manifest.package} instead of {package}.',
             )
         return manifest
 
@@ -168,7 +171,11 @@ class PypiPluginRepository(PluginRepository):
                 aiohttp.ClientSession(headers=_HEADERS, timeout=self._timeout) as s,
                 # pypiserver can redirect to pypi.org if it does not have the package.
                 s.request(
-                    method, url, json=json, headers=self._headers, allow_redirects=False
+                    method,
+                    url,
+                    json=json,
+                    headers=self._headers,
+                    allow_redirects=False,
                 ) as response,
             ):
                 logger.debug(
@@ -184,7 +191,8 @@ class PypiPluginRepository(PluginRepository):
                     return None
                 if response.status != 200:
                     raise PluginRepositoryError(
-                        self.name, f'The server returned status {response.status} for {url}.'
+                        self.name,
+                        f'The server returned status {response.status} for {url}.',
                     )
                 return await response.text(encoding='utf-8')
         except PluginRepositoryError:

@@ -61,7 +61,7 @@ class ExpressionsCategoryNode:
         if info is not None and not isinstance(info, ExpressionsCategoryInfo):
             raise TypeError(
                 f'Category info must be an instance of `ExpressionsCategoryInfo`, '
-                f'not {type(info).__name__!r}.'
+                f'not {type(info).__name__!r}.',
             )
 
         self._id = node_id
@@ -193,7 +193,7 @@ class ExpressionsCategoryNode:
         if not isinstance(ancestor, ExpressionsCategoryNode):
             raise TypeError(
                 f'`ancestor` must be an instance of `ExpressionsCategoryNode`, '
-                f'not {type(ancestor).__name__!r}.'
+                f'not {type(ancestor).__name__!r}.',
             )
 
         path: list[str] = []
@@ -217,7 +217,7 @@ class ExpressionsCategoryNode:
         """
         if not isinstance(node, ExpressionsCategoryNode):
             raise TypeError(
-                f'`descendant` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.'
+                f'`descendant` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.',
             )
 
         return any(i is self for i in node.ancestors)
@@ -233,7 +233,7 @@ class ExpressionsCategoryNode:
         """
         if not isinstance(node, ExpressionsCategoryNode):
             raise TypeError(
-                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.'
+                f'`ancestor` must be an instance of `ExpressionsCategoryNode`, not {type(node).__name__!r}.',
             )
 
         return node.is_ancestor_of(self)
@@ -253,19 +253,19 @@ class ExpressionsCategoryNode:
         if not node.can_be_attached:
             raise ValueError(
                 'The passed subcategory cannot be attached to another category'
-                ' because it is defined as a root category.'
+                ' because it is defined as a root category.',
             )
         if node.parent is not None:
             raise RuntimeError('The passed subcategory already has a parent.')
 
         if node.id in self._children:
             raise RuntimeError(
-                f'Category {self.path} already has a subcategory with ID {node.id!r}.'
+                f'Category {self.path} already has a subcategory with ID {node.id!r}.',
             )
 
         if any(i is node for i in self.chain_to_root):
             raise RuntimeError(
-                'A category cannot be attached to itself or to one of its subcategories.'
+                'A category cannot be attached to itself or to one of its subcategories.',
             )
 
         self._children[node.id] = node
@@ -385,7 +385,7 @@ class ExpressionsCategoryNode:
                 infos[path] = info
             elif current != info and not skip_existing:
                 raise RuntimeError(
-                    f'Category {self.path + path!r} is already defined differently.'
+                    f'Category {self.path + path!r} is already defined differently.',
                 )
 
         for path, _ in plan:
@@ -409,5 +409,5 @@ def _check_path(path: CategoryPath) -> None:
     for index, node in enumerate(path):
         if not isinstance(node, str):
             raise TypeError(
-                f'Path must be a tuple/list of strings, but node at {index} is not a string.'
+                f'Path must be a tuple/list of strings, but node at {index} is not a string.',
             )

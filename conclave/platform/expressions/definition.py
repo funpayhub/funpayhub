@@ -78,12 +78,12 @@ class ExpressionDefinition:
         for trait_type in requirements:
             if not isinstance(trait_type, type) or not issubclass(trait_type, Trait):
                 raise TypeError(
-                    f'Expression requires {trait_type!r}, which is not a subclass of `Trait`.'
+                    f'Expression requires {trait_type!r}, which is not a subclass of `Trait`.',
                 )
 
         if not isinstance(docs, ExpressionDocs):
             raise TypeError(
-                f'Expression docs must be an instance of `ExpressionDocs`, not {type(docs)}.'
+                f'Expression docs must be an instance of `ExpressionDocs`, not {type(docs)}.',
             )
 
         self._call = call
@@ -102,7 +102,7 @@ class ExpressionDefinition:
             self._wrapped = CallableWrapper(self._call.__call__)
             self._wrapped_init = CallableWrapper(self._call.__init__)
             if hasattr(self._call, 'render') and inspect.iscoroutinefunction(
-                getattr(self._call, 'render')
+                getattr(self._call, 'render'),
             ):
                 self._wrapped_renderer = CallableWrapper(getattr(self._call, 'render'))
         else:
@@ -146,13 +146,16 @@ class ExpressionDefinition:
         if self._is_class and self._wrapped_init is not None:
             instance = object.__new__(self.call)  # type: ignore[arg-type]
             call_args, call_kwargs = self._wrapped_init.collect_args(
-                args=[instance, *args], kwargs=kwargs
+                args=[instance, *args],
+                kwargs=kwargs,
             )
             self.call.__init__(*call_args, **call_kwargs)  # type: ignore[misc]
             value = await self._wrapped(args=[instance, traits], data=di, to_thread=False)
         else:
             value = await self._wrapped(
-                args=[traits, *args], data={**kwargs, **di}, to_thread=False
+                args=[traits, *args],
+                data={**kwargs, **di},
+                to_thread=False,
             )
 
         renderer: ExpressionRenderer | None = None
@@ -243,7 +246,7 @@ class ExpressionCallResult:
         if not isinstance(rendered, (str, Fragment)):
             raise TypeError(
                 'Expression renderer must return a string or a `Fragment`, '
-                f'not {type(rendered).__name__}.'
+                f'not {type(rendered).__name__}.',
             )
         return rendered
 
@@ -282,7 +285,8 @@ def expression[T: Expression](
             docs=docs
             if docs is not None
             else ExpressionDocs(
-                name='Без имени', overview='Описание к этому выражению еще не написали :('
+                name='Без имени',
+                overview='Описание к этому выражению еще не написали :(',
             ),
         )
         setattr(expression_obj, '__hubplatform_expression_definition__', definition)

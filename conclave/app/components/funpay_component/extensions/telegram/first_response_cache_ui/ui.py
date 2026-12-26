@@ -14,10 +14,15 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from conclave.platform.telegram.callback_data.hash import HashService
-from conclave.platform.app.components.telegram.ui.widgets import cancel_button, confirmable_button
-from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
-from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from conclave.platform.app.components.telegram.properties.callbacks import ManualValueInput
+from conclave.app.components.telegram_component.ui.general import OpenMenuCallback
+from conclave.app.components.telegram_component.ui.properties import ManualValueInputCallback
+from conclave.app.components.telegram_component.ui.general.widgets import (
+    cancel_button,
+    confirmable_button,
+)
+from conclave.app.components.telegram_component.ui.general.finalizers import (
+    StripAndNavigationFinalizer,
+)
 
 from ..menu_ids import MenuIDs as ExtensionMenuIDs
 from .callbacks import StartChatInput, RemoveChatFromCache, SetChatTimestampToNow
@@ -82,7 +87,9 @@ async def chats_list_menu(
     edit_reset_after_button = Button(
         button_id='edit_reset_after',
         text='✏️ Изменить',
-        callback_data=ManualValueInput(node_path=list(funpay_props.first_response.timeout.path)),
+        callback_data=ManualValueInputCallback(
+            node_path=list(funpay_props.first_response.timeout.path),
+        ),
     )
     reset_text = (
         f'<b>⏱ Время сброса: {format_duration(reset_after)}</b> '
@@ -108,7 +115,7 @@ async def chats_list_menu(
             KeyboardBlockSpec.callback_button(
                 block_id=f'app:funpay_component:first_response_cache:chat:{chat_id}',
                 text=f'{status} {chat_id} · {format_ts(ts)}',
-                callback_data=OpenMenu(
+                callback_data=OpenMenuCallback(
                     menu_id=ExtensionMenuIDs.first_response_cache.chat,
                     context=ChatMenuContext(chat_id=chat_id).dump(),
                 ),

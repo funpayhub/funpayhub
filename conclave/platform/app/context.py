@@ -65,14 +65,16 @@ class AppContext(Mapping[str, Any]):
                 raise RuntimeError(f'{required_by!r} already required a {key!r}.')
 
             self._requirements[key][required_by] = _Requirement(
-                required_by=required_by, key=key, check=check
+                required_by=required_by,
+                key=key,
+                check=check,
             )
 
     def provide(self, provided_by: str, key: str, value: object) -> None:
         with self:
             if key in self._provided_values:
                 raise RuntimeError(
-                    f'{key!r} is already provided by {self._provided_values[key].provided_by!r}.'
+                    f'{key!r} is already provided by {self._provided_values[key].provided_by!r}.',
                 )
 
             self._provided_values[key] = _ProvidedValue(provided_by=provided_by, value=value)
@@ -89,7 +91,7 @@ class AppContext(Mapping[str, Any]):
             if key not in self._provided_values:
                 raise RuntimeError(
                     f'{key!r} is required by {", ".join(f"{i!r}" for i in request.keys())} but '
-                    f'was not provided.'
+                    f'was not provided.',
                 )
 
             provided_value = self._provided_values[key]
@@ -98,10 +100,10 @@ class AppContext(Mapping[str, Any]):
                     result = await requirement.check_value(provided_value.value)
                 except Exception as e:
                     raise RuntimeError(
-                        f'An error occurred while {requested_by!r} was checking {key!r}.'
+                        f'An error occurred while {requested_by!r} was checking {key!r}.',
                     ) from e
 
                 if not result:
                     raise RuntimeError(
-                        f"{requested_by!r} didn't accept value of {key!r} ({provided_value!r})."
+                        f"{requested_by!r} didn't accept value of {key!r} ({provided_value!r}).",
                     )

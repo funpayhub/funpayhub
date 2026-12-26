@@ -130,7 +130,7 @@ class SituationNode:
         if situation_node is self or any(i is self for i in situation_node.descendants):
             raise RuntimeError(
                 f'Situation {situation_node.id!r} cannot be added to itself or to one of '
-                f'its descendants.'
+                f'its descendants.',
             )
 
         if situation_node.id in self._children:
@@ -138,7 +138,7 @@ class SituationNode:
 
         if self.id in situation_node.parents:
             raise RuntimeError(
-                f'Situation {situation_node.id!r} already has a parent with id {self.id!r}.'
+                f'Situation {situation_node.id!r} already has a parent with id {self.id!r}.',
             )
 
         situation_node._parents[self.id] = self
@@ -157,7 +157,8 @@ class SituationsGraph:
         self._root_node = SituationNode(
             situation_id='hubplatform.always',
             info=SituationInfo(
-                name='Всегда', description='Выражения, которые доступны в любой момент.'
+                name='Всегда',
+                description='Выражения, которые доступны в любой момент.',
             ),
         )
 
@@ -188,7 +189,7 @@ class SituationsGraph:
     ) -> SituationNode:
         if not isinstance(info, SituationInfo):
             raise TypeError(
-                f'Situation info must be an instance of `SituationInfo`, not {type(info)}.'
+                f'Situation info must be an instance of `SituationInfo`, not {type(info)}.',
             )
 
         node = self._nodes.get(situation_id)
@@ -207,7 +208,7 @@ class SituationsGraph:
                 if parent_id in descendants:
                     raise RuntimeError(
                         f'Situation {situation_id!r} cannot be a child of its own '
-                        f'descendant {parent_id!r}.'
+                        f'descendant {parent_id!r}.',
                     )
 
         created = node is None
@@ -288,7 +289,7 @@ class SituationsGraph:
             elif (own.info, tuple(own._parents)) != (other.info, parent_ids(other)):
                 if not skip_existing:
                     raise RuntimeError(
-                        f'Situation {situation_id!r} is already defined differently.'
+                        f'Situation {situation_id!r} is already defined differently.',
                     )
 
     def _snapshot(self) -> dict[str, tuple[SituationNode, SituationNode]]:
@@ -324,11 +325,12 @@ def _provisional_linearization(node: SituationNode) -> tuple[SituationNode, ...]
 def linearize_node(node: SituationNode) -> tuple[SituationNode, ...]:
     try:
         return (node,) + merge_nodes(
-            *(linearize_node(i) for i in node.parents.values()), tuple(node.parents.values())
+            *(linearize_node(i) for i in node.parents.values()),
+            tuple(node.parents.values()),
         )
     except TypeError:
         raise TypeError(
-            f'Cannot linearize node {node.id} with parents {", ".join(node.parents.keys())}'
+            f'Cannot linearize node {node.id} with parents {", ".join(node.parents.keys())}',
         )
 
 

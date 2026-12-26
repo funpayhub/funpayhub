@@ -26,7 +26,10 @@ class MenuMetas:
     def add(self, name: str, data: Mapping[Any, Any], /) -> None: ...
 
     def add(
-        self, meta: Meta | MetaEnvelope | str, data: Mapping[Any, Any] | None = None, /
+        self,
+        meta: Meta | MetaEnvelope | str,
+        data: Mapping[Any, Any] | None = None,
+        /,
     ) -> None:
         """Add a meta.
 

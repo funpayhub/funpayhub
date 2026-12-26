@@ -3,8 +3,9 @@ from __future__ import annotations
 from typing import Any
 
 from yarl import URL
-from conclave.platform.i18n import I18nString
 from pyconfigtree.exceptions import ValidationError
+
+from conclave.platform.i18n import I18nString
 
 
 async def entries_validator(value: int, _: Any) -> None:

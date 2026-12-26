@@ -22,7 +22,10 @@ from typing import (
     Concatenate,
     MutableSequence,
 )
-from dataclasses import field as dataclass_field, dataclass
+from dataclasses import (
+    field as dataclass_field,
+    dataclass,
+)
 
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from eventry.asyncio.callable_wrappers import CallableWrapper
@@ -51,27 +54,29 @@ def _validate_keyboard(keyboard: Keyboard) -> None:
     if not isinstance(keyboard, MutableSequence):
         raise TypeError(
             f'Unexpected keyboard type. Expected: `MutableSequence[MutableSequence[Button]]`, '
-            f'got: {keyboard.__class__.__name__!r}'
+            f'got: {keyboard.__class__.__name__!r}',
         )
 
     for line_index, line in enumerate(keyboard):
         if not isinstance(line, MutableSequence):
             raise TypeError(
                 f'Unexpected buttons line type at line {line_index}. '
-                f'Expected: `MutableSequence[Button]`, got: {line.__class__.__name__!r}.'
+                f'Expected: `MutableSequence[Button]`, got: {line.__class__.__name__!r}.',
             )
 
         for button_index, button in enumerate(line):
             if not isinstance(button, Button):
                 raise TypeError(
                     f'Unexpected button type at line {line_index} at position {button_index}. '
-                    f'Expected: `Button`, got: {button.__class__.__name__!r}.'
+                    f'Expected: `Button`, got: {button.__class__.__name__!r}.',
                 )
 
 
 class KeyboardBlockSpec:
     def __init__(
-        self, block_id: str, builder: KeyboardSpecBuilder | CallableWrapper[Keyboard]
+        self,
+        block_id: str,
+        builder: KeyboardSpecBuilder | CallableWrapper[Keyboard],
     ) -> None:
         if not isinstance(block_id, str):
             raise TypeError('Block ID must be a string.')
@@ -87,20 +92,23 @@ class KeyboardBlockSpec:
         return self._block_id
 
     def modify_with(
-        self, modification_id: str, modification: KeyboardModificationCallable
+        self,
+        modification_id: str,
+        modification: KeyboardModificationCallable,
     ) -> None:
         self._modifications.append(
             KeyboardModificationMeta(
                 modification_id=modification_id,
                 callable=modification,
-            )
+            ),
         )
 
     async def build(self, di_context: Mapping[str, Any]) -> _KeyboardBuildingResult:
         try:
             keyboard = await self._builder(data=di_context)
             state = KeyboardBuildingState(
-                keyboard=keyboard, pending_modifications=self._modifications.copy()
+                keyboard=keyboard,
+                pending_modifications=self._modifications.copy(),
             )
         except Exception as e:
             raise KeyboardBlockBuildingError(block_id=self.block_id) from e
@@ -115,7 +123,8 @@ class KeyboardBlockSpec:
                 raise
             except Exception as e:
                 raise KeyboardBlockModificationError(
-                    block_id=self.block_id, modification_id=mod.modification_id
+                    block_id=self.block_id,
+                    modification_id=mod.modification_id,
                 ) from e
 
         return _KeyboardBuildingResult(keyboard=state.keyboard)
@@ -146,8 +155,8 @@ class KeyboardBlockSpec:
                         compress=compress,
                         compression_version=compression_version,
                         hash=hash,
-                    )
-                ]
+                    ),
+                ],
             ]
 
         return KeyboardBlockSpec(block_id, builder=build)
@@ -170,8 +179,8 @@ class KeyboardBlockSpec:
                         text=text,
                         copy_text=copy_text,
                         style=style,
-                    )
-                ]
+                    ),
+                ],
             ]
 
         return KeyboardBlockSpec(block_id, builder=build)
@@ -194,8 +203,8 @@ class KeyboardBlockSpec:
                         text=text,
                         url=url,
                         style=style,
-                    )
-                ]
+                    ),
+                ],
             ]
 
         return KeyboardBlockSpec(block_id, builder=build)
@@ -240,13 +249,16 @@ class KeyboardModificationMeta:
         object.__setattr__(self, '_wrapped', CallableWrapper(self.callable))
 
     async def build(
-        self, state: KeyboardBuildingState, di_context: Mapping[str, Any]
+        self,
+        state: KeyboardBuildingState,
+        di_context: Mapping[str, Any],
     ) -> KeyboardBuildingState:
         result = await self._wrapped(args=[state], data=di_context)
         if isinstance(result, KeyboardBuildingState):
             return result
         return KeyboardBuildingState(
-            keyboard=result, pending_modifications=state.pending_modifications
+            keyboard=result,
+            pending_modifications=state.pending_modifications,
         )
 
 
@@ -273,6 +285,6 @@ def keyboard_to_html(keyboard: Keyboard, hash_service: HashService | None = None
         result.append(
             '<tg-button-row align="center">\n'
             + '\n'.join(i._to_html(hash_service=hash_service) for i in line)
-            + '\n</tg-button-row>'
+            + '\n</tg-button-row>',
         )
     return '\n'.join(result)

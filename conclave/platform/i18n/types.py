@@ -120,7 +120,8 @@ class I18nMultiString(str, TranslatableMixin):
             raise TypeError('Separator must be a string.')
 
         result = str.__new__(
-            cls, separator.join(_convert(i) if isinstance(i, Template) else i for i in args)
+            cls,
+            separator.join(_convert(i) if isinstance(i, Template) else i for i in args),
         )
         result.args = args
         result.separator = separator

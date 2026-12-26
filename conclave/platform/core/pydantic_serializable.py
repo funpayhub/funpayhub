@@ -107,7 +107,7 @@ class PydanticSerializableMixin(metaclass=ABCMeta):
             [
                 core_schema.str_schema(),
                 core_schema.no_info_plain_validator_function(cls.__pydantic_deserialize__),
-            ]
+            ],
         )
 
         return core_schema.json_or_python_schema(
@@ -116,10 +116,11 @@ class PydanticSerializableMixin(metaclass=ABCMeta):
                 [
                     core_schema.is_instance_schema(cls),
                     from_string,
-                ]
+                ],
             ),
             serialization=core_schema.plain_serializer_function_ser_schema(
-                lambda obj: obj.__pydantic_serialize__(), return_schema=core_schema.str_schema()
+                lambda obj: obj.__pydantic_serialize__(),
+                return_schema=core_schema.str_schema(),
             ),
         )
 
@@ -127,12 +128,12 @@ class PydanticSerializableMixin(metaclass=ABCMeta):
 def pydantic_fallback_serializer(value: Any) -> str:
     if not isinstance(value, PydanticSerializableMixin):
         raise PydanticSerializationError(
-            f'Instance of type {type(value).__name__!r} is not serializable.'
+            f'Instance of type {type(value).__name__!r} is not serializable.',
         )
 
     try:
         return value.__pydantic_serialize__()
     except Exception as e:
         raise PydanticSerializationError(
-            f'An error occurred while serializing instance of type {type(value).__name__!r}: {e}'
+            f'An error occurred while serializing instance of type {type(value).__name__!r}: {e}',
         ) from e

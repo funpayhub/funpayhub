@@ -137,7 +137,7 @@ class _Unpacker:
                 self.size += len(chunk)
                 if self.size > _MAX_UNPACKED_SIZE:
                     raise ValueError(
-                        f'The archive is larger than {_MAX_UNPACKED_SIZE} bytes when unpacked.'
+                        f'The archive is larger than {_MAX_UNPACKED_SIZE} bytes when unpacked.',
                     )
                 dst.write(chunk)
 
@@ -152,7 +152,7 @@ class _LimitedGzipFile(gzip.GzipFile):
         self._size += len(data)
         if self._size > _MAX_UNPACKED_SIZE:
             raise ValueError(
-                f'The archive is larger than {_MAX_UNPACKED_SIZE} bytes when unpacked.'
+                f'The archive is larger than {_MAX_UNPACKED_SIZE} bytes when unpacked.',
             )
         return data
 
@@ -174,7 +174,7 @@ def _remove_top_folder(files: Path) -> None:
     items = list(files.iterdir())
     if len(items) != 1 or not (items[0] / MANIFEST_NAME).is_file():
         raise ValueError(
-            f'The archive has no {MANIFEST_NAME} at the top or in its only top folder.'
+            f'The archive has no {MANIFEST_NAME} at the top or in its only top folder.',
         )
     # The plugin can contain an item with the same name as the top folder.
     top = files / secrets.token_hex(16)

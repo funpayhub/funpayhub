@@ -36,7 +36,7 @@ class PluginManifest(BaseModel):
     description: str = ''
     dependencies: tuple[Annotated[Requirement, BeforeValidator(Requirement), _JSON_STR], ...] = ()
 
-    # [tool.dothub.plugin]
+    # [tool.conclave.plugin]
     name: str
     app_version: Annotated[SpecifierSet, BeforeValidator(SpecifierSet), _JSON_STR]
     entry_point: str
@@ -77,7 +77,7 @@ class PluginManifest(BaseModel):
         if 'dependencies' in project.get('dynamic', ()):
             raise ValueError('Dynamic dependencies are not supported.')
         return cls(
-            **data['tool']['dothub']['plugin'],
+            **data['tool']['conclave']['plugin'],
             package=project['name'],
             version=project['version'],
             description=project.get('description', ''),

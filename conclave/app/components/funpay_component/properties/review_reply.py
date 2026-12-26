@@ -13,6 +13,7 @@ __all__ = [
 from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
+
 from conclave.platform.i18n import I18nString
 from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
 

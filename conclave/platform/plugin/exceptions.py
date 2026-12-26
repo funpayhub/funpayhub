@@ -83,7 +83,9 @@ class PluginSetupError(PluginError):
     """
 
     def __init__(
-        self, plugin: IdentifiedPlugin, stage: Literal['pre_setup', 'post_setup']
+        self,
+        plugin: IdentifiedPlugin,
+        stage: Literal['pre_setup', 'post_setup'],
     ) -> None:
         self.plugin = plugin
         self.stage = stage

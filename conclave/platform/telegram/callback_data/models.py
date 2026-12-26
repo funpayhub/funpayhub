@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 _ALLOWED_IDENTIFIER_SYMBOLS = frozenset(string.ascii_lowercase + '_.')
 _GLOBAL_COMPRESSION_CODECS_REGISTRY = CompressionCodecsRegistry(
-    reserved_codec=ZLibBase85CompressionCodec(version='0', compression_dict=b'')
+    reserved_codec=ZLibBase85CompressionCodec(version='0', compression_dict=b''),
 )
 
 
@@ -65,7 +65,7 @@ def validate_identifier(identifier: str) -> str:
     if invalid_symbols:
         symbols = ''.join(sorted(invalid_symbols))
         raise BadCallbackIdentifierError(
-            f'Callback identifier contains invalid symbols: {symbols!r}.'
+            f'Callback identifier contains invalid symbols: {symbols!r}.',
         )
     return identifier
 
@@ -215,7 +215,8 @@ class PositionalCallbackDataEnvelope(_CallbackDataEnvelope):
 
         identifier, sep, fields = data.partition(',')
         return PositionalCallbackDataEnvelope(
-            identifier=identifier, fields=loads_compact(sep + fields) or []
+            identifier=identifier,
+            fields=loads_compact(sep + fields) or [],
         )
 
     def _serialize_value(self, value: Any) -> str:
@@ -346,7 +347,7 @@ class CallbackData(BaseModel):
         except Exception as e:
             raise CallbackDataPackError(
                 f'An unexpected error occurred while packing {self.__class__.__name__} '
-                f'to keyword envelope: {e}'
+                f'to keyword envelope: {e}',
             ) from e
 
     def to_positional_envelope(self) -> PositionalCallbackDataEnvelope:
@@ -357,12 +358,13 @@ class CallbackData(BaseModel):
         """
         try:
             return PositionalCallbackDataEnvelope(
-                identifier=self.identifier, fields=list(self._dump_callback_fields().values())
+                identifier=self.identifier,
+                fields=list(self._dump_callback_fields().values()),
             )
         except Exception as e:
             raise CallbackDataPackError(
                 f'An unexpected error occurred while packing {self.__class__.__name__} '
-                f'to positional envelope: {e}'
+                f'to positional envelope: {e}',
             ) from e
 
     @classmethod
@@ -380,7 +382,7 @@ class CallbackData(BaseModel):
         if envelope.identifier != cls.identifier:
             raise CallbackIdentifierMismatchError(
                 f'Identifier from envelope ({envelope.identifier!r}) does not match with '
-                f'CallbackData identifier ({cls.identifier!r}).)'
+                f'CallbackData identifier ({cls.identifier!r}).)',
             )
 
         try:
@@ -393,7 +395,7 @@ class CallbackData(BaseModel):
         except Exception as e:
             raise CallbackDataUnpackError(
                 f'An unexpected error occurred while unpacking '
-                f'{cls.__name__!r} from envelope: {e}.'
+                f'{cls.__name__!r} from envelope: {e}.',
             ) from e
 
     def pack(

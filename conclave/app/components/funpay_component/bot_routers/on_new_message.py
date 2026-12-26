@@ -6,11 +6,11 @@ from funpaybotengine import Router
 from funpaybotengine.types import Message, CurrentlyViewingOfferInfo
 from funpaybotengine.runner import EventsPack
 from funpaybotengine.types.enums import MessageType
-from conclave.platform.expressions.manager import ExpressionsManager
 from funpaybotengine.dispatching.events import NewMessage
 
 from conclave.loggers import funpay_component as logger
 from conclave.app.futures import resolve_futures
+from conclave.platform.expressions.manager import ExpressionsManager
 
 from ._utils import send_response
 from ..futures import HandlersFuturesKeys as Keys

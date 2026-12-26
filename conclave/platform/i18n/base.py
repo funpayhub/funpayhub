@@ -52,7 +52,7 @@ class Translator(metaclass=ABCMeta):
                 result.append(
                     str(i.value)
                     if not isinstance(i.value, TranslatableMixin)
-                    else i.value.translate_(self, lang=lang)
+                    else i.value.translate_(self, lang=lang),
                 )
             else:
                 result.append(i)

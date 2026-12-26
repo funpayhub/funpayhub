@@ -9,11 +9,13 @@ from funpaybotengine import Bot
 from funpaybotengine.types import Message
 from funpaybotengine.dispatching import SaleClosed
 from funpaybotengine.types.new_api import OrderInfo, OrderInfoCounterparty
-from conclave.platform.expressions.manager import ExpressionsManager
 
 from conclave.app.components import FunPayComponent
+from conclave.platform.expressions.manager import ExpressionsManager
 from conclave.app.components.funpay_component import FunPayProperties
-from conclave.app.components.funpay_component.bot_routers.on_order_confirmation import send_thank_you
+from conclave.app.components.funpay_component.bot_routers.on_order_confirmation import (
+    send_thank_you,
+)
 
 
 def _as_mock(val: Any) -> MagicMock:

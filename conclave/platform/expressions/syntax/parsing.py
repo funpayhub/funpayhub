@@ -113,7 +113,9 @@ class ArgsEncoder:
     _JSON_DECODER = _JSON_DECODER
 
     def encode(
-        self, positional: Sequence[EncodableTypes], keyword: Mapping[str, EncodableTypes]
+        self,
+        positional: Sequence[EncodableTypes],
+        keyword: Mapping[str, EncodableTypes],
     ) -> str:
         args = [self.encode_value(i) for i in positional]
         if keyword:
@@ -154,7 +156,7 @@ class ArgsEncoder:
         if not isinstance(val, str):
             raise ArgsEncodeError(
                 f'Cannot encode keyword argument name {val!r}. '
-                f'Expected a string, got {type(val)!r}.'
+                f'Expected a string, got {type(val)!r}.',
             )
 
         val = unicodedata.normalize('NFKC', val)
@@ -209,7 +211,9 @@ class ArgsDecoder:
     _JSON_DECODER = _JSON_DECODER
 
     def raw_decode(
-        self, value: str, pos: int = 0
+        self,
+        value: str,
+        pos: int = 0,
     ) -> tuple[tuple[DecodedTypes, ...], frozendict[str, DecodedTypes], int]:
         if pos >= len(value):
             self._error(f'Position {pos} is out of string length {len(value)}', pos)
@@ -283,7 +287,8 @@ class ArgsDecoder:
         pos = self._consume_spaces(string, pos)
         if pos >= len(string):
             self._error(
-                f'Unexpected end of string. Expected value for keyword argument {key!r}.', pos
+                f'Unexpected end of string. Expected value for keyword argument {key!r}.',
+                pos,
             )
 
         if string[pos] != '=':
@@ -304,7 +309,9 @@ class ArgsDecoder:
             self._error('Bad enquoted string.', pos=e.pos)
 
     def decode_mapping(
-        self, string: str, pos: int
+        self,
+        string: str,
+        pos: int,
     ) -> tuple[frozendict[DecodedTypes, DecodedTypes], int]:
         pos += 1  # skip {
         pos = self._consume_spaces(string, pos)
@@ -323,7 +330,8 @@ class ArgsDecoder:
                 self._error(f'Unexpected end of string. Expected value for key {key!r}.', pos)
             if string[pos] != ':':
                 self._error(
-                    f"Unexpected char {string[pos]}. Expected key-value separator (':').", pos
+                    f"Unexpected char {string[pos]}. Expected key-value separator (':').",
+                    pos,
                 )
             pos += 1
             pos = self._consume_spaces(string, pos)
@@ -442,7 +450,8 @@ class CallDecoder:
     def raw_decode(self, string: str, pos: int = 0) -> tuple[Call, int]:
         if pos >= len(string):
             raise CallDecodeError(
-                msg=f'Position {pos} is out of string length {len(string)}', pos=pos
+                msg=f'Position {pos} is out of string length {len(string)}',
+                pos=pos,
             )
 
         if string[pos] != '$':

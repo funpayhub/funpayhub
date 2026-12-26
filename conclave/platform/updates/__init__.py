@@ -11,4 +11,7 @@ from .releases import (
     LauncherState as ReleaseState,
     ReleaseManifest as ReleaseManifest,
 )
-from .installer import InstallStage as InstallStage, ReleaseInstaller as ReleaseInstaller
+from .installer import (
+    InstallStage as InstallStage,
+    ReleaseInstaller as ReleaseInstaller,
+)

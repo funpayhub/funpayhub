@@ -174,7 +174,8 @@ class Releases:
         if not self.is_installed(version):
             raise ValueError(f'Release {version} is not installed.')
         write_json_atomic(
-            self._path / self.UPDATE_INFO_FILE, UpdateInfo(version=version).model_dump(mode='json')
+            self._path / self.UPDATE_INFO_FILE,
+            UpdateInfo(version=version).model_dump(mode='json'),
         )
 
     def unmark_to_update(self) -> None:

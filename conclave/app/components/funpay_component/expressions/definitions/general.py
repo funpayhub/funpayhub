@@ -8,7 +8,6 @@ from conclave.platform.expressions.docs import ArgDocs, UsageExample, Expression
 from conclave.platform.expressions.traits import TraitsContainer
 from conclave.platform.expressions.manager import ExpressionsManager
 from conclave.platform.expressions.definition import expression
-
 lazy from conclave.app.components import FunPayComponent
 lazy from conclave.app.components.funpay_component.images_storage import ImagesStorage
 

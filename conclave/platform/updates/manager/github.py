@@ -76,7 +76,7 @@ class GitHubVersionsManager(VersionsManager):
     @convert_exceptions(
         except_=exc.VersionManagerError,
         exception_factory=lambda: exc.VersionManagerError(
-            'An error occurred while getting latest version.'
+            'An error occurred while getting latest version.',
         ),
     )
     async def get_latest_version(self) -> AppVersionInfo:
@@ -87,14 +87,14 @@ class GitHubVersionsManager(VersionsManager):
                     key='hubplatform-version-github-no_versions_error',
                     fallback=f'GitHub repo {self._repo_url} does not have any versions yet.',
                     kwargs={'repo_url': self._repo_url},
-                )
+                ),
             )
         return self._cache[versions[0]]
 
     @convert_exceptions(
         except_=exc.VersionManagerError,
         exception_factory=lambda: exc.VersionManagerError(
-            'An error occurred while getting info about version.'
+            'An error occurred while getting info about version.',
         ),
     )
     async def get_version_info(self, version: Version | str) -> AppVersionInfo:
@@ -136,7 +136,7 @@ class GitHubVersionsManager(VersionsManager):
     @convert_exceptions(
         except_=exc.VersionManagerError,
         exception_factory=lambda: exc.VersionManagerError(
-            'An error occurred while getting versions list.'
+            'An error occurred while getting versions list.',
         ),
     )
     async def get_versions(self, from_: Version | None = None) -> tuple[Version, ...]:

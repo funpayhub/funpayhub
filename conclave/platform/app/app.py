@@ -110,7 +110,13 @@ class HubPlatformApp:
         self._exit_code: int = ExitCodes.SHUTDOWN
 
         # todo: repositories.
-        self._plugin_manager = PluginsManager(app=self, plugins_dir=plugins_path, loader=PluginLoader(trusted_keys=plugins_trusted_keys), disabled_plugins_path=disabled_plugins_path, safe_mode=not load_plugins)
+        self._plugin_manager = PluginsManager(
+            app=self,
+            plugins_dir=plugins_path,
+            loader=PluginLoader(trusted_keys=plugins_trusted_keys),
+            disabled_plugins_path=disabled_plugins_path,
+            safe_mode=not load_plugins,
+        )
 
     async def _on_node_attached_hook(self, attached_node: Node, attached_to: Node) -> None:
         event = NodeAttachedEvent(attached_node=attached_node, attached_to=attached_to)
@@ -127,7 +133,7 @@ class HubPlatformApp:
     def _check_state(self, *state: AppState) -> None:
         if self._state not in state:
             raise RuntimeError(
-                f'This operation requires app state {state}, but current state is {self._state}'
+                f'This operation requires app state {state}, but current state is {self._state}',
             )
 
     @property
@@ -192,7 +198,7 @@ class HubPlatformApp:
         if not isinstance(component, HubPlatformAppComponent):
             raise TypeError(
                 f'Component must be an instance of HubPlatformAppComponent, '
-                f'not {type(component).__name__!r}'
+                f'not {type(component).__name__!r}',
             )
 
         if component.component_name in self._components:
@@ -201,20 +207,22 @@ class HubPlatformApp:
         self._components[component.component_name] = component
 
     def add_component_extension(
-        self, component_name: str, component_extension: ComponentExtension
+        self,
+        component_name: str,
+        component_extension: ComponentExtension,
     ) -> None:
         self._check_state(AppState.INITIALIZED, AppState.SETTING_UP)
         if not isinstance(component_extension, ComponentExtension):
             raise TypeError(
                 f'Component extension must be an instance of `ComponentExtension`, '
-                f'not {type(component_extension).__name__!r}'
+                f'not {type(component_extension).__name__!r}',
             )
         self._component_extensions[component_name].append(component_extension)
 
     @convert_exceptions(
         except_=(AppSetupError, PluginError),
         exception_factory=lambda: AppSetupError(
-            'An unexpected error occurred while setting up an app.'
+            'An unexpected error occurred while setting up an app.',
         ),
     )
     async def setup(self) -> None:
@@ -238,7 +246,8 @@ class HubPlatformApp:
             await self._plugin_manager.load()
         except PluginDependenciesError:
             app.main.error(
-                'Unable to install plugin dependencies. No plugins loaded.', exc_info=True
+                'Unable to install plugin dependencies. No plugins loaded.',
+                exc_info=True,
             )
 
         # Plugins can add components only before the state changes.
@@ -258,7 +267,7 @@ class HubPlatformApp:
                     except_=ComponentExtensionInstallError,
                     exception_factory=lambda: ComponentExtensionInstallError(
                         f'An unexpected error occurred while installing an extension for '
-                        f'component {component_name!r}.'
+                        f'component {component_name!r}.',
                     ),
                 ):
                     await component.install_extension(extension)
@@ -301,7 +310,7 @@ class HubPlatformApp:
             app.main.info('Stopping the app...')
         else:
             app.main.warning(
-                'A stop signal resieved, but state didnt changed. Changing it, stopping the app.'
+                'A stop signal resieved, but state didnt changed. Changing it, stopping the app.',
             )
             self._state = AppState.STOPPING
 
@@ -330,7 +339,8 @@ class HubPlatformApp:
 
         for i in pending:
             app.main.warning(
-                "Component %s hasn't been stopped in 30 seconds. Cancelling it ...", i.get_name()
+                "Component %s hasn't been stopped in 30 seconds. Cancelling it ...",
+                i.get_name(),
             )
             i.cancel()
 

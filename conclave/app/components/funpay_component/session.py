@@ -23,12 +23,12 @@ from dataclasses import dataclass
 from collections import Counter
 
 from funpaybotengine import Bot, AioHttpSession
-from conclave.platform.i18n import i
 from funpaybotengine.methods import FunPayMethod
 from funpaybotengine.client.session import Response
 from funpaybotengine.exceptions.session_exceptions import RateLimitExceededError
 
 from conclave.loggers import funpay_component as logger
+from conclave.platform.i18n import i
 
 
 T = TypeVar('T', bound=Any)

@@ -9,7 +9,10 @@ __all__ = [
 from typing import Any, Self, Final, Literal, overload
 
 from aiogram.types import TelegramObject
-from aiogram.filters import Filter, StateFilter as AiogramStateFilter
+from aiogram.filters import (
+    Filter,
+    StateFilter as AiogramStateFilter,
+)
 from aiogram.fsm.context import FSMContext
 from aiogram.utils.magic_filter import MagicFilter
 
@@ -24,7 +27,7 @@ class State:
 
         if not isinstance(identifier, str):
             raise ValueError(
-                f"'identifier' must be a string, not {identifier.__class__.__name__}.'"
+                f"'identifier' must be a string, not {identifier.__class__.__name__}.'",
             )
         if not identifier:
             raise ValueError('Identifier cannot be empty.')

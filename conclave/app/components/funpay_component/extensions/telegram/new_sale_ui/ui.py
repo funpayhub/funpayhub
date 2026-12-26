@@ -6,6 +6,8 @@ __all__ = ['NewSaleNotificationContext', 'registry']
 from typing import TYPE_CHECKING, Literal
 from html import escape
 
+from funpaybotengine.types.new_api import OrderInfo
+
 from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
@@ -15,7 +17,6 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from funpaybotengine.types.new_api import OrderInfo
 
 from ..metas import FunPayChatMeta
 from ..hints.ui import hint_html

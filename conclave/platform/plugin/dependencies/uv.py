@@ -49,7 +49,8 @@ class UvPluginDependenciesInstaller(PluginDependenciesInstaller):
 
         logger.debug(
             I18nString(
-                'platform-plugins-logs-running_uv', 'Running uv. Packages: %d, only check: %s.'
+                'platform-plugins-logs-running_uv',
+                'Running uv. Packages: %d, only check: %s.',
             ),
             len(requirements),
             dry_run,

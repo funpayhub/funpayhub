@@ -12,5 +12,5 @@ class ExpressionsManagerRouter(Router):
     def __init__(self, name: str | None = None) -> None:
         super().__init__(name=name or '')
         self.trait = self.add_handler_manager(
-            HandlerManager(name='trait', event_filter=None, config=get_handler_manager_config())
+            HandlerManager(name='trait', event_filter=None, config=get_handler_manager_config()),
         )

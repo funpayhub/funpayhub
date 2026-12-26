@@ -4,8 +4,10 @@ import html
 from typing import TYPE_CHECKING
 
 from pydantic import Field
-from conclave.platform.i18n import I18nString
 from funpaybotengine.types import Message
+from funpaybotengine.types.enums import BadgeType
+
+from conclave.platform.i18n import I18nString
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -13,7 +15,6 @@ from conclave.platform.telegram.ui import (
     MenuBuildContext,
     MenuBuildingSpec,
 )
-from funpaybotengine.types.enums import BadgeType
 
 from ..metas import FunPayChatMeta
 from .menu_ids import NewFunPayMessageUIMenuIDs

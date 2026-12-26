@@ -370,7 +370,7 @@ def _frame_lines(frame: traceback.FrameSummary, painter: Painter) -> list[str]:
             painter.paint(shown, bold=True)
             + ':'
             + painter.paint(str(frame.lineno), YELLOW)
-            + f' in {name}'
+            + f' in {name}',
         ]
 
     raw = sanitize(linecache.getline(frame.filename, frame.lineno or 0)).rstrip('\n')
@@ -418,12 +418,12 @@ def _exception_lines(exception: traceback.TracebackException, painter: Painter) 
     if exception.__cause__ is not None:
         lines += _exception_lines(exception.__cause__, painter)
         lines += ['', painter.paint(
-            'The above exception was the direct cause of the following one:', dim=True
+            'The above exception was the direct cause of the following one:', dim=True,
         ), '']  # fmt: skip
     elif exception.__context__ is not None and not exception.__suppress_context__:
         lines += _exception_lines(exception.__context__, painter)
         lines += ['', painter.paint(
-            'During handling of the above exception, another exception occurred:', dim=True
+            'During handling of the above exception, another exception occurred:', dim=True,
         ), '']  # fmt: skip
 
     for item in _collapse(exception.stack):
@@ -465,7 +465,8 @@ def render_exception(exception: BaseException, painter: Painter, width: int) -> 
     body = [
         line.replace('\t', '    ')
         for line in _exception_lines(
-            traceback.TracebackException.from_exception(exception), painter
+            traceback.TracebackException.from_exception(exception),
+            painter,
         )
     ]
     bar = painter.paint('│', RED)

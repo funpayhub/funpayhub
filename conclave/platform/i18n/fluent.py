@@ -27,7 +27,9 @@ class ResourceLoader(AbstractResourceLoader):
         self.source = source
 
     def resources(
-        self, locale: str, resource_ids: list[str]
+        self,
+        locale: str,
+        resource_ids: list[str],
     ) -> Generator[list[Resource], None, None]:
         yield self._get_resources(self.source / locale)
 

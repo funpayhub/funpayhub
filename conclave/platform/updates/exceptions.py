@@ -36,7 +36,7 @@ class VersionNotFoundError(VersionManagerError):
                 key='hubplatform-version-not_found_error',
                 fallback=f'Version {self.version} not found.',
                 kwargs={'version': str(self.version)},
-            )
+            ),
         )
 
 
@@ -50,7 +50,7 @@ class VersionDownloadError(VersionManagerError):
                 key='hubplatform-version-download_error',
                 fallback=f'An unexpected error occurred while downloading version {self.version}.',
                 kwargs={'version': str(self.version)},
-            )
+            ),
         )
 
 
@@ -64,7 +64,7 @@ class VersionDownloadInProgressError(VersionManagerError):
                 key='hubplatform-version-download_in_progress_error',
                 fallback='File {path} is already being downloaded.',
                 kwargs={'path': str(self.path)},
-            )
+            ),
         )
 
 
@@ -78,7 +78,7 @@ class VersionInstallError(VersionManagerError):
                 key='hubplatform-version-install_error',
                 fallback=f'An unexpected error occurred while installing version {self.version}.',
                 kwargs={'version': str(self.version)},
-            )
+            ),
         )
 
 

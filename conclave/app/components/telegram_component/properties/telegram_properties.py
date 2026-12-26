@@ -5,8 +5,9 @@ __all__ = ['TelegramProperties']
 
 
 from pyconfigtree import Properties, IntParameter, BoolParameter, ListParameter, StringParameter
-from conclave.platform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
+
+from conclave.platform.i18n import I18nString
 
 from .validators import proxy_validator, entries_validator
 from .telegram_notifications import TelegramNotificationsProperties

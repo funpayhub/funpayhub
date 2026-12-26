@@ -9,6 +9,7 @@ from itertools import chain
 from contextlib import suppress
 
 from pyconfigtree import Properties
+
 from conclave.platform.i18n import I18nString
 from conclave.platform.telegram.ui import (
     MenuSpec,
@@ -18,11 +19,14 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from conclave.platform.app.components.telegram.menu_ids import PropertiesMenuIDs
-from conclave.platform.app.components.telegram.ui.widgets import cancel_button
-from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
-
+from conclave.app.components.telegram_component.ui.properties import (
+    NodeMenuContext,
+    PropertiesMenuIDs,
+)
+from conclave.app.components.telegram_component.ui.general.widgets import cancel_button
+from conclave.app.components.telegram_component.ui.general.finalizers import (
+    StripAndNavigationFinalizer,
+)
 from conclave.app.components.funpay_component.properties.first_response import (
     FirstResponseOfferOverrides,
 )

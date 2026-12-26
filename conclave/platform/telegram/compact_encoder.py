@@ -101,7 +101,9 @@ def dumps_compact(value: Any, *, root: bool = True, inside_mode: int = COMMON_MO
         must_be_quoted = _MUST_BE_QUOTED_BY_MODE[inside_mode]
         must_be_quoted_if_first = _MUST_BE_QUOTED_IF_FIRST_BY_MODE[inside_mode]
         if _can_dump_string_without_quotes(
-            value, quote_if_first_is=must_be_quoted_if_first, quote_if_contains=must_be_quoted
+            value,
+            quote_if_first_is=must_be_quoted_if_first,
+            quote_if_contains=must_be_quoted,
         ):
             return _JSON_ENCODER.encode(value)[1:-1]
         return _JSON_ENCODER.encode(value)
@@ -120,7 +122,7 @@ def dumps_compact(value: Any, *, root: bool = True, inside_mode: int = COMMON_MO
                         inside_mode=INSIDE_ROOT_SEQ_MODE if root else INSIDE_SEQ_MODE,
                     )
                     for i in value
-                ]
+                ],
             )
 
         return f'{_OBJ_SEP}{value_str}' if root else f'[{value_str}]'
@@ -220,7 +222,9 @@ class CompactDecoder:
         return result
 
     def _parse_sequence(
-        self, inside_mode: int = COMMON_MODE, immutable: bool = False
+        self,
+        inside_mode: int = COMMON_MODE,
+        immutable: bool = False,
     ) -> list[Any] | tuple[Any, ...]:
         if self._consume_next(']'):  # []
             return () if immutable else []
@@ -248,7 +252,9 @@ class CompactDecoder:
         return tuple(result) if immutable else result
 
     def _parse_mapping(
-        self, inside_mode: int = COMMON_MODE, immutable: bool = False
+        self,
+        inside_mode: int = COMMON_MODE,
+        immutable: bool = False,
     ) -> dict[Any, Any]:
         if self._consume_next('}'):
             return {}
@@ -261,7 +267,7 @@ class CompactDecoder:
             curr_char = self.value[self.pos]
             if curr_char != _MAPPING_KEY_VAL_SEP:
                 self._error(
-                    f'Expected key-value separator ({_MAPPING_KEY_VAL_SEP!r}), got {curr_char!r}.'
+                    f'Expected key-value separator ({_MAPPING_KEY_VAL_SEP!r}), got {curr_char!r}.',
                 )
             self.pos += 1
 
@@ -274,7 +280,7 @@ class CompactDecoder:
             if self.pos >= len(self.value):
                 self._error(
                     f'Unexpected EOF. '
-                    f"Expected end of mapping ('}}') or obj separator ({_OBJ_SEP!r})"
+                    f"Expected end of mapping ('}}') or obj separator ({_OBJ_SEP!r})",
                 )
 
             curr_char = self.value[self.pos]
@@ -329,7 +335,7 @@ class CompactDecoder:
 
     def _error(self, error_text: str, pos: int | None = None) -> NoReturn:
         raise CompactFormatDecodeError(
-            f'Decoding error at {self.pos if pos is None else pos}: {error_text}'
+            f'Decoding error at {self.pos if pos is None else pos}: {error_text}',
         )
 
     def _consume_next(self, char: str) -> bool:

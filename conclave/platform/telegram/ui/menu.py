@@ -80,7 +80,7 @@ class MenuSpec:
             for button in line:
                 try:
                     result_line.append(
-                        button._to_html(hash_service=hash_service, translator=translator)
+                        button._to_html(hash_service=hash_service, translator=translator),
                     )
                 except ButtonRenderError as e:
                     render_errors.append(e)

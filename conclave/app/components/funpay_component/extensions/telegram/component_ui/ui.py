@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING, Any
 
 from aiohttp import ClientTimeout
 from aiogram.types import InputMediaPhoto, BufferedInputFile, InputRichMessageMedia
+from funpaybotengine.client.session.aiohttp_session import AioHttpSession
+
+from conclave.loggers import funpay_component as logger
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -15,15 +18,16 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
-from conclave.platform.app.components.telegram.menu_ids import MenuIDs as PlatformMenuIDs
-from funpaybotengine.client.session.aiohttp_session import AioHttpSession
-from conclave.platform.app.components.telegram.ui.callbacks import OpenMenu
-from conclave.platform.app.components.telegram.ui.finalizers import StripAndNavigationFinalizer
-from conclave.platform.app.components.telegram.properties.builders import NodeMenuContext
-
-from conclave.loggers import funpay_component as logger
-from conclave.app.components.telegram_component.components.components_ui import (
+from conclave.app.components.telegram_component.ui.general import OpenMenuCallback
+from conclave.app.components.telegram_component.ui.components import (
     ComponentsUIMenuIDs,
+)
+from conclave.app.components.telegram_component.ui.properties import (
+    NodeMenuContext,
+    PropertiesMenuIDs,
+)
+from conclave.app.components.telegram_component.ui.general.finalizers import (
+    StripAndNavigationFinalizer,
 )
 lazy from conclave.app.components.funpay_component.component import FunPayBotState
 
@@ -173,8 +177,8 @@ async def funpay_component_menu(
         KeyboardBlockSpec.callback_button(
             block_id='app:funpay_component:component:settings',
             text='⚙️ Настройки компонента',
-            callback_data=OpenMenu(
-                menu_id=PlatformMenuIDs.properties.properties_menu,
+            callback_data=OpenMenuCallback(
+                menu_id=PropertiesMenuIDs.properties_menu,
                 context=NodeMenuContext(node_path=list(funpay_props.path)).dump(),
             ),
         ),
@@ -183,7 +187,7 @@ async def funpay_component_menu(
         KeyboardBlockSpec.callback_button(
             block_id='app:funpay_component:component:offers_raiser',
             text='🔺 Автоподнятие',
-            callback_data=OpenMenu(
+            callback_data=OpenMenuCallback(
                 menu_id=ExtensionMenuIDs.offers_raiser.main,
                 context=MenuContext().dump(),
             ),
@@ -193,7 +197,7 @@ async def funpay_component_menu(
         KeyboardBlockSpec.callback_button(
             block_id='app:funpay_component:component:first_response_cache',
             text='✉️ Кэш приветствий',
-            callback_data=OpenMenu(
+            callback_data=OpenMenuCallback(
                 menu_id=ExtensionMenuIDs.first_response_cache.chats_list,
                 context=MenuContext().dump(),
             ),
@@ -224,7 +228,7 @@ async def add_to_components_menu(
         KeyboardBlockSpec.callback_button(
             block_id='app:funpay_component:open_component_menu',
             text='🔷 FunPay',
-            callback_data=OpenMenu(
+            callback_data=OpenMenuCallback(
                 menu_id=ExtensionMenuIDs.component.main,
                 context=MenuContext().dump(),
             ),

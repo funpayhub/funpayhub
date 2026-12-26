@@ -38,7 +38,9 @@ class InMemoryMenuSessionStorage(MenuSessionStorage):
     """In-memory, non-thread-safe menu session storage."""
 
     def __init__(
-        self, ttl: int | None = 86400, clock: Callable[[], int | float] = monotonic
+        self,
+        ttl: int | None = 86400,
+        clock: Callable[[], int | float] = monotonic,
     ) -> None:
         self._ttl = ttl
         self._clock = clock
@@ -56,7 +58,10 @@ class InMemoryMenuSessionStorage(MenuSessionStorage):
         return entry
 
     def _ensure_same_session(
-        self, session_id: str, session: _InMemorySessionEntry, update_ttl: bool = True
+        self,
+        session_id: str,
+        session: _InMemorySessionEntry,
+        update_ttl: bool = True,
     ) -> None:
         current_session = self._sessions.get(session_id)
         if session is not current_session:
@@ -101,7 +106,7 @@ class InMemoryMenuSessionStorage(MenuSessionStorage):
             return out_session
         else:
             raise MenuSessionCreationError(
-                'An error occurred while creating new session: attempts exceeded.'
+                'An error occurred while creating new session: attempts exceeded.',
             )
 
     async def get(self, session_id: str) -> MenuSession:
@@ -125,7 +130,8 @@ class InMemoryMenuSessionStorage(MenuSessionStorage):
 
             if expected_revision is not None and expected_revision != current.revision:
                 raise MenuSessionRevisionConflictError(
-                    expected=expected_revision, actual=current.revision
+                    expected=expected_revision,
+                    actual=current.revision,
                 )
 
             draft = current.model_copy(deep=True)

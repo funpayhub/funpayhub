@@ -4,6 +4,7 @@ from __future__ import annotations
 __all__ = ['FunPayBotProperties']
 
 from pyconfigtree import Properties, FloatParameter, StringParameter
+
 from conclave.platform.i18n import I18nString
 
 

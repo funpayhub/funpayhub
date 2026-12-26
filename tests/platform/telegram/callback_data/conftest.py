@@ -4,6 +4,7 @@ from pathlib import Path
 from collections.abc import Generator
 
 import pytest
+
 from conclave.platform.telegram.callback_data.hash import Sqlite3HashStorage
 
 

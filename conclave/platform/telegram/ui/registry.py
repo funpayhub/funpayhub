@@ -40,35 +40,59 @@ _C = TypeVar('_C', bound=MenuBuildContext, default=Any, contravariant=True)
 @runtime_checkable
 class MenuBuilderProto(Protocol[_P, _C]):
     async def __call__(
-        self, _c: _C, /, *_a: _P.args, **_k: _P.kwargs
+        self,
+        _c: _C,
+        /,
+        *_a: _P.args,
+        **_k: _P.kwargs,
     ) -> MenuSpec | MenuBuildingSpec: ...
 
 
 @runtime_checkable
 class MenuModificationProto(Protocol[_P, _C]):
     async def __call__(
-        self, _c: _C, _s: MenuBuildingState, /, *_a: _P.args, **_k: _P.kwargs
+        self,
+        _c: _C,
+        _s: MenuBuildingState,
+        /,
+        *_a: _P.args,
+        **_k: _P.kwargs,
     ) -> MenuSpec | MenuBuildingState: ...
 
 
 @runtime_checkable
 class MenuModificationFilterProto(Protocol[_P, _C]):
     async def __call__(
-        self, _c: _C, _s: MenuBuildingState, /, *_a: _P.args, **_k: _P.kwargs
+        self,
+        _c: _C,
+        _s: MenuBuildingState,
+        /,
+        *_a: _P.args,
+        **_k: _P.kwargs,
     ) -> bool: ...
 
 
 @runtime_checkable
 class MenuModificationWithFilterProto(MenuModificationProto[_P, _C], Protocol[_P, _C]):
     async def filter(
-        self, _c: _C, _s: MenuBuildingState, /, *_a: _P.args, **_k: _P.kwargs
+        self,
+        _c: _C,
+        _s: MenuBuildingState,
+        /,
+        *_a: _P.args,
+        **_k: _P.kwargs,
     ) -> bool: ...
 
 
 @runtime_checkable
 class MenuFinalizerProto(Protocol[_P]):
     async def __call__(
-        self, _c: MenuBuildContext, _s: MenuBuildingState, /, *_a: _P.args, **_k: _P.kwargs
+        self,
+        _c: MenuBuildContext,
+        _s: MenuBuildingState,
+        /,
+        *_a: _P.args,
+        **_k: _P.kwargs,
     ) -> MenuSpec: ...
 
 
@@ -97,7 +121,8 @@ class MenuBuildingState:
 
 
 @pydantic_dataclass(
-    frozen=True, config=ConfigDict(arbitrary_types_allowed=True, validate_assignment=True)
+    frozen=True,
+    config=ConfigDict(arbitrary_types_allowed=True, validate_assignment=True),
 )
 class _MenuBuilderMeta:
     menu_id: str
@@ -146,7 +171,8 @@ class _MenuBuilderMeta:
 
 
 @pydantic_dataclass(
-    frozen=True, config=ConfigDict(arbitrary_types_allowed=True, validate_assignment=True)
+    frozen=True,
+    config=ConfigDict(arbitrary_types_allowed=True, validate_assignment=True),
 )
 class MenuModificationMeta:
     modification_id: str
@@ -156,10 +182,12 @@ class MenuModificationMeta:
 
     _is_class: bool = dataclass_field(init=False)
     _explicit_filter_wrapped: CallableWrapper[bool] | None = dataclass_field(
-        init=False, default=None
+        init=False,
+        default=None,
     )
     _filter_from_mod_wrapped: CallableWrapper[bool] | None = dataclass_field(
-        init=False, default=None
+        init=False,
+        default=None,
     )
     _modification_wrapped: CallableWrapper[MenuBuildingState] = dataclass_field(init=False)
 
@@ -179,11 +207,16 @@ class MenuModificationMeta:
             and inspect.isfunction(self.modification.filter)
         ):
             object.__setattr__(
-                self, '_filter_from_mod_wrapped', CallableWrapper(self.modification.filter)
+                self,
+                '_filter_from_mod_wrapped',
+                CallableWrapper(self.modification.filter),
             )
 
     async def _run_filter(
-        self, args: Sequence[Any], instance_args: Sequence[Any], di_context: Mapping[str, Any]
+        self,
+        args: Sequence[Any],
+        instance_args: Sequence[Any],
+        di_context: Mapping[str, Any],
     ) -> bool:
         if self._explicit_filter_wrapped is not None:
             result = bool(await self._explicit_filter_wrapped(args=args, data=di_context))
@@ -214,7 +247,9 @@ class MenuModificationMeta:
 
             if not (
                 await self._run_filter(
-                    args=args, instance_args=instance_args, di_context=di_context
+                    args=args,
+                    instance_args=instance_args,
+                    di_context=di_context,
                 )
             ):
                 return menu_state
@@ -222,7 +257,8 @@ class MenuModificationMeta:
             result = await self._modification_wrapped(args=instance_args, data=di_context)
         except Exception as e:
             raise MenuModificationError(
-                menu_id=self.menu_id, modification_id=self.modification_id
+                menu_id=self.menu_id,
+                modification_id=self.modification_id,
             ) from e
 
         if isinstance(result, MenuBuildingState):
@@ -300,7 +336,9 @@ class UIRegistry:
         return self._menus[menu_id].context_type
 
     def add_menu_builder(
-        self, menu_id: str, context_type: type[MenuContext] = MenuContext
+        self,
+        menu_id: str,
+        context_type: type[MenuContext] = MenuContext,
     ) -> Callable[[_MB], _MB]:
         if not isinstance(menu_id, str):
             raise TypeError('menu_id must be a string.')
@@ -313,14 +351,19 @@ class UIRegistry:
 
         def inner(builder: _MB) -> _MB:
             self._menus[menu_id] = _MenuBuilderMeta(
-                menu_id=menu_id, builder=builder, context_type=context_type
+                menu_id=menu_id,
+                builder=builder,
+                context_type=context_type,
             )
             return builder
 
         return inner
 
     def add_menu_modification(
-        self, menu_id: str, modification_id: str, filter: MenuModificationFilterProto | None = None
+        self,
+        menu_id: str,
+        modification_id: str,
+        filter: MenuModificationFilterProto | None = None,
     ) -> Callable[[_MM], _MM]:
         if not isinstance(menu_id, str):
             raise TypeError('menu_id must be a string.')
@@ -338,7 +381,7 @@ class UIRegistry:
 
         if modification_id in storage:
             raise RuntimeError(
-                f'Menu modification {modification_id!r} for menu {menu_id!r} already registered.'
+                f'Menu modification {modification_id!r} for menu {menu_id!r} already registered.',
             )
 
         def inner(modification: _MM) -> _MM:
@@ -384,7 +427,7 @@ class UIRegistry:
             if conflicting_global_modifications:
                 raise RuntimeError(
                     f'Global menu modifications {", ".join(conflicting_global_modifications)} '
-                    f'already registered.'
+                    f'already registered.',
                 )
 
             for menu_id, modifications in ui_registry._menu_modifications.items():
@@ -396,7 +439,7 @@ class UIRegistry:
                 if conflicts:
                     raise RuntimeError(
                         f'Menu modifications {", ".join(conflicts)} '
-                        f'for menu {menu_id!r} already registered.'
+                        f'for menu {menu_id!r} already registered.',
                     )
 
         if skip_existing:
@@ -431,7 +474,7 @@ class UIRegistry:
 
         if not isinstance(menu_context, MenuContext | MenuBuildContext):
             raise TypeError(
-                'menu_context must be an instance of `MenuContext` or `MenuBuildContext`.'
+                'menu_context must be an instance of `MenuContext` or `MenuBuildContext`.',
             )
 
         if isinstance(menu_context, MenuContext):
@@ -440,14 +483,14 @@ class UIRegistry:
         builder_meta = self._menus[menu_id]
         if menu_context.menu_id != menu_id:
             raise ValueError(
-                f'Build context belongs to menu {menu_context.menu_id!r}, not {menu_id!r}.'
+                f'Build context belongs to menu {menu_context.menu_id!r}, not {menu_id!r}.',
             )
 
         if not isinstance(menu_context.context, builder_meta.context_type):
             raise TypeError(
                 f'Menu {menu_id!r} expects a context instance of '
                 f'{builder_meta.context_type.__name__!r}, '
-                f'got {type(menu_context.context).__name__!r}.'
+                f'got {type(menu_context.context).__name__!r}.',
             )
 
         with session_context(menu_context.session):

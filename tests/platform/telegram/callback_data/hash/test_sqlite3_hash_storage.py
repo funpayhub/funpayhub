@@ -5,6 +5,7 @@ from pathlib import Path
 from collections.abc import Generator
 
 import pytest
+
 from conclave.platform.telegram.callback_data.hash import QueryHash, Sqlite3HashStorage
 
 
@@ -23,7 +24,7 @@ def test_db_creation(storage: Sqlite3HashStorage, db_path: Path) -> None:
         """
         SELECT name, type
         FROM pragma_table_info('hashes')
-        """
+        """,
     )
     assert cursor.fetchall() == [
         ('hash', 'TEXT'),

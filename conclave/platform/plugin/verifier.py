@@ -77,7 +77,8 @@ class PluginVerifier:
             return False
         except Exception as e:
             raise PluginVerificationError(
-                plugin, msg=f'Unable to read the signature of plugin {plugin.path}: {e}'
+                plugin,
+                msg=f'Unable to read the signature of plugin {plugin.path}: {e}',
             ) from e
         return True
 
@@ -91,7 +92,8 @@ class PluginVerifier:
             return
 
         raise PluginVerificationError(
-            plugin, msg=f'Plugin {plugin.path} is not signed with a trusted key.'
+            plugin,
+            msg=f'Plugin {plugin.path} is not signed with a trusted key.',
         )
 
     def _check_files(self, plugin: IdentifiedPlugin, expected: dict[str, str]) -> None:

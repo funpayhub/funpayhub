@@ -241,11 +241,11 @@ def _check_args_docs(args_docs: Mapping[str, ArgDocs]) -> None:
             if _KINDS_ORDER.index(arg.kind) < _KINDS_ORDER.index(previous.kind):
                 raise ValueError(
                     f'{arg.kind} argument {arg.key!r} cannot follow '
-                    f'{previous.kind} argument {previous.key!r}.'
+                    f'{previous.kind} argument {previous.key!r}.',
                 )
             if arg.kind == previous.kind == 'variadic':
                 raise ValueError(
-                    f'Only one variadic argument is allowed, got {previous.key!r} and {arg.key!r}.'
+                    f'Only one variadic argument is allowed, got {previous.key!r} and {arg.key!r}.',
                 )
             if (
                 arg.kind in ('positional_only', 'normal')
@@ -254,6 +254,6 @@ def _check_args_docs(args_docs: Mapping[str, ArgDocs]) -> None:
             ):
                 raise ValueError(
                     f'Required argument {arg.key!r} cannot follow '
-                    f'optional argument {previous.key!r}.'
+                    f'optional argument {previous.key!r}.',
                 )
         previous = arg

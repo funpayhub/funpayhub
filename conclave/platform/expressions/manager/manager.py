@@ -59,7 +59,7 @@ class EvaluationResult:
             elif not isinstance(part, str):
                 raise TypeError(
                     f'Evaluation result parts must be strings or fragments, '
-                    f'not {type(part).__name__}.'
+                    f'not {type(part).__name__}.',
                 )
             elif not part:
                 continue
@@ -132,7 +132,7 @@ class ExpressionsManager:
         if definition.requirements in registered:
             raise ValueError(
                 f'Expression {call_key!r} with requirements '
-                f'({self._names(definition.requirements)}) is already registered.'
+                f'({self._names(definition.requirements)}) is already registered.',
             )
 
         registered[definition.requirements] = ExpressionEnvelope(
@@ -166,7 +166,7 @@ class ExpressionsManager:
         if envelope is None or envelope.expression is not definition:
             raise ValueError(
                 f'Expression {call_key!r} with requirements '
-                f'({self._names(definition.requirements)}) is not registered.'
+                f'({self._names(definition.requirements)}) is not registered.',
             )
 
         if isinstance(situations, str):
@@ -296,7 +296,7 @@ class ExpressionsManager:
 
         if isinstance(value, frozendict):
             return frozendict(
-                {key: await self.resolve_value(item, traits) for key, item in value.items()}
+                {key: await self.resolve_value(item, traits) for key, item in value.items()},
             )
 
         return value
@@ -337,7 +337,7 @@ class ExpressionsManager:
                     elif not skip_existing_expressions:
                         raise RuntimeError(
                             f'Expression {call_key!r} with requirements '
-                            f'({self._names(requirements)}) is already registered.'
+                            f'({self._names(requirements)}) is already registered.',
                         )
 
             for name, handler in manager.traits_provider.handlers.items():
@@ -351,11 +351,13 @@ class ExpressionsManager:
         # and restored if the tree merge fails after it.
         snapshot = self._situations_graph._snapshot()
         self._situations_graph.merge_from(
-            *(i._situations_graph for i in managers), skip_existing=skip_existing_situations
+            *(i._situations_graph for i in managers),
+            skip_existing=skip_existing_situations,
         )
         try:
             self._categories_tree.merge_from(
-                *(i._categories_tree for i in managers), skip_existing=skip_existing_categories
+                *(i._categories_tree for i in managers),
+                skip_existing=skip_existing_categories,
             )
         except Exception:
             self._situations_graph._restore(snapshot)

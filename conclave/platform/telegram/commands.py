@@ -31,7 +31,10 @@ class CommandsRegistry:
         self._commands[command.command] = command
 
     def create_command(
-        self, command: str, setup: bool = False, description: str | None = None
+        self,
+        command: str,
+        setup: bool = False,
+        description: str | None = None,
     ) -> Command:
         cmd = Command(command=command, description=description, setup=setup)
         self.add_command(cmd)

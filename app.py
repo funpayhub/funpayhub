@@ -8,32 +8,40 @@ except ImportError:
     pass
 
 
+import os
 import sys
+import html
+import logging
 import tomllib
+from typing import Any
 from pathlib import Path
 
-import html
-import os
-import logging
-from typing import Any
-
 from pyconfigtree import MutableParameter
-from conclave.platform.app import HubPlatformApp
-from conclave.platform.i18n import global_translator
-from conclave.platform.runtime import ExitCodes, LauncherEnvironment
-from conclave.platform.updates import Releases, UpdateResult, ReleaseInstaller, GitHubVersionsManager
-from conclave.platform.goods_source import FileGoodsSource, GoodsSourcesManager, global_sources_manager
-from conclave.platform.logging.setup import setup_logging
-from conclave.platform.app.dispatching import ParameterValueChangedEvent
 from pyconfigtree.parameter.base import ParameterHookTypes
-from conclave.platform.plugin.exceptions import PluginError
 
 from conclave.loggers import app as logger
+from conclave.platform.app import HubPlatformApp
+from conclave.platform.i18n import global_translator
 from conclave.app.properties import FunPayHubProperties
 from conclave.app.expressions import get_app_expressions_manager
+from conclave.platform.runtime import ExitCodes, LauncherEnvironment
+from conclave.platform.updates import (
+    Releases,
+    UpdateResult,
+    ReleaseInstaller,
+    GitHubVersionsManager,
+)
+from conclave.platform.goods_source import (
+    FileGoodsSource,
+    GoodsSourcesManager,
+    global_sources_manager,
+)
+from conclave.platform.logging.setup import setup_logging
+from conclave.platform.app.dispatching import ParameterValueChangedEvent
+from conclave.platform.plugin.exceptions import PluginError
 from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
 from conclave.app.components.telegram_component import TelegramComponent, TelegramProperties
-from conclave.app.components.telegram_component.components.main_menu_ui.ui import is_safe_mode
+from conclave.app.components.telegram_component.ui.main_menu.ui import is_safe_mode
 
 
 setup_logging(global_translator())

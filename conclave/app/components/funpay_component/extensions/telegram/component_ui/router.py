@@ -7,10 +7,10 @@ from aiogram.types import (
     CallbackQuery as Query,
 )
 from aiogram.filters import Command
-from conclave.platform.telegram import Router
-from conclave.platform.telegram.ui import UIManager, MenuContext
 
 from conclave.loggers import funpay_component as logger
+from conclave.platform.telegram import Router
+from conclave.platform.telegram.ui import UIManager, MenuContext
 
 from . import callbacks as cbs
 from ..menu_ids import MenuIDs as ExtensionMenuIDs

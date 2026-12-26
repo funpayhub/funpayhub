@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from pyconfigtree import Properties, ListParameter
-from conclave.platform.i18n import I18nString
 from pyconfigtree.source.toml import TOMLSource
+
+from conclave.platform.i18n import I18nString
 
 
 class FunPayHubProperties(Properties):

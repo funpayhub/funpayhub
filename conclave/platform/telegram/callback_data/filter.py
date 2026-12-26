@@ -30,7 +30,9 @@ class CallbackQueryFilter(Filter):
         self.rule = rule
 
     async def __call__(
-        self, query: CallbackQuery | str, hash_service: HashService
+        self,
+        query: CallbackQuery | str,
+        hash_service: HashService,
     ) -> Literal[False] | dict[str, Any]:
         if not isinstance(query, (CallbackQuery, str)):
             return False
