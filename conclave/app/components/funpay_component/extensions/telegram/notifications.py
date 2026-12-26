@@ -22,12 +22,11 @@ from funpaybotengine.dispatching.events import NewSale, NewMessage, ChatChanged
 from conclave.platform.expressions.manager import EvaluationResult
 from conclave.app.components.telegram_component import TelegramProperties
 
-from .menu_ids import MenuIDs as ExtensionMenuIDs
 from ...futures import HandlersFuturesKeys as Keys
-from .review_ui.ui import ReviewNotificationContext
-from .new_sale_ui.ui import NewSaleNotificationContext
-from .new_message_ui.ui import NewFunPayMessageMenuContext
-from .new_message_ui.menu_ids import NewFunPayMessageUIMenuIDs
+from .ui.review import ReviewNotificationContext
+from .ui.menu_ids import ExtensionMenuIDs
+from .ui.new_sale import NewSaleNotificationContext
+from .ui.new_message import NewFunPayMessageUIMenuIDs, NewFunPayMessageMenuContext
 
 
 if TYPE_CHECKING:

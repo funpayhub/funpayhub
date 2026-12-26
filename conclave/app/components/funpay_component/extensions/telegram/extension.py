@@ -15,26 +15,42 @@ from conclave.app.components.funpay_component.properties.telegram_notifications 
     FunPayNotificationsCategory,
 )
 
-from .chat_reply import router as chat_reply_router
+from .ui.hints import router as hints_router
+from .ui.review import (
+    router as review_ui_router,
+    registry as review_ui_registry,
+)
 from .properties import TelegramHintsProperties
-from .hints.router import router as hints_router
-from .review_ui.ui import registry as review_ui_registry
+from .ui.new_sale import registry as new_sale_ui_registry
+from .ui.component import (
+    router as component_ui_router,
+    registry as component_ui_registry,
+)
 from .notifications import router as notifications_router
-from .new_sale_ui.ui import registry as new_sale_ui_registry
-from .component_ui.ui import registry as component_ui_registry
-from .auto_delivery.ui import registry as auto_delivery_ui_registry
-from .auto_response.ui import registry as commands_ui_registry
-from .review_ui.router import router as review_ui_router
-from .new_message_ui.ui import registry as new_message_ui_registry
-from .component_ui.router import router as component_ui_router
-from .offers_raiser_ui.ui import registry as offers_raiser_ui_registry
-from .auto_delivery.router import router as auto_delivery_router
-from .auto_response.router import router as commands_router
-from .offer_overrides_ui.ui import registry as offer_overrides_ui_registry
-from .offers_raiser_ui.router import router as offers_raiser_router
-from .offer_overrides_ui.router import router as offer_overrides_router
-from .first_response_cache_ui.ui import registry as first_response_cache_ui_registry
-from .first_response_cache_ui.router import router as first_response_cache_router
+from .ui.new_message import (
+    router as chat_reply_router,
+    registry as new_message_ui_registry,
+)
+from .ui.auto_delivery import (
+    router as auto_delivery_router,
+    registry as auto_delivery_ui_registry,
+)
+from .ui.auto_response import (
+    router as commands_router,
+    registry as commands_ui_registry,
+)
+from .ui.offers_raiser import (
+    router as offers_raiser_router,
+    registry as offers_raiser_ui_registry,
+)
+from .ui.offer_overrides import (
+    router as offer_overrides_router,
+    registry as offer_overrides_ui_registry,
+)
+from .ui.first_response_cache import (
+    router as first_response_cache_router,
+    registry as first_response_cache_ui_registry,
+)
 
 
 if TYPE_CHECKING:
