@@ -29,8 +29,8 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+from conclave.app.properties.meta_keys import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
 from conclave.platform.logging.loggers import telegram as telegram_logger
-from conclave.platform.app.properties_meta import ParameterNodeMetaKeys, PropertiesNodeMetaKeys
 
 from . import callbacks as cbs
 from ..general import callbacks as ui_cbs

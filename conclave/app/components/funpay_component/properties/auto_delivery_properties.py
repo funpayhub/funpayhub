@@ -10,7 +10,7 @@ from pyconfigtree import Properties, BoolParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
 from conclave.platform.i18n import I18nString
-from conclave.platform.app.properties_meta import PropertiesNodeMetaKeys
+from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OffersByName, OfferNameNode
 
