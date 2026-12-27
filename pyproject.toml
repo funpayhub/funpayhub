@@ -24,7 +24,7 @@ dependencies = [
     "pillow~=13.0",
     "pyconfigtree~=0.5.2",
     "cryptography>=51.0.1",
-    "fluent>=0.10.0",
+    "fluent-runtime>=0.4.0",
 ]
 
 
