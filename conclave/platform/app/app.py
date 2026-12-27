@@ -271,9 +271,10 @@ class HubPlatformApp:
                     ),
                 ):
                     await component.install_extension(extension)
+
+        await self._plugin_manager.post_setup()
         await self._app_context.lock()
         self._state = AppState.READY
-        await self._plugin_manager.post_setup()
 
     async def run(self) -> None:
         self._check_state(AppState.READY)
