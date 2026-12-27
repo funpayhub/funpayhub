@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-__all__ = ['PluginRelease', 'PluginRepository']
+__all__ = ['PluginRelease', 'PluginsRepository']
 
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
@@ -28,7 +28,7 @@ class PluginRelease:
     sha256: str
 
 
-class PluginRepository(ABC):
+class PluginsRepository(ABC):
     """Finds plugins on a server.
 
     A repository does not install plugins and does not make them official.
@@ -52,7 +52,7 @@ class PluginRepository(ABC):
     async def get_packages(self) -> list[str]:
         """Return the normalized names of all packages in the repository.
 
-        :raises PluginRepositoryError: If it is not possible to read the repository.
+        :raises PluginsRepositoryError: If it is not possible to read the repository.
         """
 
     async def get_names(self, packages: list[str]) -> dict[str, str]:
@@ -62,7 +62,7 @@ class PluginRepository(ABC):
 
         :param packages: Package names.
         :return: Human-readable names by package names, as they are in ``packages``.
-        :raises PluginRepositoryError: If it is not possible to read the repository.
+        :raises PluginsRepositoryError: If it is not possible to read the repository.
         """
         return {i: i for i in packages}
 
@@ -74,7 +74,7 @@ class PluginRepository(ABC):
         manifest from the plugin files.
 
         :param package: Package name.
-        :raises PluginRepositoryError: If the repository does not have the package, the
+        :raises PluginsRepositoryError: If the repository does not have the package, the
             manifest is not valid, or it is not possible to read the repository.
         """
 
@@ -84,7 +84,7 @@ class PluginRepository(ABC):
 
         :param package: Package name.
         :return: Releases, or an empty list if the repository does not have the package.
-        :raises PluginRepositoryError: If it is not possible to read the repository.
+        :raises PluginsRepositoryError: If it is not possible to read the repository.
         """
 
     @abstractmethod

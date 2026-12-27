@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-__all__ = ['PypiPluginRepository']
+__all__ = ['PypiPluginsRepository']
 
 from typing import Final
 from html.parser import HTMLParser
@@ -16,10 +16,10 @@ from packaging.version import Version
 from conclave.platform.i18n import I18nString
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 
-from .base import PluginRelease, PluginRepository
+from .base import PluginRelease, PluginsRepository
 from ..source import PluginSource, UrlPluginSource
 from ..manifest import PluginManifest
-from ..exceptions import PluginRepositoryError
+from ..exceptions import PluginsRepositoryError
 
 
 logger: Final = plugin_loggers.installer
@@ -30,7 +30,7 @@ _HASH_PREFIX: Final = 'sha256='
 _NAMES: Final = TypeAdapter(dict[str, str])
 
 
-class PypiPluginRepository(PluginRepository):
+class PypiPluginsRepository(PluginsRepository):
     """Finds plugins on a PyPI-compatible server, for example pypiserver.
 
     The repository uses only sdists. The server must add SHA-256 to their links.
@@ -71,7 +71,7 @@ class PypiPluginRepository(PluginRepository):
     async def get_packages(self) -> list[str]:
         links = await self._get_links(self._url)
         if links is None:
-            raise PluginRepositoryError(self.name, f'There is no index at {self._url}.')
+            raise PluginsRepositoryError(self.name, f'There is no index at {self._url}.')
         packages: list[str] = sorted({canonicalize_name(_get_last_part(i)) for i in links})
         logger.debug(
             I18nString(
@@ -87,27 +87,27 @@ class PypiPluginRepository(PluginRepository):
         url = f'{self._api_url}names'
         text = await self._request('POST', url, sorted({canonicalize_name(i) for i in packages}))
         if text is None:
-            raise PluginRepositoryError(self.name, f'There are no plugin names at {url}.')
+            raise PluginsRepositoryError(self.name, f'There are no plugin names at {url}.')
         try:
             names = _NAMES.validate_json(text)
         except ValueError as e:
-            raise PluginRepositoryError(self.name, f'The plugin names are not valid: {e}') from e
+            raise PluginsRepositoryError(self.name, f'The plugin names are not valid: {e}') from e
         return {i: names.get(canonicalize_name(i), i) for i in packages}
 
     async def get_manifest(self, package: str) -> PluginManifest:
         package = canonicalize_name(package)
         text = await self._request('GET', f'{self._api_url}manifest/{package}')
         if text is None:
-            raise PluginRepositoryError(self.name, f'There is no manifest of {package}.')
+            raise PluginsRepositoryError(self.name, f'There is no manifest of {package}.')
         try:
             manifest = PluginManifest.model_validate_json(text)
         except Exception as e:
-            raise PluginRepositoryError(
+            raise PluginsRepositoryError(
                 self.name,
                 f'The manifest of {package} is not valid: {e}',
             ) from e
         if manifest.package != package:
-            raise PluginRepositoryError(
+            raise PluginsRepositoryError(
                 self.name,
                 f'The server returned {manifest.package} instead of {package}.',
             )
@@ -127,7 +127,7 @@ class PypiPluginRepository(PluginRepository):
 
             url, _, digest = link.partition('#')
             if not digest.startswith(_HASH_PREFIX):
-                raise PluginRepositoryError(self.name, f'The link to {file} has no SHA-256.')
+                raise PluginsRepositoryError(self.name, f'The link to {file} has no SHA-256.')
             sha256 = digest.removeprefix(_HASH_PREFIX)
             releases.setdefault(version, PluginRelease(package, version, url, sha256))
         logger.debug(
@@ -162,7 +162,7 @@ class PypiPluginRepository(PluginRepository):
         try:
             return [urljoin(url, i) for i in parser.links]
         except ValueError as e:
-            raise PluginRepositoryError(self.name, f'{url} has an invalid link: {e}') from e
+            raise PluginsRepositoryError(self.name, f'{url} has an invalid link: {e}') from e
 
     async def _request(self, method: str, url: str, json: list[str] | None = None) -> str | None:
         """Return the text of the response, or ``None`` if the status is 404."""
@@ -190,17 +190,17 @@ class PypiPluginRepository(PluginRepository):
                 if response.status == 404:
                     return None
                 if response.status != 200:
-                    raise PluginRepositoryError(
+                    raise PluginsRepositoryError(
                         self.name,
                         f'The server returned status {response.status} for {url}.',
                     )
                 return await response.text(encoding='utf-8')
-        except PluginRepositoryError:
+        except PluginsRepositoryError:
             raise
         except TimeoutError as e:
-            raise PluginRepositoryError(self.name, 'The request timed out.') from e
+            raise PluginsRepositoryError(self.name, 'The request timed out.') from e
         except Exception as e:
-            raise PluginRepositoryError(self.name, str(e)) from e
+            raise PluginsRepositoryError(self.name, str(e)) from e
 
 
 class _LinksParser(HTMLParser):

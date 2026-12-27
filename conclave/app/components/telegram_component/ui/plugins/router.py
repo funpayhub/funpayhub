@@ -20,7 +20,7 @@ from conclave.platform.logging.loggers import telegram as telegram_loggers
 from conclave.platform.plugin.exceptions import (
     PluginError,
     PluginFetchError,
-    PluginRepositoryError,
+    PluginsRepositoryError,
     PluginInstallationError,
     PluginNotInstalledError,
     PluginVerificationError,
@@ -326,7 +326,7 @@ async def open_repository(
         repository = app.plugin_manager.repositories_manager.repositories[cbd.repository_id]
         packages = await repository.get_packages()
         names = await repository.get_names(packages) if packages else {}
-    except KeyError, PluginRepositoryError:
+    except KeyError, PluginsRepositoryError:
         telegram_loggers.ui.warning('Unable to read a plugin repository.', exc_info=True)
         text = translator.translate('telegram-ui-plugins-repository-unavailable')
         await q.message.answer(text)
@@ -361,7 +361,7 @@ async def open_repository_plugin(
             repository.get_manifest(cbd.package_name),
             repository.get_versions(cbd.package_name),
         )
-    except KeyError, PluginRepositoryError:
+    except KeyError, PluginsRepositoryError:
         telegram_loggers.ui.warning('Unable to read a plugin repository.', exc_info=True)
         text = translator.translate('telegram-ui-plugins-repository-unavailable')
         await q.message.answer(text)

@@ -19,7 +19,7 @@ __all__ = [
     'PluginNotInstalledError',
     'OfficialPluginInstalledError',
     'PluginNameReservedError',
-    'PluginRepositoryError',
+    'PluginsRepositoryError',
 ]
 
 from typing import Literal
@@ -223,7 +223,7 @@ class PluginNameReservedError(PluginInstallationError):
         )
 
 
-class PluginRepositoryError(PluginError):
+class PluginsRepositoryError(PluginError):
     """It is not possible to read the repository.
 
     :param repository: Repository name.

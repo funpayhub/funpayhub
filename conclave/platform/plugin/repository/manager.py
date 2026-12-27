@@ -6,16 +6,16 @@ __all__ = ['PluginRepositoriesManager']
 from types import MappingProxyType
 from collections.abc import Mapping
 
-from .base import PluginRepository
+from .base import PluginsRepository
 
 
 class PluginRepositoriesManager:
     """Stores plugin repositories by ID."""
 
     def __init__(self) -> None:
-        self._repositories: dict[str, PluginRepository] = {}
+        self._repositories: dict[str, PluginsRepository] = {}
 
-    def add_repository(self, id: str, repository: PluginRepository) -> None:
+    def add_repository(self, id: str, repository: PluginsRepository) -> None:
         """Add a repository.
 
         :param id: Repository ID.
@@ -37,6 +37,6 @@ class PluginRepositoriesManager:
         del self._repositories[id]
 
     @property
-    def repositories(self) -> Mapping[str, PluginRepository]:
+    def repositories(self) -> Mapping[str, PluginsRepository]:
         """Repositories by ID."""
         return MappingProxyType(self._repositories)
