@@ -197,7 +197,7 @@ async def build_plugins_list_menu(
     app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     duplicates = manager.duplicates
     menu = MenuSpec()
     menu.header_text = f'<h2>{translator.translate("telegram-ui-plugins-list-title")}</h2>'
@@ -237,7 +237,7 @@ async def build_plugin_menu(
     translator: Translator,
 ) -> MenuBuildingSpec:
     tr = translator.translate
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     package = ctx.context.package_name
     original = manager.plugins.get(package)
     duplicates = manager.duplicates.get(package, ())
@@ -382,7 +382,7 @@ async def build_repositories_list_menu(
     app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
-    repositories = app.plugin_manager.repositories_manager.repositories
+    repositories = app.plugins_manager.repositories_manager.repositories
     text_id = 'description' if repositories else 'empty'
 
     menu = MenuSpec()
@@ -410,7 +410,7 @@ async def build_repository_menu(
     app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     repository_id = ctx.context.repository_id
     repository = manager.repositories_manager.repositories.get(repository_id)
     name = repository.name if repository is not None else repository_id

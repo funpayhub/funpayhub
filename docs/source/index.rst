@@ -29,8 +29,7 @@ documentation for details.
    :maxdepth: 2
    :caption: Устройство Conclave
 
+   architecture/platform_and_app
    architecture/app
-   architecture/components
-   architecture/extensions
    architecture/context_functions
    architecture/app_context

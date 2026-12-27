@@ -129,7 +129,7 @@ class App:
         self._exit_code: int = ExitCodes.SHUTDOWN
 
         # todo: repositories.
-        self._plugin_manager = PluginsManager(
+        self._plugins_manager = PluginsManager(
             app=self,
             plugins_dir=plugins_path,
             loader=PluginLoader(trusted_keys=plugins_trusted_keys),
@@ -191,9 +191,9 @@ class App:
         return self._translator
 
     @property
-    def plugin_manager(self) -> PluginsManager:
+    def plugins_manager(self) -> PluginsManager:
         """Manager that installs and loads plugins."""
-        return self._plugin_manager
+        return self._plugins_manager
 
     @property
     def environment(self) -> AppEnvironment:
@@ -293,9 +293,10 @@ class App:
         self.app_context.provide('App', 'goods_manager', self.goods_manager)
         self.app_context.provide('App', 'app_context', self.app_context)
         self.app_context.provide('App', 'app_env', self.environment)
+        self.app_context.provide('App', 'plugins_manager', self.plugins_manager)
 
         try:
-            await self._plugin_manager.load()
+            await self._plugins_manager.load()
         except PluginDependenciesError:
             app.main.error(
                 'Unable to install plugin dependencies. No plugins loaded.',
@@ -303,7 +304,7 @@ class App:
             )
 
         # Plugins can add components only before the state changes.
-        await self._plugin_manager.pre_setup()
+        await self._plugins_manager.pre_setup()
         self._state = AppState.SETTING_UP
 
         for component in self._components.values():
@@ -324,7 +325,7 @@ class App:
                 ):
                     await component.install_extension(extension)
 
-        await self._plugin_manager.post_setup()
+        await self._plugins_manager.post_setup()
         await self._app_context.lock()
         self._state = AppState.READY
 

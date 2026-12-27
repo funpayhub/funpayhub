@@ -164,7 +164,7 @@ async def open_plugin(
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     if cbd.duplicate_index is None:
         plugin = manager.plugins.get(cbd.package_name)
     else:
@@ -194,7 +194,7 @@ async def set_plugin_enabled(
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     if cbd.package_name not in manager.plugins:
         text = translator.translate('telegram-ui-plugins-plugin-not_found')
         await q.answer(text, show_alert=True)
@@ -226,7 +226,7 @@ async def delete_plugin(
     translator: Translator,
 ) -> None:
     try:
-        await app.plugin_manager.uninstall(cbd.path)
+        await app.plugins_manager.uninstall(cbd.path)
     except PluginNotInstalledError:
         text = translator.translate('telegram-ui-plugins-plugin-not_found')
         await q.answer(text, show_alert=True)
@@ -267,7 +267,7 @@ async def add_plugin(
         await m.answer(translator.translate('telegram-ui-plugins-error-wrong_input'))
         return
 
-    await _add_from_source(source, m, meta.session_id, app.plugin_manager, ui_manager, translator)
+    await _add_from_source(source, m, meta.session_id, app.plugins_manager, ui_manager, translator)
 
 
 @plugins_router.callback_query(cbs.InstallPreparedPluginCallback.filter())
@@ -279,7 +279,7 @@ async def install_prepared_plugin(
     translator: Translator,
 ) -> None:
     try:
-        text_id = await _install(app.plugin_manager, cbd.path, cbd.overwrite)
+        text_id = await _install(app.plugins_manager, cbd.path, cbd.overwrite)
     except PreparedPluginNotFoundError:
         text = translator.translate('telegram-ui-plugins-warning-expired')
         await q.answer(text, show_alert=True)
@@ -299,7 +299,7 @@ async def discard_prepared_plugin(
     translator: Translator,
 ) -> None:
     try:
-        await app.plugin_manager.discard_prepared(cbd.path)
+        await app.plugins_manager.discard_prepared(cbd.path)
     except PreparedPluginNotFoundError:
         await q.answer(translator.translate('telegram-ui-plugins-warning-expired'))
         await ui_manager.close_session(cbd.session_id, trigger=q)
@@ -323,7 +323,7 @@ async def open_repository(
     # The server can be slow, and Telegram does not wait long for the answer.
     await q.answer(translator.translate('telegram-ui-plugins-repository-loading'))
     try:
-        repository = app.plugin_manager.repositories_manager.repositories[cbd.repository_id]
+        repository = app.plugins_manager.repositories_manager.repositories[cbd.repository_id]
         packages = await repository.get_packages()
         names = await repository.get_names(packages) if packages else {}
     except KeyError, PluginsRepositoryError:
@@ -356,7 +356,7 @@ async def open_repository_plugin(
         return
     await q.answer(translator.translate('telegram-ui-plugins-repository-loading'))
     try:
-        repository = app.plugin_manager.repositories_manager.repositories[cbd.repository_id]
+        repository = app.plugins_manager.repositories_manager.repositories[cbd.repository_id]
         manifest, releases = await gather(
             repository.get_manifest(cbd.package_name),
             repository.get_versions(cbd.package_name),
@@ -391,7 +391,7 @@ async def install_release(
     if q.message is None:
         return
     await q.answer()
-    manager = app.plugin_manager
+    manager = app.plugins_manager
     try:
         repository = manager.repositories_manager.repositories[cbd.repository_id]
         releases = await repository.get_versions(cbd.package_name)

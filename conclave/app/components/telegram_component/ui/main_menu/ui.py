@@ -147,7 +147,7 @@ async def build_main_menu(
     )
 
     body = ''
-    if app.plugin_manager.safe_mode:
+    if app.plugins_manager.safe_mode:
         body += (
             '<blockquote><b>🛡 Безопасный режим</b><br/>'
             'Приложение работает в безопасном режиме, поэтому плагины отключены. '
