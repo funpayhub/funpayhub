@@ -30,8 +30,6 @@ language = 'ru'
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
-
-html_theme = 'shibuya'
 html_static_path = ['_static']
 html_logo = "_static/conclave_horizontal.png"
 
@@ -43,3 +41,10 @@ locale_dirs = ['locales']
 
 # --- Autodoc ---
 autodoc_member_order = 'groupwise'
+
+
+# --- Theme ---
+html_theme = 'shibuya'
+html_theme_options = {
+    'color_mode': 'dark',
+}
