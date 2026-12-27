@@ -16,11 +16,11 @@ from funpaybotengine.exceptions import BotUnauthenticatedError
 from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
-from conclave.platform.app import HubPlatformApp
+from conclave.platform.app import App
 from conclave.platform.i18n import i
 from conclave.platform.app.context import AppContext
 from conclave.platform.app.dispatching import Dispatcher as ComponentDispatcher
-from conclave.platform.app.app_component import HubPlatformAppComponent
+from conclave.platform.app.app_component import AppComponent
 
 from .futures import futures_middleware
 from .session import FPBESession
@@ -62,7 +62,7 @@ class FunPayBotState(Enum):
     GOLDEN_KEY_CHECK_FAILED = auto()
 
 
-class FunPayComponent(HubPlatformAppComponent):
+class FunPayComponent(AppComponent):
     def __init__(
         self,
         properties: FunPayProperties,
@@ -117,7 +117,7 @@ class FunPayComponent(HubPlatformAppComponent):
         self._bot_router.attach_router(on_new_sale_bot_router)
         self._component_router.attach_router(offers_raiser_component_router)
 
-    async def setup(self, app: HubPlatformApp) -> None:
+    async def setup(self, app: App) -> None:
         if self._component_state is not FunPayComponentState.INIT:
             return
 
@@ -301,7 +301,7 @@ class FunPayComponent(HubPlatformAppComponent):
 
     @property
     def component_name(self) -> str:
-        return 'funpay'
+        return 'app:funpay'
 
     @property
     def session(self) -> FPBESession:

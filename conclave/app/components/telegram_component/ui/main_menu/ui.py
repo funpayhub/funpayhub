@@ -36,7 +36,7 @@ from ..notifications.menu_ids import NotificationsUIMenuIDs
 if TYPE_CHECKING:
     from aiogram import Bot
 
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
     from conclave.platform.telegram.callback_data.hash import HashService
 
 
@@ -127,7 +127,7 @@ registry = UIRegistry()
 @registry.add_menu_builder(menu_id=MainMenuUIMenuIDs.main_menu)
 async def build_main_menu(
     ctx: MenuBuildContext[MenuContext],
-    app: HubPlatformApp,
+    app: App,
     telegram_bot: Bot,
     hash_service: HashService,
 ) -> MenuBuildingSpec:

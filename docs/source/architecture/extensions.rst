@@ -1,0 +1,1 @@
+.. _architecture_extensions:

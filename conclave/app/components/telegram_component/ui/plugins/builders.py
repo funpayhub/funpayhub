@@ -35,7 +35,7 @@ from ..general.finalizers import StripAndNavigationFinalizer
 
 
 if TYPE_CHECKING:
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
     from conclave.platform.plugin.manager import PluginsManager
 
 
@@ -194,7 +194,7 @@ def _details(
 )
 async def build_plugins_list_menu(
     ctx: MenuBuildContext[MenuContext],
-    app: HubPlatformApp,
+    app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
     manager = app.plugin_manager
@@ -233,7 +233,7 @@ async def build_plugins_list_menu(
 )
 async def build_plugin_menu(
     ctx: MenuBuildContext[PluginMenuContext],
-    app: HubPlatformApp,
+    app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
     tr = translator.translate
@@ -379,7 +379,7 @@ async def build_confirm_installation_menu(
 )
 async def build_repositories_list_menu(
     ctx: MenuBuildContext[MenuContext],
-    app: HubPlatformApp,
+    app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
     repositories = app.plugin_manager.repositories_manager.repositories
@@ -407,7 +407,7 @@ async def build_repositories_list_menu(
 )
 async def build_repository_menu(
     ctx: MenuBuildContext[RepositoryMenuContext],
-    app: HubPlatformApp,
+    app: App,
     translator: Translator,
 ) -> MenuBuildingSpec:
     manager = app.plugin_manager

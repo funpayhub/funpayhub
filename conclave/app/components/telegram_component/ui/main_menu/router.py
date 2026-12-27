@@ -13,7 +13,7 @@ from . import callbacks as cbs
 
 
 if TYPE_CHECKING:
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
 
 
 router = Router(name='app:telegram_component:main_menu')
@@ -29,7 +29,7 @@ STOP_MESSAGES: dict[int, str] = {
 
 
 @router.callback_query(cbs.StopAppCallback.filter())
-async def stop_app(q: Query, cbd: cbs.StopAppCallback, app: HubPlatformApp) -> None:
+async def stop_app(q: Query, cbd: cbs.StopAppCallback, app: App) -> None:
     message = STOP_MESSAGES.get(cbd.exit_code)
     if message is None:
         await q.answer()

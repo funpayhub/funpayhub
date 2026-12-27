@@ -4,7 +4,7 @@
    contain the root `toctree` directive.
 
 Conclave documentation
-======================
+===================================================================================================
 
 Add your content using ``reStructuredText`` syntax. See the
 `reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
@@ -22,6 +22,15 @@ documentation for details.
    :maxdepth: 2
    :caption: Создание плагинов
 
-   plugins/index
+   plugins/manifest
 
 
+.. toctree::
+   :maxdepth: 2
+   :caption: Устройство Conclave
+
+   architecture/app
+   architecture/components
+   architecture/extensions
+   architecture/context_functions
+   architecture/app_context

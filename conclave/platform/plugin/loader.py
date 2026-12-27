@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from conclave.platform.i18n import I18nString
 from conclave.platform.logging.loggers import plugin as plugin_loggers
-lazy from conclave.platform.app import HubPlatformApp
+lazy from conclave.platform.app import App
 
 from .plugin import Plugin
 from .stages import VerifiedPlugin, DiscoveredPlugin, IdentifiedPlugin
@@ -103,7 +103,7 @@ class PluginLoader:
         )
         return plugin
 
-    def instantiate(self, plugin: VerifiedPlugin, app: HubPlatformApp) -> Plugin:
+    def instantiate(self, plugin: VerifiedPlugin, app: App) -> Plugin:
         """Import the plugin and create its object.
 
         :param plugin: Plugin to load.

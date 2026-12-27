@@ -16,7 +16,7 @@ from pyconfigtree import Properties
 from aiogram.types import Message, BotCommand, InputRichMessage, InlineKeyboardMarkup
 from aiogram.client.session.aiohttp import AiohttpSession
 
-from conclave.platform.app import HubPlatformApp
+from conclave.platform.app import App
 from conclave.platform.telegram import Router, Dispatcher
 from conclave.platform.telegram.ui import (
     UIManager,
@@ -26,7 +26,7 @@ from conclave.platform.telegram.ui import (
     MenuDeliveryResult,
     global_ui_manager,
 )
-from conclave.platform.app.app_component import ComponentExtension, HubPlatformAppComponent
+from conclave.platform.app.app_component import AppComponent, ComponentExtension
 from conclave.platform.telegram.commands import Command, CommandsRegistry, global_commands_registry
 from conclave.platform.telegram.callback_data.hash import HashService
 
@@ -60,7 +60,7 @@ from .middlewares.unknown_sesion import UnknownSessionMiddleware
 from .middlewares.unexpected_error import UnexpectedErrorMiddleware
 
 
-class TelegramComponent(HubPlatformAppComponent):
+class TelegramComponent(AppComponent):
     def __init__(
         self,
         properties: TelegramProperties,
@@ -110,7 +110,7 @@ class TelegramComponent(HubPlatformAppComponent):
 
     @property
     def component_name(self) -> str:
-        return 'hubplatform.telegram'
+        return 'app:telegram'
 
     @property
     def properties(self) -> TelegramProperties:
@@ -186,7 +186,7 @@ class TelegramComponent(HubPlatformAppComponent):
         if extension.setup_call is not None:
             await extension.setup_call(self)
 
-    async def setup(self, app: HubPlatformApp) -> None:
+    async def setup(self, app: App) -> None:
         app.properties.attach_node(self._properties)
 
         context = app.app_context

@@ -20,7 +20,7 @@ from .menu_ids import UpdatesUIMenuIDs
 if TYPE_CHECKING:
     from aiogram import Bot
 
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
     from conclave.platform.updates import InstallStage, VersionsManager, ReleaseInstaller
     from conclave.platform.telegram.ui import UIManager
 
@@ -38,7 +38,7 @@ so it marks the installation as started for the next click immediately."""
 @router.callback_query(cbs.CheckForUpdatesCallback.filter())
 async def check_for_updates(
     q: Query,
-    app: HubPlatformApp,
+    app: App,
     versions_manager: VersionsManager,
     telegram_ui_manager: UIManager,
 ) -> None:
@@ -106,7 +106,7 @@ async def install_update(
 async def apply_update(
     q: Query,
     cbd: cbs.ApplyUpdateCallback,
-    app: HubPlatformApp,
+    app: App,
     release_installer: ReleaseInstaller | None,
     telegram_ui_manager: UIManager,
 ) -> None:

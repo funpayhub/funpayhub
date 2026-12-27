@@ -6,17 +6,17 @@ __all__ = ['Plugin']
 from pathlib import Path
 
 from .manifest import PluginManifest
-lazy from ..app import HubPlatformApp
+lazy from ..app import App
 
 
 class Plugin:
-    def __init__(self, app: HubPlatformApp, path: Path, manifest: PluginManifest) -> None:
+    def __init__(self, app: App, path: Path, manifest: PluginManifest) -> None:
         self._app = app
         self._path = path
         self._manifest = manifest
 
     @property
-    def app(self) -> HubPlatformApp:
+    def app(self) -> App:
         return self._app
 
     @property

@@ -15,13 +15,6 @@ maintainers = [
     {name = "Qvvonk", email="qvvonk@gmail.com"}
 ]
 
-
-[project.urls]
-"Telegram Channel" = "https://t.me/funpay_hub"
-Repository = "https://github.com/funpayhub/funpayhub"
-Issues = "https://github.com/funpyahub/funpayhub/issues"
-
-
 dependencies = [
     "aiosqlite~=0.22.1",
     "eventry~=0.7.2",
@@ -29,7 +22,14 @@ dependencies = [
     "aiogram~=3.34",
     "packaging~=26.0",
     "pillow~=13.0",
+    "pyconfigtree~=0.5.2",
 ]
+
+
+[project.urls]
+"Telegram Channel" = "https://t.me/funpay_hub"
+Repository = "https://github.com/funpayhub/funpayhub"
+Issues = "https://github.com/funpyahub/funpayhub/issues"
 
 
 [dependency-groups]

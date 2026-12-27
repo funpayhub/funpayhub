@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
     from aiogram import Bot
 
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
     from conclave.platform.plugin.manager import PluginsManager
 
 
@@ -160,7 +160,7 @@ async def _add_from_source(
 async def open_plugin(
     q: Query,
     cbd: cbs.OpenPluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -190,7 +190,7 @@ async def open_plugin(
 async def set_plugin_enabled(
     q: Query,
     cbd: cbs.TogglePluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -221,7 +221,7 @@ async def set_plugin_enabled(
 async def delete_plugin(
     q: Query,
     cbd: cbs.DeletePluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -253,7 +253,7 @@ async def add_plugin(
     m: Message,
     meta: PluginsListMeta,
     bot: Bot,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -274,7 +274,7 @@ async def add_plugin(
 async def install_prepared_plugin(
     q: Query,
     cbd: cbs.InstallPreparedPluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -294,7 +294,7 @@ async def install_prepared_plugin(
 async def discard_prepared_plugin(
     q: Query,
     cbd: cbs.DiscardPreparedPluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -314,7 +314,7 @@ async def discard_prepared_plugin(
 async def open_repository(
     q: Query,
     cbd: cbs.OpenRepositoryCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -348,7 +348,7 @@ async def open_repository(
 async def open_repository_plugin(
     q: Query,
     cbd: cbs.OpenRepositoryPluginCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:
@@ -384,7 +384,7 @@ async def open_repository_plugin(
 async def install_release(
     q: Query,
     cbd: cbs.InstallReleaseCallback,
-    app: HubPlatformApp,
+    app: App,
     ui_manager: UIManager,
     translator: Translator,
 ) -> None:

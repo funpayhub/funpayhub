@@ -3,7 +3,7 @@ from __future__ import annotations
 from aiogram.types import Message
 from aiogram.filters import Command
 
-from conclave.platform.app import HubPlatformApp
+from conclave.platform.app import App
 from conclave.platform.runtime import ExitCodes
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
@@ -35,15 +35,15 @@ async def send_settings_menu(m: Message, telegram_ui_manager: UIManager) -> None
 
 
 @router.message(Command('restart'))
-async def shutdown(m: Message, app: HubPlatformApp) -> None:
+async def shutdown(m: Message, app: App) -> None:
     app.stop(ExitCodes.RESTART)
 
 
 @router.message(Command('restart_safe'))
-async def restart_safe(m: Message, app: HubPlatformApp) -> None:
+async def restart_safe(m: Message, app: App) -> None:
     app.stop(ExitCodes.RESTART_SAFE)
 
 
 @router.message(Command('restart_normal'))
-async def restart_normal(m: Message, app: HubPlatformApp) -> None:
+async def restart_normal(m: Message, app: App) -> None:
     app.stop(ExitCodes.RESTART_NORMAL)

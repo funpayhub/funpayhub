@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-__all__ = ['HubPlatformApp', 'AppState']
+__all__ = ['App', 'AppState']
 
 import signal
 import asyncio
@@ -38,29 +38,48 @@ from .dispatching import (
     NodeDetachedEvent,
     ParameterValueChangedEvent,
 )
-from .app_component import ComponentExtension, HubPlatformAppComponent
+from .app_component import AppComponent, ComponentExtension
 
 
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 
 class AppState(Enum):
+    """State of the app."""
+
     INITIALIZED = auto()
+    """The app exists, but its setup has not started."""
+
     SETTING_UP = auto()
+    """The app sets up its components and their extensions."""
+
     READY = auto()
+    """The app is ready to run. It also returns to this state after a stop."""
+
     RUNNING = auto()
+    """The app and its components run."""
+
     STOPPING = auto()
+    """The app waits until its components stop."""
 
 
-class HubPlatformApp:
+class App:
     """Main object of the app.
 
-    :param load_plugins: Run plugins from the plugins folder. If ``False``, the plugin
-        manager works in safe mode: it finds and checks plugins, but does not run their code.
-    :param plugins_path: Folder with plugins.
+    :param version: App version. It must follow
+        `PEP 440 <https://peps.python.org/pep-0440/>`__.
+    :param properties: Root of the app settings tree.
+    :param goods_manager: Manager of goods sources. If ``None``, the app creates a new one.
+    :param expressions_manager: Manager of expressions. If ``None``, the app creates a new one.
+    :param translator: Translator of the app texts. If ``None``, the app creates
+        a :class:`~conclave.platform.i18n.FluentTranslator`.
+    :param components: Components that the app runs. Their names must be unique.
+    :param safe_mode: If ``True``, the app finds and checks plugins, but does not run their code.
+    :param plugins_trusted_keys: Public keys that the app trusts. A plugin signed with
+        another key does not load.
+    :param plugins_path: Directory with plugins.
     :param disabled_plugins_path: Text file with disabled plugins, one package name per line.
     """
-
     def __init__(
         self,
         version: Version | str,
@@ -69,8 +88,8 @@ class HubPlatformApp:
         goods_manager: GoodsSourcesManager | None = None,
         expressions_manager: ExpressionsManager | None = None,
         translator: Translator | None = None,
-        components: Sequence[HubPlatformAppComponent] = (),
-        load_plugins: bool = True,
+        components: Sequence[AppComponent] = (),
+        safe_mode: bool = False,
         plugins_trusted_keys: Sequence[Ed25519PublicKey] = (),
         plugins_path: Path | str = Path('plugins'),
         disabled_plugins_path: Path | str = Path('plugins/.disabled'),
@@ -80,7 +99,7 @@ class HubPlatformApp:
         self._app_context = AppContext()
         self._env = app_environment()
 
-        self._components: dict[str, HubPlatformAppComponent] = {}
+        self._components: dict[str, AppComponent] = {}
         for component in components:
             if component.component_name in self._components:
                 raise RuntimeError(f'Component {component.component_name} already added.')
@@ -95,7 +114,7 @@ class HubPlatformApp:
             else ExpressionsManager(self._app_context)
         )
         self._translator = translator if translator is not None else FluentTranslator()
-        self._router = Router(name='HubPlatformApp')
+        self._router = Router(name='App')
         self._dispatcher = Dispatcher(router=self._router, event_context=self._app_context)
 
         self._properties.on_node_attached_hook = self._on_node_attached_hook
@@ -115,7 +134,7 @@ class HubPlatformApp:
             plugins_dir=plugins_path,
             loader=PluginLoader(trusted_keys=plugins_trusted_keys),
             disabled_plugins_path=disabled_plugins_path,
-            safe_mode=not load_plugins,
+            safe_mode=safe_mode,
         )
 
     async def _on_node_attached_hook(self, attached_node: Node, attached_to: Node) -> None:
@@ -148,24 +167,27 @@ class HubPlatformApp:
 
     @property
     def version(self) -> Version:
-        """App version."""
+        """`PEP 440 <https://peps.python.org/pep-0440/>`__ compatible app version."""
         return self._version
 
     @property
     def properties(self) -> Properties:
-        """App properties."""
+        """Root of the app settings tree."""
         return self._properties
 
     @property
     def goods_manager(self) -> GoodsSourcesManager:
+        """Goods sources manager."""
         return self._goods_manager
 
     @property
     def expressions_manager(self) -> ExpressionsManager:
+        """Expressions manager."""
         return self._expressions_manager
 
     @property
     def translator(self) -> Translator:
+        """App translator."""
         return self._translator
 
     @property
@@ -175,30 +197,46 @@ class HubPlatformApp:
 
     @property
     def environment(self) -> AppEnvironment:
+        """Environment settings of the app."""
         return self._env
 
     @property
     def app_context(self) -> AppContext:
+        """App context: shared objects that context functions get by name.
+
+        The context is locked after the app setup. Then you cannot add new values.
+        """
         return self._app_context
 
     @property
     def dispatcher(self) -> Dispatcher:
+        """App events dispatcher."""
         return self._dispatcher
 
     @property
     def router(self) -> Router:
+        """App events root router."""
         return self._router
 
     @property
-    def components(self) -> Mapping[str, HubPlatformAppComponent]:
+    def components(self) -> Mapping[str, AppComponent]:
+        """Read-only mapping of component names to component instances."""
         return MappingProxyType(self._components)
 
-    def add_component(self, component: HubPlatformAppComponent) -> None:
+    def add_component(self, component: AppComponent) -> None:
+        """Add a component to the app.
+
+        Call this method before the app setup, for example in ``pre_setup`` of a plugin.
+
+        :param component: Component to add. Its name must be unique.
+        :raises RuntimeError: If the app setup has already started.
+        :raises TypeError: If ``component`` is not an instances of :class:`.AppComponent`.
+        :raises ValueError: If a component with this name already exists.
+        """
         self._check_state(AppState.INITIALIZED)
-        if not isinstance(component, HubPlatformAppComponent):
+        if not isinstance(component, AppComponent):
             raise TypeError(
-                f'Component must be an instance of HubPlatformAppComponent, '
-                f'not {type(component).__name__!r}',
+                f'Component must be an instance of AppComponent, not {type(component).__name__!r}',
             )
 
         if component.component_name in self._components:
@@ -211,6 +249,17 @@ class HubPlatformApp:
         component_name: str,
         component_extension: ComponentExtension,
     ) -> None:
+        """Add an extension to a component.
+
+        The app installs extensions after the setup of all components. If there is
+        no component with this name, the app ignores the extension.
+
+        :param component_name: Name of the component to extend.
+        :param component_extension: Extension to add. Its type must be one that
+            the component supports.
+        :raises RuntimeError: If the app setup has already finished.
+        :raises TypeError: If ``component_extension`` is not an instance of :class:`.ComponentExtension`.
+        """
         self._check_state(AppState.INITIALIZED, AppState.SETTING_UP)
         if not isinstance(component_extension, ComponentExtension):
             raise TypeError(
@@ -228,7 +277,10 @@ class HubPlatformApp:
     async def setup(self) -> None:
         """Load plugins and set up the app with its components.
 
-        :raises PluginError: If plugins fail. The app must restart in safe mode.
+        Call this method one time, before :meth:`run`. If the plugin dependencies are not
+        installed, the app continues without plugins.
+
+        :raises PluginError: If a plugin fails.
         :raises AppSetupError: If another part of the setup fails.
         """
         self._check_state(AppState.INITIALIZED)
@@ -277,6 +329,13 @@ class HubPlatformApp:
         self._state = AppState.READY
 
     async def run(self) -> None:
+        """Run all components until the app stops.
+
+        Call :meth:`stop` to stop the app. SIGINT and SIGTERM also stop it.
+        If a component fails, the other components continue to run.
+
+        :raises RuntimeError: If the app is not ready. Call :meth:`setup` first.
+        """
         self._check_state(AppState.READY)
         self._stop_signal.clear()
         self._stopped_signal.clear()
@@ -285,7 +344,7 @@ class HubPlatformApp:
             asyncio.create_task(component.run(), name=component.component_name)
             for component in self._components.values()
         }
-        stop_task = asyncio.create_task(self._stop_signal.wait(), name='HubPlatformApp.StopSignal')
+        stop_task = asyncio.create_task(self._stop_signal.wait(), name='App.StopSignal')
         tasks.add(stop_task)
 
         self._state = AppState.RUNNING
@@ -365,10 +424,12 @@ class HubPlatformApp:
         app.main.info('App stopped.')
 
     def stop(self, exit_code: int = ExitCodes.SHUTDOWN) -> None:
-        """Stop the app.
+        """Ask the app to stop.
 
-        :param exit_code: exit code the process should exit with after the app stopped
-            (see :attr:`exit_code`); tells the launcher what to do next.
+        This method does not wait. To wait until the app stops, use :meth:`wait_stopped`.
+
+        :param exit_code: Exit code.
+        :raises RuntimeError: If the app does not run.
         """
         self._check_state(AppState.RUNNING)
         self._exit_code = exit_code
@@ -376,6 +437,10 @@ class HubPlatformApp:
         self._stop_signal.set()
 
     async def wait_stopped(self) -> None:
+        """Wait until the app stops.
+
+        Call :meth:`stop` first: this method does not stop the app.
+        """
         await self._stopped_signal.wait()
 
     def _add_signal_handlers(self) -> None:

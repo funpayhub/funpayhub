@@ -20,7 +20,7 @@ from ..general.finalizers import StripAndNavigationFinalizer
 
 
 if TYPE_CHECKING:
-    from conclave.platform.app import HubPlatformApp
+    from conclave.platform.app import App
     from conclave.platform.updates import ReleaseInstaller, GitHubVersionsManager
 
 
@@ -88,7 +88,7 @@ registry = UIRegistry()
 @registry.add_menu_builder(menu_id=UpdatesUIMenuIDs.update, context_type=UpdateMenuContext)
 async def build_update_menu(
     ctx: MenuBuildContext[UpdateMenuContext],
-    app: HubPlatformApp,
+    app: App,
     versions_manager: GitHubVersionsManager,
     release_installer: ReleaseInstaller | None,
 ) -> MenuBuildingSpec:

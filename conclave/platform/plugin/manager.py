@@ -20,7 +20,7 @@ from packaging.utils import canonicalize_name, is_normalized_name
 from conclave.platform.i18n import I18nString
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 from conclave.platform.updates.releases import replace_with_retry
-lazy from conclave.platform.app import HubPlatformApp
+lazy from conclave.platform.app import App
 
 from .utils import run_in_thread
 from .loader import PluginLoader
@@ -80,7 +80,7 @@ class PluginsManager:
     def __init__(
         self,
         *,
-        app: HubPlatformApp,
+        app: App,
         plugins_dir: Path | str = Path('plugins'),
         loader: PluginLoader | None = None,
         disabled_plugins_path: Path | str = Path('plugins/disabled'),
@@ -592,7 +592,7 @@ class PluginsManager:
             raise Exception  # todo
 
     @property
-    def app(self) -> HubPlatformApp:
+    def app(self) -> App:
         """App that the plugins get."""
         return self._app
 
