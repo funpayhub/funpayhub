@@ -5,11 +5,16 @@
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+import sys
+from pathlib import Path
 
 project = 'Conclave'
 copyright = '2026, Qvvonk'
 author = 'Qvvonk'
 release = '1.0.0b1'
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -33,6 +38,8 @@ html_logo = "_static/conclave_horizontal.png"
 
 # --- General ---
 python_maximum_signature_line_length = 99
+locale_dirs = ['locales']
+
 
 # --- Autodoc ---
 autodoc_member_order = 'groupwise'
