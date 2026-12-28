@@ -49,7 +49,7 @@ def _locale_sources(root: Traversable) -> Iterator[Traversable]:
 @cache
 def global_translator() -> Translator:
     translator = FluentTranslator()
-    for source in _locale_sources(files('hubplatform')):
+    for source in _locale_sources(files('conclave.platform')):
         translator.add_translations(source)
     return translator
 

@@ -22,9 +22,9 @@ dependencies = [
     "aiogram~=3.34",
     "packaging~=26.0",
     "pillow~=13.0",
-    "pyconfigtree~=0.5.2",
     "cryptography>=51.0.1",
     "fluent-runtime>=0.4.0",
+    "pyconfigtree[toml]>=0.5.2",
 ]
 
 

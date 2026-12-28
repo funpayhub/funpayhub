@@ -145,7 +145,7 @@ class FunPayComponent(AppComponent):
         app.expressions_manager.merge_from(component_manager)
 
         logger.info(i('fp_component-logs-setting_up_telegram', 'Loading telegram extension...'))
-        app.add_component_extension('hubplatform.telegram', make_telegram_extension(self))
+        app.add_component_extension('app:telegram', make_telegram_extension(self))
 
         logger.info(i('fp_component-logs-checking_golden_key', 'Checking golden_key...'))
         await self._check_golden_key()
