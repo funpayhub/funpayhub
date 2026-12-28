@@ -130,7 +130,14 @@ async def main() -> int:
         event = ParameterValueChangedEvent(parameter=param)
         await app.dispatcher.propagate_event(event=event)
 
-    app = App(version=read_version(), properties=props, goods_manager=goods_manager, translator=translator, components=[telegram_component, funpay_component], safe_mode=not is_safe_mode())
+    app = App(
+        version=read_version(),
+        properties=props,
+        goods_manager=goods_manager,
+        translator=translator,
+        components=[telegram_component, funpay_component],
+        safe_mode=is_safe_mode(),
+    )
     app.expressions_manager.merge_from(get_app_expressions_manager())
 
     app.properties._hooks[ParameterHookTypes.PARAMETER_VALUE_CHANGED] = tmp

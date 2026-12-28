@@ -38,6 +38,7 @@ html_logo = "_static/conclave_horizontal.png"
 python_maximum_signature_line_length = 99
 locale_dirs = ['locales']
 html_title = f'{project} {release}'
+html_js_files = ['/titlebar.js']
 
 
 # --- Autodoc ---

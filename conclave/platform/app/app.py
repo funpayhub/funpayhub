@@ -80,6 +80,7 @@ class App:
     :param plugins_path: Directory with plugins.
     :param disabled_plugins_path: Text file with disabled plugins, one package name per line.
     """
+
     def __init__(
         self,
         version: Version | str,
