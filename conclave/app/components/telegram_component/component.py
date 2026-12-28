@@ -10,6 +10,7 @@ import os
 import asyncio
 from dataclasses import field, dataclass
 from collections.abc import Callable, Sequence, Awaitable
+from importlib.resources import files
 
 from aiogram import Bot
 from pyconfigtree import Properties
@@ -17,6 +18,7 @@ from aiogram.types import Message, BotCommand, InputRichMessage, InlineKeyboardM
 from aiogram.client.session.aiohttp import AiohttpSession
 
 from conclave.platform.app import App
+from conclave.platform.i18n import _locale_sources
 from conclave.platform.telegram import Router, Dispatcher
 from conclave.platform.telegram.ui import (
     UIManager,
@@ -216,6 +218,10 @@ class TelegramComponent(AppComponent):
         context.provide(name, 'hash_service', self.hash_service)
         self._ui_manager.ui_registry._context = context
         self._dispatcher.workflow_data = context  # type: ignore[assignment]  # stupid aiogram
+
+        # todo: fix
+        for source in _locale_sources(files('conclave.app.components.telegram_component')):
+            app.translator.add_translations(source)
 
     def send_menu_notification(
         self,

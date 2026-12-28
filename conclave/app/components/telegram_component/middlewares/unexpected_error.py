@@ -12,6 +12,9 @@ from aiogram.types import (
     CallbackQuery,
     TelegramObject,
 )
+from aiogram.exceptions import TelegramBadRequest
+
+from conclave.loggers import telegram_component as logger
 
 
 if TYPE_CHECKING:
@@ -30,7 +33,12 @@ class UnexpectedErrorMiddleware(BaseMiddleware):
 
         try:
             return await handler(event, data)
-        except Exception:
+        except Exception as e:
+            if isinstance(e, TelegramBadRequest) and 'message is not modified' in str(e):
+                with suppress(Exception):
+                    await event.answer()
+                return None
+
             with suppress(Exception):
                 await event.answer(
                     '🤬 Кто-то нажал на кнопку и все сломал.\n'
@@ -38,3 +46,6 @@ class UnexpectedErrorMiddleware(BaseMiddleware):
                     'Сообщи об этой ошибке разработчику, пожалуйста.',
                     show_alert=True,
                 )
+            logger.error(
+                'An error occurred while executing callback %s.', event.data, exc_info=True
+            )

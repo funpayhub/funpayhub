@@ -9,6 +9,7 @@ import os
 import asyncio
 from enum import Enum, auto
 from types import MappingProxyType
+from importlib.resources import files
 
 from funpaybotengine import Bot, Router, Dispatcher
 from funpaybotengine.runner import RunnerConfig
@@ -17,7 +18,7 @@ from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
 from conclave.platform.app import App
-from conclave.platform.i18n import i
+from conclave.platform.i18n import i, _locale_sources
 from conclave.platform.app.context import AppContext
 from conclave.platform.app.dispatching import Dispatcher as ComponentDispatcher
 from conclave.platform.app.app_component import AppComponent
@@ -146,6 +147,10 @@ class FunPayComponent(AppComponent):
 
         logger.info(i('fp_component-logs-setting_up_telegram', 'Loading telegram extension...'))
         app.add_component_extension('app:telegram', make_telegram_extension(self))
+
+        # todo: fix
+        for source in _locale_sources(files('conclave.app.components.telegram_component')):
+            app.translator.add_translations(source)
 
         logger.info(i('fp_component-logs-checking_golden_key', 'Checking golden_key...'))
         await self._check_golden_key()
