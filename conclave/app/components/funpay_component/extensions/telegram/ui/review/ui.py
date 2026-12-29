@@ -94,7 +94,7 @@ class ReviewNotificationBuilder:
 
         comment = (
             f'<aside>{escape(comment or "")}'
-            f'<cite><a href="https://funpay.com/users/{ctx.context.buyer_id}">'
+            f'<cite><a href="https://funpay.com/users/{ctx.context.buyer_id}/">'
             f'{ctx.context.buyer_username}</a></cite>'
             f'</aside>'
         )
