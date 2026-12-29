@@ -81,11 +81,11 @@ class ReviewNotificationBuilder:
             + i(
                 key='app:funpay_component:telegram_extension:review_ui:notification_text',
                 fallback=f'{"⭐️" * rating} за заказ '
-                f' <b><a href="https://funpay.com/orders/{order_id}">'
+                f' <b><a href="https://funpay.com/orders/{order_id}/">'
                 f'#{order_id} <h3><i>{escape(order_name)}</i></h3></a></b>',
                 kwargs={
                     'stars': '⭐️' * rating,
-                    'order': f'<b><a href="https://funpay.com/orders/{order_id}">'
+                    'order': f'<b><a href="https://funpay.com/orders/{order_id}/">'
                     f'#{order_id}</a></b>',
                 },
             )
