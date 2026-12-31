@@ -8,7 +8,13 @@ import pytest
 from funpaybotengine import Bot
 from funpaybotengine.types import Message
 from funpaybotengine.dispatching import SaleClosed
-from funpaybotengine.types.new_api import OrderInfo, OrderInfoCounterparty
+from funpaybotengine.types.new_api import (
+    FeedEvent,
+    OrderInfo,
+    OrderInfoChat,
+    FeedEventOrder,
+    OrderInfoCounterparty,
+)
 
 from conclave.app.components import FunPayComponent
 from conclave.platform.expressions.manager import ExpressionsManager
@@ -16,6 +22,9 @@ from conclave.app.components.funpay_component import FunPayProperties
 from conclave.app.components.funpay_component.bot_routers.on_order_confirmation import (
     send_thank_you,
 )
+
+
+CHAT_NAME = 'users-1-12345'
 
 
 def _as_mock(val: Any) -> MagicMock:
@@ -54,11 +63,16 @@ def expressions_manager() -> ExpressionsManager:
 
 @pytest.fixture
 def event() -> SaleClosed:
-    event = SaleClosed(object=Message.model_construct(chat_id=10), tag='')
+    feed_event = FeedEvent.model_construct(
+        type='order.closed',
+        order=FeedEventOrder(order_uid='ABCDEFGH', role='seller'),
+    )
+    event = SaleClosed(object=feed_event, tag='')
     event._order_info = OrderInfo.model_construct(
         order_uid='ABCDEFGH',
         description='Mock order',
         buyer=OrderInfoCounterparty(user_id=12345, name='MockUser'),
+        chat=OrderInfoChat(node_name=CHAT_NAME),
     )
     return event
 
@@ -131,7 +145,7 @@ async def test_order_confirmation(
         return
 
     assert _as_mock(funpay_component.bot.send_message).call_count == 1
-    assert _as_mock(funpay_component.bot.send_message).call_args.args == (event.message.chat_id,)
+    assert _as_mock(funpay_component.bot.send_message).call_args.args == (CHAT_NAME,)
     assert _as_mock(funpay_component.bot.send_message).call_args.kwargs == {'text': expected_text}
     assert _as_mock(funpay_component.mark_message_as_automatic).call_count == 1
     assert _as_mock(funpay_component.mark_message_as_automatic).call_args.args == (

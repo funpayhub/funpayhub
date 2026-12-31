@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from html import escape
 
-from funpaybotengine.types.pages import OrderPage
+from funpaybotengine.types.new_api import OrderInfo
 
 from conclave.platform.i18n import i, im
 from conclave.platform.telegram.ui import (
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 
 class ReviewNotificationContext(MenuContext):
-    order_page: OrderPage
+    order: OrderInfo
     buyer_id: int
     buyer_username: str
     app_reply: str | None
@@ -67,14 +67,15 @@ class ReviewNotificationBuilder:
     ) -> MenuBuildingSpec:
         menu = MenuSpec()
 
-        if not ctx.context.order_page.review or not ctx.context.order_page.review.rating:
+        order = ctx.context.order
+        if not order.review or not order.review.rating:
             raise Exception
 
-        rating = ctx.context.order_page.review.rating
-        comment = ctx.context.order_page.review.text
-        order_id = ctx.context.order_page.order_id
-        order_name = str(ctx.context.order_page.short_description)
-        chat_id = ctx.context.order_page.chat.id
+        rating = order.review.rating
+        comment = order.review.text
+        order_id = order.order_uid
+        order_name = order.description
+        chat_name = order.chat.node_name
 
         menu.header_text = (
             '<h3>'
@@ -154,7 +155,7 @@ class ReviewNotificationBuilder:
                     Button(
                         button_id='reply',
                         text=i('💬 Написать в чат'),
-                        callback_data=ReplyInChatCallback(chat_id=chat_id),
+                        callback_data=ReplyInChatCallback(chat_name=chat_name),
                     ),
                 ],
             ),
@@ -175,7 +176,7 @@ class ReviewNotificationBuilder:
                 style='danger',
             ),
         )
-        menu.metas.add(FunPayChatMeta(chat_id=chat_id))
+        menu.metas.add(FunPayChatMeta(chat_name=chat_name))
         return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
 
 

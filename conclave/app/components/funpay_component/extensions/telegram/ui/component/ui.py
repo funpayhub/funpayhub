@@ -4,8 +4,9 @@ import html
 import asyncio
 from typing import TYPE_CHECKING, Any
 
-from aiohttp import ClientTimeout
+from aiohttp import ClientSession, ClientTimeout
 from aiogram.types import InputMediaPhoto, BufferedInputFile, InputRichMessageMedia
+from aiohttp_socks import ProxyConnector
 from funpaybotengine.client.session.aiohttp_session import AioHttpSession
 
 from conclave.loggers import funpay_component as logger
@@ -71,10 +72,15 @@ async def _profile_card_png(profile: ProfilePage, bot: Bot) -> bytes:
         return _profile_card[1]
 
     avatar = None
-    if isinstance(bot.session, AioHttpSession):  # reuses the bot's proxy
+    if isinstance(bot.session, AioHttpSession):
+        proxy = bot.session.proxy
         try:
+            # Not a session of the bot: it would send the golden key to the avatars host.
             async with (
-                await bot.session.session() as http,
+                ClientSession(
+                    'https://funpay.com',
+                    connector=ProxyConnector.from_url(proxy) if proxy else None,
+                ) as http,
                 http.get(profile.avatar_url, timeout=ClientTimeout(total=10)) as response,
             ):
                 response.raise_for_status()

@@ -16,6 +16,8 @@ pytestmark = pytest.mark.asyncio
 NOW = 1_000_000
 DAY = 3600 * 24
 
+C1, C2, C3, C4, C8, C9, UNKNOWN = (f'users-1-{i}' for i in (1, 2, 3, 4, 8, 9, 404))
+
 
 @pytest.fixture(autouse=True)
 def clock(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
@@ -43,64 +45,64 @@ async def test_marked_chat_stores_current_time(
     clock: SimpleNamespace,
 ) -> None:
     clock.now = NOW + 0.9
-    await cache.update(1, 2)
+    await cache.update(C1, C2)
 
-    assert await cache.get(1) == NOW
-    assert await cache.get(2) == NOW
+    assert await cache.get(C1) == NOW
+    assert await cache.get(C2) == NOW
 
 
 async def test_unknown_chat_has_no_time(cache: GreetingsCache) -> None:
-    await cache.update(1)
+    await cache.update(C1)
 
-    assert await cache.get(2) == -1
+    assert await cache.get(C2) == -1
 
 
 @pytest.mark.parametrize('ts', [0, NOW - 5, NOW + 5], ids=['zero', 'older', 'newer'])
 async def test_time_is_overwritten(cache: GreetingsCache, ts: int) -> None:
-    await cache.update(1, 2)
-    await cache.update(1, ts=ts)
+    await cache.update(C1, C2)
+    await cache.update(C1, ts=ts)
 
-    assert await cache.get(1) == ts
-    assert await cache.get(2) == NOW
+    assert await cache.get(C1) == ts
+    assert await cache.get(C2) == NOW
 
 
 async def test_all_chats_are_returned_most_recent_first(cache: GreetingsCache) -> None:
     assert await cache.get_all() == {}
 
-    await cache.update(1, ts=NOW - 10 * DAY)  # expired chats are returned too
-    await cache.update(2, ts=NOW)
-    await cache.update(3, ts=NOW - 10)
+    await cache.update(C1, ts=NOW - 10 * DAY)  # expired chats are returned too
+    await cache.update(C2, ts=NOW)
+    await cache.update(C3, ts=NOW - 10)
 
     assert list((await cache.get_all()).items()) == [
-        (2, NOW),
-        (3, NOW - 10),
-        (1, NOW - 10 * DAY),
+        (C2, NOW),
+        (C3, NOW - 10),
+        (C1, NOW - 10 * DAY),
     ]
 
 
 async def test_removed_chat_is_new_again(cache: GreetingsCache) -> None:
-    await cache.update(1, 2, 3)
-    await cache.remove(1, 3, 404)
+    await cache.update(C1, C2, C3)
+    await cache.remove(C1, C3, UNKNOWN)
 
-    assert await cache.get_all() == {2: NOW}
-    assert await cache.is_new(1)
+    assert await cache.get_all() == {C2: NOW}
+    assert await cache.is_new(C1)
 
 
-async def test_nothing_changes_without_chat_ids(cache: GreetingsCache) -> None:
-    await cache.update(1)
+async def test_nothing_changes_without_chat_names(cache: GreetingsCache) -> None:
+    await cache.update(C1)
     await cache.update(ts=5)
     await cache.remove()
 
-    assert await cache.get_all() == {1: NOW}
+    assert await cache.get_all() == {C1: NOW}
 
 
 # ------- New chats -------
 async def test_chat_is_new_until_marked(cache: GreetingsCache) -> None:
-    assert await cache.is_new(1)
+    assert await cache.is_new(C1)
 
-    await cache.update(1)
-    assert not await cache.is_new(1)
-    assert await cache.is_new(2)
+    await cache.update(C1)
+    assert not await cache.is_new(C1)
+    assert await cache.is_new(C2)
 
 
 @pytest.mark.parametrize(
@@ -114,38 +116,38 @@ async def test_chat_expires_in_a_day_by_default(
     age: int,
     is_new: bool,
 ) -> None:
-    await cache.update(1)
+    await cache.update(C1)
     clock.now += age
 
-    assert await cache.is_new(1) is is_new
-    assert await cache.get_new(1) == ((1,) if is_new else ())
-    assert await cache.get_new() == ((1,) if is_new else ())
+    assert await cache.is_new(C1) is is_new
+    assert await cache.get_new(C1) == ((C1,) if is_new else ())
+    assert await cache.get_new() == ((C1,) if is_new else ())
 
 
 async def test_max_age_is_used(cache: GreetingsCache) -> None:
-    await cache.update(1, ts=NOW - 10)
+    await cache.update(C1, ts=NOW - 10)
 
-    assert await cache.is_new(1, max_age=9)
-    assert await cache.get_new(1, max_age=9) == (1,)
-    assert await cache.get_new(max_age=9) == (1,)
+    assert await cache.is_new(C1, max_age=9)
+    assert await cache.get_new(C1, max_age=9) == (C1,)
+    assert await cache.get_new(max_age=9) == (C1,)
 
-    assert not await cache.is_new(1, max_age=11)
-    assert await cache.get_new(1, max_age=11) == ()
+    assert not await cache.is_new(C1, max_age=11)
+    assert await cache.get_new(C1, max_age=11) == ()
     assert await cache.get_new(max_age=11) == ()
 
 
 async def test_new_chats_keep_requested_order(cache: GreetingsCache) -> None:
-    await cache.update(1, 4)
-    await cache.update(2, 3, ts=NOW - 2 * DAY)
+    await cache.update(C1, C4)
+    await cache.update(C2, C3, ts=NOW - 2 * DAY)
 
-    assert await cache.get_new(9, 3, 1, 2, 8, 4) == (9, 3, 2, 8)
+    assert await cache.get_new(C9, C3, C1, C2, C8, C4) == (C9, C3, C2, C8)
 
 
-async def test_only_expired_chats_are_new_without_chat_ids(cache: GreetingsCache) -> None:
-    await cache.update(1)
-    await cache.update(2, 3, ts=NOW - 2 * DAY)
+async def test_only_expired_chats_are_new_without_chat_names(cache: GreetingsCache) -> None:
+    await cache.update(C1)
+    await cache.update(C2, C3, ts=NOW - 2 * DAY)
 
-    assert sorted(await cache.get_new()) == [2, 3]
+    assert sorted(await cache.get_new()) == [C2, C3]
 
 
 # ------- Opening and closing -------
@@ -161,23 +163,23 @@ async def test_database_is_not_opened_before_loading(tmp_path: Path) -> None:
 
 
 async def test_chats_are_saved(cache: GreetingsCache, path: Path) -> None:
-    await cache.update(1, 2)
-    await cache.remove(2)
+    await cache.update(C1, C2)
+    await cache.remove(C2)
     await cache.close()
 
     reopened = await GreetingsCache.from_db(path)
-    assert await reopened.get_all() == {1: NOW}
+    assert await reopened.get_all() == {C1: NOW}
     await reopened.close()
 
 
 async def test_closed_cache_can_be_loaded_again(cache: GreetingsCache) -> None:
-    await cache.update(1)
+    await cache.update(C1)
     await cache.close()
     await cache.close()  # closing twice is allowed
 
     await cache.load()
     await cache.load()  # loading twice is allowed
-    assert await cache.get(1) == NOW
+    assert await cache.get(C1) == NOW
 
 
 @pytest.mark.parametrize('was_loaded', [False, True], ids=['not_loaded', 'closed'])
@@ -188,13 +190,13 @@ async def test_cache_must_be_loaded(path: Path, was_loaded: bool) -> None:
         await cache.close()
 
     for call in (
-        cache.get(1),
+        cache.get(C1),
         cache.get_all(),
         cache.get_new(),
-        cache.get_new(1),
-        cache.is_new(1),
-        cache.update(1),
-        cache.remove(1),
+        cache.get_new(C1),
+        cache.is_new(C1),
+        cache.update(C1),
+        cache.remove(C1),
     ):
         with pytest.raises(RuntimeError, match='not loaded'):
             await call

@@ -6,13 +6,13 @@ from conclave.platform.telegram.ui import SessionCallbackData
 
 
 class SetChatTimestampToNowCallback(SessionCallbackData, identifier='app.fp.frc.set_now'):
-    chat_id: int
+    chat_name: str
 
 
 class RemoveChatFromCacheCallback(SessionCallbackData, identifier='app.fp.frc.remove'):
-    chat_id: int
+    chat_name: str
 
 
 class StartChatInputCallback(SessionCallbackData, identifier='app.fp.frc.start_input'):
     action: Literal['add', 'set_time']
-    chat_id: int | None = None
+    chat_name: str | None = None

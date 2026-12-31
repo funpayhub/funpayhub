@@ -71,7 +71,7 @@ async def set_reply_in_review_state(
 
     if isinstance(cbd, ReplyInChatCallback):
         state_data = EnteringReviewChatReplyState(
-            chat_id=cbd.chat_id,
+            chat_name=cbd.chat_name,
             session_id=result.session.id,
         )
     else:
@@ -123,7 +123,7 @@ async def reply_in_review(
         await telegram_ui_manager.close_session(state_data.session_id, trigger=m)
 
     try:
-        await funpay_component.bot.send_message(state_data.chat_id, m.text)
+        await funpay_component.bot.send_message(state_data.chat_name, m.text)
     except Exception:
         # todo: error log
         await m.answer('❌ Произошла ошибка при отправке сообщения. Подробнее в логах.')

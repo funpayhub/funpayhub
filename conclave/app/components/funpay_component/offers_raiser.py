@@ -12,13 +12,13 @@ from collections.abc import Mapping
 
 from funpaybotengine import Bot
 from funpaybotengine.types import Category, RaiseOffersResponse
-from funpaybotengine.types.enums import SubcategoryType
-from funpaybotengine.types.pages import ProfilePage
-from funpaybotengine.exceptions.session_exceptions import (
+from funpaybotengine.exceptions import (
     FunPayServerError,
-    UnauthorizedError,
+    UnauthenticatedError,
     RateLimitExceededError,
 )
+from funpaybotengine.types.enums import SubcategoryType
+from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
 from conclave.platform.i18n import I18nString
@@ -190,7 +190,7 @@ class OffersRaiser:
                 try:
                     async with self._requesting_lock:
                         result = await self._raise_until_complete(state)
-                except UnauthorizedError:
+                except UnauthenticatedError:
                     logger.error(
                         I18nString(
                             'fp_component-logs-offers_raiser-unable_to_raise-unauthorized',

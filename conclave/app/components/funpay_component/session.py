@@ -24,8 +24,8 @@ from collections import Counter
 
 from funpaybotengine import Bot, AioHttpSession
 from funpaybotengine.methods import FunPayMethod
+from funpaybotengine.exceptions import RateLimitExceededError
 from funpaybotengine.client.session import Response
-from funpaybotengine.exceptions.session_exceptions import RateLimitExceededError
 
 from conclave.loggers import funpay_component as logger
 from conclave.platform.i18n import i
@@ -74,12 +74,11 @@ class FPBESession(AioHttpSession):
         self._max_delay = max_delay
         self._pauses: dict[type[FunPayMethod[Any]], _Pause] = {}
 
-    async def make_request(
+    async def request(
         self,
         method: FunPayMethod[T],
         bot: Bot,
-        timeout: float | None = None,
-        skip_session_cookies: bool = False,
+        new_session: bool = False,
     ) -> Response[T]:
         k = type(method)
         retries = 0
@@ -90,11 +89,11 @@ class FPBESession(AioHttpSession):
             request_time = time.time()
             if not self._first_request:
                 self._first_request = request_time
-            self._counter.update([method.url])
+            self._counter.update([method.path])
 
             sent_at = time.monotonic()
             try:
-                result = await super().make_request(method, bot, timeout, skip_session_cookies)
+                result = await super().request(method, bot, new_session)
             except RateLimitExceededError:
                 pause = self._pauses.setdefault(k, _Pause())
                 if sent_at >= pause.started_at:

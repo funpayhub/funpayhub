@@ -43,7 +43,7 @@ def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]
         if event.message.meta.buyer_id == funpay_component.bot.userid:
             return False
 
-        # Do not request the order page if there is nothing to reply with.
+        # Do not get the order if there is nothing to reply with.
         if not any(
             _is_any_reply_enabled(
                 funpay_props.review_reply.get_typed_node([f'review_{i}'], ReviewReplyRatingNode),
@@ -53,22 +53,19 @@ def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]
         ):
             return False
 
-        order_page = await event.get_order_page()
-        if not order_page.review or not order_page.review.rating:
+        order = await event.get_order_info()
+        if not order.review or not order.review.rating:
             return False
 
         rating_node = funpay_props.review_reply.get_typed_node(
-            [f'review_{order_page.review.rating}'],
+            [f'review_{order.review.rating}'],
             ReviewReplyRatingNode,
         )
 
         # Orders have no offer ID, so the offer can only be found by its name.
         node: ReviewReplyNode | None = None
-        if order_page.short_description:
-            node = rating_node.offer_overrides.get_by_name(
-                order_page.short_description,
-                fullmatch=False,
-            )
+        if order.description:
+            node = rating_node.offer_overrides.get_by_name(order.description, fullmatch=False)
         if node is None:
             node = rating_node
 
@@ -118,7 +115,7 @@ async def reply_on_review_in_chat(
 
     Keys.review_reply_in_chat.sent_messages.set_result(
         event,
-        [i async for i in send_response(event.message, response, funpay_component)],
+        [i async for i in send_response(event.message.chat_name, response, funpay_component)],
     )
 
 
@@ -158,8 +155,7 @@ async def reply_in_review(
     )
     Keys.review_reply_in_review.generated_response.set_result(event, response)
 
-    order_page = await event.get_order_page()
     Keys.review_reply_in_review.sent.set_result(
         event,
-        await funpay_component.bot.review(order_page.order_id, response.text, 0),
+        await funpay_component.bot.review(event.order_id, response.text, 0),
     )

@@ -13,8 +13,9 @@ from importlib.resources import files
 
 from funpaybotengine import Bot, Router, Dispatcher
 from funpaybotengine.runner import RunnerConfig
-from funpaybotengine.exceptions import BotUnauthenticatedError
+from funpaybotengine.exceptions import UnauthenticatedError
 from funpaybotengine.types.pages import ProfilePage
+from funpaybotengine.runner.config import Backoff, always_retry_hook
 
 from conclave.loggers import funpay_component as logger
 from conclave.platform.app import App
@@ -63,6 +64,13 @@ class FunPayBotState(Enum):
     GOLDEN_KEY_CHECK_FAILED = auto()
 
 
+async def _retry_unless_unauthenticated(error: Exception, backoff: Backoff, /) -> bool:
+    """Waits and returns ``True``, or returns ``False`` at once if the golden key is invalid."""
+    if isinstance(error, UnauthenticatedError):
+        return False
+    return await always_retry_hook(error, backoff)
+
+
 class FunPayComponent(AppComponent):
     def __init__(
         self,
@@ -98,7 +106,7 @@ class FunPayComponent(AppComponent):
         self._first_response_cache = (
             first_response_cache
             if first_response_cache is not None
-            else GreetingsCache('storage/funpay_component/first_response_cache.db')
+            else GreetingsCache('storage/funpay_component/greetings_cache.db')
         )
         self._images_storage = (
             images_storage
@@ -174,7 +182,7 @@ class FunPayComponent(AppComponent):
     async def _check_golden_key(self) -> None:
         try:
             await self._bot.update()
-        except BotUnauthenticatedError:
+        except UnauthenticatedError:
             logger.warning(
                 i('fp_component-logs-invalid_golden_key', 'Auth failed: invalid golden key.'),
             )
@@ -208,7 +216,7 @@ class FunPayComponent(AppComponent):
         try:
             await self._bot.listen_events(
                 self._dispatcher,
-                config=RunnerConfig(on_unauthenticated_error_policy='stop'),
+                config=RunnerConfig(on_error=_retry_unless_unauthenticated),
             )
         except Exception:
             logger.error(
