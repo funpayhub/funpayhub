@@ -4,7 +4,7 @@ from typing import Any
 
 
 __all__ = [
-    'HubPlatformEvent',
+    'AppEvent',
     'NodeAttachedEvent',
     'NodeDetachedEvent',
     'AppStartedEvent',
@@ -17,23 +17,23 @@ from pyconfigtree import Node, MutableParameter
 from eventry.asyncio import ExtendedEvent
 
 
-class HubPlatformEvent(ExtendedEvent, event_name='__hubplatform_event__'):
+class AppEvent(ExtendedEvent, event_name='__hubplatform_event__'):
     pass
 
 
-class AppStartedEvent(HubPlatformEvent, event_name='hubplatform_app_started'):
+class AppStartedEvent(AppEvent, event_name='hubplatform_app_started'):
     pass
 
 
-class AppStoppingEvent(HubPlatformEvent, event_name='hubplatform_app_stopping'):
+class AppStoppingEvent(AppEvent, event_name='hubplatform_app_stopping'):
     pass
 
 
-class AppStoppedEvent(HubPlatformEvent, event_name='hubplatform_app_stopped'):
+class AppStoppedEvent(AppEvent, event_name='hubplatform_app_stopped'):
     pass
 
 
-class ParameterValueChangedEvent(HubPlatformEvent, event_name='hubplatform_param_value_changed'):
+class ParameterValueChangedEvent(AppEvent, event_name='hubplatform_param_value_changed'):
     def __init__(self, parameter: MutableParameter[Any]) -> None:
         super().__init__()
         self._parameter = parameter
@@ -46,7 +46,7 @@ class ParameterValueChangedEvent(HubPlatformEvent, event_name='hubplatform_param
         return super().context_injection() | {'parameter': self._parameter}
 
 
-class NodeAttachedEvent(HubPlatformEvent, event_name='hubplatform_node_attached'):
+class NodeAttachedEvent(AppEvent, event_name='hubplatform_node_attached'):
     def __init__(self, attached_node: Node, attached_to: Node) -> None:
         super().__init__()
         self._attached_node = attached_node
@@ -67,7 +67,7 @@ class NodeAttachedEvent(HubPlatformEvent, event_name='hubplatform_node_attached'
         }
 
 
-class NodeDetachedEvent(HubPlatformEvent, event_name='hubplatform_node_detached'):
+class NodeDetachedEvent(AppEvent, event_name='hubplatform_node_detached'):
     def __init__(self, detached_node: Node, detached_from: Node) -> None:
         super().__init__()
         self._detached_node = detached_node

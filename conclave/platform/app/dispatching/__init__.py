@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .event import (
-    HubPlatformEvent as HubPlatformEvent,
+    AppEvent as HubPlatformEvent,
     NodeAttachedEvent as NodeAttachedEvent,
     NodeDetachedEvent as NodeDetachedEvent,
     ParameterValueChangedEvent as ParameterValueChangedEvent,
