@@ -56,7 +56,7 @@ def _add_expressions_button(menu_spec: MenuSpec, node: Node) -> None:
         return
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='hubplatform.open_expressions',
+            block_id='app.open_expressions',
             text=EXPRESSIONS_BUTTON,
             callback_data=open_expressions_list(situation_id, new_message=True),
         ),
@@ -113,7 +113,7 @@ async def properties_menu_builder(
         if (builder := _get_node_builder(subnode)) is None:
             menu_spec.main_keyboard.append(
                 KeyboardBlockSpec.callback_button(
-                    block_id='hubplatform.properties.unknown_node',
+                    block_id='app.properties.unknown_node',
                     text=tr.translate('telegram-ui-properties-unknown_node_type'),
                     callback_data=ui_cbs.DummyCallback(),
                 ),
@@ -179,9 +179,9 @@ async def properties_menu_builder(
     if node.metadata.get(PropertiesNodeMetaKeys.frontend_allow_deletion):
         menu_spec.footer_keyboard.append(
             KeyboardBlockSpec.prerendered_block(
-                block_id='hubplatform.properties.remove_node',
+                block_id='app.properties.remove_node',
                 block=confirmable_button(
-                    id='hubplatform.properties.remove_node',
+                    id='app.properties.remove_node',
                     ctx=ctx.context,
                     text='Удалить',
                     style='danger',
@@ -221,14 +221,14 @@ class ListParamMenuBuilder:
             if ctx.context.editing:
                 menu_spec.main_keyboard.append(
                     KeyboardBlockSpec(
-                        block_id=f'hubplatform.properties.list_param.select_item.{index}',
+                        block_id=f'app.properties.list_param.select_item.{index}',
                         builder=partial(self.item_btn, index, val, ctx),
                     ),
                 )
             else:
                 menu_spec.main_keyboard.append(
                     KeyboardBlockSpec.copy_text_button(
-                        block_id=f'hubplatform.properties.list_param.item.{index}',
+                        block_id=f'app.properties.list_param.item.{index}',
                         text=str(val),
                         copy_text=str(val),
                     ),
@@ -236,7 +236,7 @@ class ListParamMenuBuilder:
 
         menu_spec.footer_keyboard.append(
             KeyboardBlockSpec(
-                block_id='hubplatform.properties.list_param.edit_panel',
+                block_id='app.properties.list_param.edit_panel',
                 builder=partial(self.edit_panel, ctx=ctx, translator=translator),
             ),
         )
@@ -244,7 +244,7 @@ class ListParamMenuBuilder:
         if ctx.context.selected_indexes and ctx.context.editing:
             menu_spec.footer_keyboard.append(
                 KeyboardBlockSpec(
-                    block_id='hubplatform.properties.list_param.control',
+                    block_id='app.properties.list_param.control',
                     builder=partial(self.control_panel, ctx=ctx.context, translator=translator),
                 ),
             )
@@ -264,7 +264,7 @@ class ListParamMenuBuilder:
             else 'telegram-ui-properties-list_param-exit_edit_mode_btn'
         )
         edit_button = Button(
-            button_id='hubplatform.properties.list_param.toggle_editing_mode',
+            button_id='app.properties.list_param.toggle_editing_mode',
             text=translator.translate(edit_text),
             callback_data=ui_cbs.OpenMenuCallback(
                 menu_id=PropertiesMenuIDs.list_param_menu,
@@ -278,7 +278,7 @@ class ListParamMenuBuilder:
 
         if not ctx.context.editing:
             add_button = Button(
-                button_id='hubplatform.pyconfigtree.list_param.add',
+                button_id='app.pyconfigtree.list_param.add',
                 text=translator.translate('telegram-ui-properties-list_param-add_item'),
                 callback_data=cbs.InsertItemsInListCallback(node_path=ctx.context.node_path),
             )
@@ -287,7 +287,7 @@ class ListParamMenuBuilder:
         if len(ctx.context.selected_indexes) == 1:
             selected = next(iter(ctx.context.selected_indexes))
             up_button = Button(
-                button_id='hubplatform.properties.list_param.insert_items_upper',
+                button_id='app.properties.list_param.insert_items_upper',
                 text=translator.translate('telegram-ui-properties-list_param-insert_above'),
                 callback_data=cbs.InsertItemsInListCallback(
                     node_path=ctx.context.node_path,
@@ -296,7 +296,7 @@ class ListParamMenuBuilder:
                 ),
             )
             down_button = Button(
-                button_id='hubplatform.properties.list_param.insert_items_down',
+                button_id='app.properties.list_param.insert_items_down',
                 text=translator.translate('telegram-ui-properties-list_param-insert_below'),
                 callback_data=cbs.InsertItemsInListCallback(
                     node_path=ctx.context.node_path,
@@ -336,7 +336,7 @@ class ListParamMenuBuilder:
         cancel_ctx = ctx.model_copy(update={'selected_indexes': set()})
         buttons.append(
             Button(
-                button_id='hubplatform.properties.list_param.control.move_up',
+                button_id='app.properties.list_param.control.move_up',
                 text=translator.translate('telegram-ui-properties-list_param-move_up'),
                 callback_data=cbs.ListActionCallback(
                     node_path=ctx.node_path,
@@ -347,7 +347,7 @@ class ListParamMenuBuilder:
         )
         buttons.append(
             Button(
-                button_id='hubplatform.properties.list_param.control.move_down',
+                button_id='app.properties.list_param.control.move_down',
                 text=translator.translate('telegram-ui-properties-list_param-move_down'),
                 callback_data=cbs.ListActionCallback(
                     node_path=ctx.node_path,
@@ -358,7 +358,7 @@ class ListParamMenuBuilder:
         )
         buttons.append(
             Button(
-                button_id='hubplatform.properties.list_param.control.remove',
+                button_id='app.properties.list_param.control.remove',
                 text=translator.translate('telegram-ui-properties-list_param-delete'),
                 callback_data=cbs.ListActionCallback(
                     node_path=ctx.node_path,
@@ -369,7 +369,7 @@ class ListParamMenuBuilder:
         )
         buttons.append(
             Button(
-                button_id='hubplatform.properties.list_param.control.cancel_selection',
+                button_id='app.properties.list_param.control.cancel_selection',
                 text=translator.translate('telegram-ui-properties-list_param-cancel_selection'),
                 callback_data=ui_cbs.OpenMenuCallback(
                     menu_id=PropertiesMenuIDs.list_param_menu,
@@ -416,7 +416,7 @@ async def build_value_manual_input_menu(
     _add_expressions_button(menu_spec, node)
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='hubplatform.cancel',
+            block_id='app.cancel',
             block=cancel_button(open_session_id=ctx.context.open_session_id),
         ),
     )
@@ -448,7 +448,7 @@ async def build_list_input_menu(
     _add_expressions_button(menu_spec, node)
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='hubplatform.cancel',
+            block_id='app.cancel',
             block=cancel_button(open_session_id=ctx.context.open_session_id),
         ),
     )
@@ -457,7 +457,7 @@ async def build_list_input_menu(
 
 
 def _get_emoji_from_node(node: Node) -> str:
-    emoji = node.metadata.get('hubplatform:telegram_ui_emoji')
+    emoji = node.metadata.get('app:telegram_ui_emoji')
     if emoji is None:
         emoji = node.metadata.get('telegram_ui_emoji')
     if emoji is None:
@@ -470,7 +470,7 @@ def _get_emoji_from_node(node: Node) -> str:
 @register_node_button_builder(Properties)
 async def props_btn_builder(node: Properties, i18n: Translator) -> KeyboardBlockSpec:
     return KeyboardBlockSpec.callback_button(
-        block_id=f'hubplatform.properties.{":".join(node.path)}',
+        block_id=f'app.properties.{":".join(node.path)}',
         text=_get_emoji_from_node(node) + i18n.translate(node.name),
         callback_data=ui_cbs.OpenMenuCallback(
             menu_id=PropertiesMenuIDs.properties_menu,
@@ -482,7 +482,7 @@ async def props_btn_builder(node: Properties, i18n: Translator) -> KeyboardBlock
 @register_node_button_builder(BoolParameter)
 async def bool_param_btn_builder(node: BoolParameter, i18n: Translator) -> KeyboardBlockSpec:
     return KeyboardBlockSpec.callback_button(
-        block_id=f'hubplatform.properties.{":".join(node.path)}',
+        block_id=f'app.properties.{":".join(node.path)}',
         text=_get_emoji_from_node(node) + i18n.translate(node.name),
         callback_data=cbs.NextValueCallback(node_path=list(node.path)),
         style='danger' if not node.value else 'success',
@@ -502,7 +502,7 @@ async def manual_input_btn_builder(
         text += f' 【{node.value}】'
 
     return KeyboardBlockSpec.callback_button(
-        block_id=f'hubplatform.properties.{":".join(node.path)}',
+        block_id=f'app.properties.{":".join(node.path)}',
         text=text,
         callback_data=cbs.ManualValueInputCallback(node_path=list(node.path)),
     )
@@ -511,7 +511,7 @@ async def manual_input_btn_builder(
 @register_node_button_builder(ListParameter)
 async def list_param_btn_builder(node: ListParameter[Any], i18n: Translator) -> KeyboardBlockSpec:
     return KeyboardBlockSpec.callback_button(
-        block_id=f'hubplatform.properties.{":".join(node.path)}',
+        block_id=f'app.properties.{":".join(node.path)}',
         text=_get_emoji_from_node(node) + i18n.translate(node.name),
         callback_data=ui_cbs.OpenMenuCallback(
             menu_id=PropertiesMenuIDs.list_param_menu,
