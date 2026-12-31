@@ -30,8 +30,8 @@ if TYPE_CHECKING:
 
 SYSTEM_NOTIFICATIONS_PATH = ('system', 'system')
 DENIAL_COOLDOWN = 3600
-GITHUB_URL = 'https://github.com/funpayhub/funpayhub'
-TELEGRAM_URL = 'https://t.me/funpay_hub'
+GITHUB_URL = 'https://github.com/conclaveapp/conclave'
+TELEGRAM_URL = 'https://t.me/conclave_app'
 
 FOOTER = (
     '<hr/>'
