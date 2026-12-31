@@ -52,7 +52,7 @@ async def send_new_message_notification(
     manual_msgs: set[int] = set()
 
     for i in events_pack.events:
-        if not isinstance(i, NewMessage) or i.message.chat_id != event.chat_preview.id:
+        if not isinstance(i, NewMessage) or i.message.chat_name != event.chat_preview.name:
             continue
 
         through_app = await funpay_component.is_sent_through_app(i.message.id)
@@ -98,8 +98,8 @@ async def send_new_message_notification(
     telegram_component.send_menu_notification(
         menu_id=NewFunPayMessageUIMenuIDs.new_message,
         menu_context=NewFunPayMessageMenuContext(
-            funpay_chat_name=event.chat_preview.username,
-            funpay_chat_id=event.chat_preview.id,
+            funpay_chat_name=event.chat_preview.name,
+            username=event.chat_preview.username,
             messages=msgs,
         ),
         notifications_channel_path=['funpay', 'new_message'],
@@ -128,7 +128,9 @@ async def send_notification(
     event: ReviewEvent,
     telegram_component: TelegramComponent,
 ) -> None:
-    order_page = await event.get_order_page()
+    order = await event.get_order_info()
+    if not order.review or not order.review.rating:  # the review has already been deleted
+        return
 
     reply, reply_errored = await _reply_result(
         Keys.review_reply_in_review.generated_response.get(event),
@@ -140,10 +142,10 @@ async def send_notification(
     )
 
     telegram_component.send_menu_notification(
-        notifications_channel_path=['funpay', f'review_{order_page.review.rating}'],
+        notifications_channel_path=['funpay', f'review_{order.review.rating}'],
         menu_id=ExtensionMenuIDs.review.review_notification_menu,
         menu_context=ReviewNotificationContext(
-            order_page=order_page,
+            order=order,
             buyer_id=event.message.meta.buyer_id or 0,
             buyer_username=event.message.meta.buyer_username or '',
             app_reply=reply,
@@ -184,10 +186,6 @@ async def send_new_sale_notification(
     telegram_component: TelegramComponent,
 ) -> None:
     """Sends a notification about a new order, with the goods of the auto delivery."""
-    chat_id = event.message.chat_id
-    if not isinstance(chat_id, int):
-        raise TypeError(f'Unexpected order chat ID: {chat_id!r}.')
-
     order = await event.get_order_info()
     goods, goods_error = await _wait_goods(event)
 
@@ -196,7 +194,6 @@ async def send_new_sale_notification(
         menu_id=ExtensionMenuIDs.new_sale.new_sale_notification,
         menu_context=NewSaleNotificationContext(
             order=order,
-            chat_id=chat_id,
             goods=goods,
             goods_error=goods_error,
         ),

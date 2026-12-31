@@ -73,7 +73,7 @@ async def run_command(
 
     Keys.auto_response.sent_messages.set_result(
         event,
-        [i async for i in send_response(event.message, response, funpay_component)],
+        [i async for i in send_response(event.message.chat_name, response, funpay_component)],
     )
 
 
@@ -96,19 +96,17 @@ async def send_first_response(
 ) -> None:
 
     message = event.message
-    chat_id = message.chat_id
+    chat_name = message.chat_name
     sender_id = message.sender_id
     props = funpay_props.first_response
 
-    if not isinstance(chat_id, int):
-        return
     if not props.text.value and not props.offer_overrides.has_offers:
         return
 
     # A chat with a new order gets no greeting: it is just marked as not new.
     has_new_order = any(
         isinstance(i, NewMessage)
-        and i.message.chat_id == chat_id
+        and i.message.chat_name == chat_name
         and i.message.meta.type is MessageType.NEW_ORDER
         for i in events_pack.events
     )
@@ -118,11 +116,11 @@ async def send_first_response(
     if not has_new_order and not from_interlocutor:
         return
 
-    if not await first_response_cache.is_new(chat_id, max_age=props.timeout.value):
+    if not await first_response_cache.is_new(chat_name, max_age=props.timeout.value):
         return
 
     if has_new_order:
-        await first_response_cache.update(chat_id)
+        await first_response_cache.update(chat_name)
         return
 
     text = props.text.value
@@ -144,12 +142,12 @@ async def send_first_response(
 
     messages: list[Message] = []
     try:
-        async for i in send_response(message, response, funpay_component):
+        async for i in send_response(chat_name, response, funpay_component):
             messages.append(i)
     finally:
         # Even if only a part of the greeting was sent, do not greet this chat again.
         if messages:
-            await first_response_cache.update(chat_id)
+            await first_response_cache.update(chat_name)
     Keys.first_response.sent_messages.set_result(event, messages)
 
 

@@ -14,4 +14,4 @@ class EnteringChatDataState(
     action: Literal['add', 'set_time']
     return_session_id: str
     input_session_id: str
-    chat_id: int | None = None
+    chat_name: str | None = None

@@ -10,7 +10,7 @@ class EnteringReviewChatReplyState(
     State,
     identifier='app:funpay_component:telegram_extension:review:entering_review_chat_reply',
 ):
-    chat_id: int
+    chat_name: str
     session_id: str | None = None
 
 

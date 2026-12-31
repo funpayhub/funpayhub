@@ -11,7 +11,6 @@ __all__ = [
 from dataclasses import dataclass
 
 from funpaybotengine.types import Message
-from funpaybotengine.types.pages import OrderPage
 from funpaybotengine.types.new_api import OrderInfo
 
 from conclave.platform.expressions.traits import Trait
@@ -38,4 +37,4 @@ class FunPayMessageTrait(FunPayTrait):
 
 @dataclass(frozen=True)
 class FunPayReviewTrait(FunPayTrait):
-    order_page: OrderPage
+    order_info: OrderInfo

@@ -13,7 +13,7 @@ class RefundCallback(SessionCallbackData, identifier='app.fp.refund'):
 
 
 class ReplyInChatCallback(CallbackData, identifier='app.fp.repl_chat'):
-    chat_id: int
+    chat_name: str
 
 
 class ReplyInReviewCallback(CallbackData, identifier='app.fp.repl_rev'):

@@ -95,7 +95,7 @@ async def deliver_goods(
     try:
         response = await expressions_manager.evaluate(string=node.delivery_text.value, event=event)
         Keys.auto_delivery.generated_response.set_result(event, response)
-        async for msg in send_response(event.message, response, funpay_component):
+        async for msg in send_response(order.chat.node_name, response, funpay_component):
             messages.append(msg)
     except Exception:
         logger.error(

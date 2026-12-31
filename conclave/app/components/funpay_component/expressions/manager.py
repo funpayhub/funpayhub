@@ -36,7 +36,7 @@ async def funpay_order_trait(event: NewSale | SaleStatusChanged) -> FunPayOrderT
 
 @_mgr.traits_provider(lambda event: isinstance(event, ReviewEvent), name='FunPayReviewTrait')
 async def funpay_review_trait(event: NewReview | ReviewChanged) -> FunPayReviewTrait:
-    return FunPayReviewTrait(order_page=await event.get_order_page())
+    return FunPayReviewTrait(order_info=await event.get_order_info())
 
 
 @_mgr.traits_provider(lambda event: isinstance(event, NewSale), name='FunPayGoodsTrait')

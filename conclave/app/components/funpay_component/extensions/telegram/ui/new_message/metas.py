@@ -9,4 +9,4 @@ from conclave.platform.telegram.meta import Meta
 class FunPayChatMeta(Meta, identifier='app_fp_chat_meta'):
     """Links a Telegram notification to a FunPay chat."""
 
-    chat_id: int
+    chat_name: str

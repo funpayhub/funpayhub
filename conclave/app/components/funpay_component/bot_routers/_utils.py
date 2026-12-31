@@ -14,19 +14,19 @@ from ..expressions.fragments import FunPayImageFragment
 
 
 async def send_response(
-    message: Message,
+    chat_name: str,
     response: EvaluationResult,
     funpay_component: FunPayComponent,
 ) -> AsyncIterator[Message]:
-    """Replies to ``message`` with each part of ``response`` and yields the sent messages.
+    """Sends each part of ``response`` to the chat and yields the sent messages.
 
     FunPay cannot send text and an image in one message, so each part is a separate message.
     """
     for part in response.parts:
         if isinstance(part, FunPayImageFragment):
-            sent = await message.reply(image=part.image_id)
+            sent = await funpay_component.bot.send_message(chat_name, image=part.image_id)
         elif isinstance(part, str) and part.strip():  # FunPay does not accept blank messages
-            sent = await message.reply(part)
+            sent = await funpay_component.bot.send_message(chat_name, text=part)
         else:
             continue
 

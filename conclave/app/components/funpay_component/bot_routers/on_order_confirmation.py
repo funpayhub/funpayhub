@@ -6,9 +6,10 @@ from funpaybotengine.dispatching.events import SaleStatusChanged
 from conclave.loggers import funpay_component as logger
 from conclave.platform.i18n import i
 from conclave.platform.expressions.manager import ExpressionsManager
-from conclave.app.components.funpay_component.expressions.fragments import FunPayImageFragment
 lazy from conclave.app.components import FunPayComponent
 lazy from conclave.app.components.funpay_component import FunPayProperties
+
+from ._utils import send_response
 
 
 router = Router(name='app:on_order')
@@ -67,14 +68,7 @@ async def send_thank_you(
         )
         return
 
-    result = await expressions_manager.evaluate(string=text, event=event)
-    for j in result.parts:
-        if isinstance(j, str):
-            result = await funpay_component.bot.send_message(event.message.chat_id or 0, text=j)
-            await funpay_component.mark_message_as_automatic(result.id)
-        if isinstance(j, FunPayImageFragment):
-            await funpay_component.bot.send_message(
-                chat_id=event.message.chat_id or 0,
-                image=j.image_id,
-            )
+    response = await expressions_manager.evaluate(string=text, event=event)
+    async for _ in send_response(order.chat.node_name, response, funpay_component):
+        pass
     logger.info(i('fp_component-on_sale_confirmation-done', 'Thank message has been sent.'))

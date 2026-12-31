@@ -25,7 +25,7 @@ async def reply_in_funpay_chat(
 ) -> None:
     """Send the message text to the FunPay chat from the meta."""
     try:
-        result = await funpay_component.bot.send_message(meta.chat_id, text=m.text)
+        result = await funpay_component.bot.send_message(meta.chat_name, text=m.text)
     except Exception:
         # todo: error log
         await m.answer('❌ Произошла ошибка при отправке сообщения. Подробнее в логах.')

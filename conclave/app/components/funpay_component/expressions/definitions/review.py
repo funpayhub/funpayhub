@@ -86,8 +86,8 @@ async def review_info(
     traits: TraitsContainer,
     mode: Literal['rating', 'text', 'reply', 'buyer', 'id', 'name'] = 'rating',
 ) -> str | int:
-    order_page = traits[FunPayReviewTrait].order_page
-    review = order_page.review
+    order = traits[FunPayReviewTrait].order_info
+    review = order.review
     if review is None:
         raise ValueError('У заказа нет отзыва.')
 
@@ -98,11 +98,11 @@ async def review_info(
     if mode == 'reply':
         return review.reply or ''
     if mode == 'buyer':
-        return review.sender_username or order_page.chat.name or ''
+        return order.buyer.name
     if mode == 'id':
-        return order_page.order_id
+        return order.order_uid
     if mode == 'name':
-        return order_page.short_description or ''
+        return order.description
     raise ValueError(
         f'Неизвестный режим: {mode!r}. Доступные режимы: rating, text, reply, buyer, id, name.',
     )

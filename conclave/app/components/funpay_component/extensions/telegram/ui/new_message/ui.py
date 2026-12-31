@@ -31,7 +31,7 @@ registry = UIRegistry()
 
 class NewFunPayMessageMenuContext(MenuContext):
     funpay_chat_name: str
-    funpay_chat_id: int
+    username: str
     messages: list[Message] = Field(default_factory=list)
 
 
@@ -93,12 +93,12 @@ async def build_new_funpay_message_menu(
 
     menu.body_text = ''.join(texts)
     menu.footer_text = I18nString(
-        f'<i>Чат: <a href="https://funpay.com/chat/?node={ctx.context.funpay_chat_id}">'
-        f'{ctx.context.funpay_chat_name} ({ctx.context.funpay_chat_id})'
+        f'<i>Чат: <a href="https://funpay.com/chat/?node={ctx.context.funpay_chat_name}">'
+        f'{ctx.context.username} ({ctx.context.funpay_chat_name})'
         f'</a></i>',
     )
     hint = hint_html(telegram_properties, 'new_message')
     if hint is not None:
         menu.footer_text += f'<br/><br/>{hint}'
-    menu.metas.add(FunPayChatMeta(chat_id=ctx.context.funpay_chat_id))
+    menu.metas.add(FunPayChatMeta(chat_name=ctx.context.funpay_chat_name))
     return MenuBuildingSpec(menu=menu)

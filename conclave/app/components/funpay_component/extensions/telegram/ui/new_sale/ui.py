@@ -33,7 +33,6 @@ registry = UIRegistry()
 
 class NewSaleNotificationContext(MenuContext):
     order: OrderInfo
-    chat_id: int
     goods: list[str] | None = None
     """Goods of the auto delivery. ``None`` if the auto delivery did not take goods."""
     goods_error: Literal['failed', 'timeout'] | None = None
@@ -69,7 +68,8 @@ async def build_new_sale_notification(
     context = ctx.context
     order = context.order
     order_url = f'https://funpay.com/orders/{order.order_uid}/'
-    chat_url = f'https://funpay.com/chat/?node={context.chat_id}'
+    chat_name = order.chat.node_name
+    chat_url = f'https://funpay.com/chat/?node={chat_name}'
     buyer_url = f'https://funpay.com/users/{order.buyer.user_id}/'
     amount = f'{order.amount:.2f}'.rstrip('0').rstrip('.')
 
@@ -93,7 +93,7 @@ async def build_new_sale_notification(
                 Button(
                     button_id='reply',
                     text='💬 Ответить',
-                    callback_data=ReplyInChatCallback(chat_id=context.chat_id),
+                    callback_data=ReplyInChatCallback(chat_name=chat_name),
                     hash=False,
                 ),
                 Button(
@@ -108,5 +108,5 @@ async def build_new_sale_notification(
             ],
         ),
     )
-    menu.metas.add(FunPayChatMeta(chat_id=context.chat_id))
+    menu.metas.add(FunPayChatMeta(chat_name=chat_name))
     return MenuBuildingSpec(menu=menu)

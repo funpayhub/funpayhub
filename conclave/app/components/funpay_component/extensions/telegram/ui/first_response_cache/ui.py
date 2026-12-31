@@ -62,13 +62,13 @@ def format_duration(seconds: int) -> str:
 
 
 class ChatMenuContext(MenuContext):
-    chat_id: int
+    chat_name: str
 
 
 class ChatInputMenuContext(MenuContext):
     action: Literal['add', 'set_time']
     return_session_id: str
-    chat_id: int | None = None
+    chat_name: str | None = None
 
 
 registry = UIRegistry()
@@ -113,15 +113,15 @@ async def chats_list_menu(
     else:
         menu.body_text = reset_text + '<p>Кэш пуст: приветствие ещё никому не отправлялось.</p>'
 
-    for chat_id, ts in chats.items():
+    for chat_name, ts in chats.items():
         status = '⏳' if ts + reset_after > now else '🟢'
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'app:funpay_component:first_response_cache:chat:{chat_id}',
-                text=f'{status} {chat_id} · {format_ts(ts)}',
+                block_id=f'app:funpay_component:first_response_cache:chat:{chat_name}',
+                text=f'{status} {chat_name} · {format_ts(ts)}',
                 callback_data=OpenMenuCallback(
                     menu_id=FirstResponseCacheMenuIDs.chat,
-                    context=ChatMenuContext(chat_id=chat_id).dump(),
+                    context=ChatMenuContext(chat_name=chat_name).dump(),
                 ),
             ),
         )
@@ -149,11 +149,11 @@ class ChatMenuBuilder:
         first_response_cache: GreetingsCache,
         funpay_props: FunPayProperties,
     ) -> MenuBuildingSpec:
-        chat_id = ctx.context.chat_id
+        chat_name = ctx.context.chat_name
         menu = MenuSpec()
-        menu.header_text = f'<h2>💬 Чат <code>{chat_id}</code></h2>'
+        menu.header_text = f'<h2>💬 Чат <code>{chat_name}</code></h2>'
 
-        ts = await first_response_cache.get(chat_id)
+        ts = await first_response_cache.get(chat_name)
         if ts == -1:
             menu.body_text = (
                 '<p>Чата нет в кэше: при следующем сообщении будет отправлено приветствие.</p>'
@@ -167,7 +167,7 @@ class ChatMenuBuilder:
             )
             menu.body_text = (
                 '<table bordered striped compact>'
-                f'<tr><td>ID чата</td><td><code>{chat_id}</code></td></tr>'
+                f'<tr><td>Имя чата</td><td><code>{chat_name}</code></td></tr>'
                 f'<tr><td>Последнее приветствие</td><td>{format_ts(ts)}</td></tr>'
                 f'<tr><td>Статус</td><td>{status}</td></tr>'
                 '</table>'
@@ -180,12 +180,15 @@ class ChatMenuBuilder:
                     Button(
                         button_id='set_now',
                         text='🕒 Отметить сейчас',
-                        callback_data=SetChatTimestampToNowCallback(chat_id=chat_id),
+                        callback_data=SetChatTimestampToNowCallback(chat_name=chat_name),
                     ),
                     Button(
                         button_id='set_time',
                         text='✏️ Указать время',
-                        callback_data=StartChatInputCallback(action='set_time', chat_id=chat_id),
+                        callback_data=StartChatInputCallback(
+                            action='set_time',
+                            chat_name=chat_name,
+                        ),
                     ),
                 ],
             ),
@@ -194,7 +197,7 @@ class ChatMenuBuilder:
             KeyboardBlockSpec.url_button(
                 block_id='app:funpay_component:first_response_cache:open_chat',
                 text='🌐 Открыть чат',
-                url=f'https://funpay.com/chat/?node={chat_id}',
+                url=f'https://funpay.com/chat/?node={chat_name}',
             ),
         )
 
@@ -206,7 +209,7 @@ class ChatMenuBuilder:
                         id='remove_chat',
                         ctx=ctx.context,
                         text='🗑 Удалить из кэша',
-                        callback_data=RemoveChatFromCacheCallback(chat_id=chat_id),
+                        callback_data=RemoveChatFromCacheCallback(chat_name=chat_name),
                         style='danger',
                     ),
                 ),
@@ -225,12 +228,13 @@ async def chat_input_menu(ctx: MenuBuildContext[ChatInputMenuContext]) -> MenuBu
     if ctx.context.action == 'add':
         menu.header_text = '<h2>➕ Добавление чата</h2>'
         menu.body_text = (
-            '<p>Отправьте ID чата.</p>'
+            '<p>Отправьте имя чата в формате <code>users-123-456</code>. '
+            'Оно указано в уведомлениях о новых сообщениях.</p>'
             '<i>Чат будет отмечен текущим временем, '
             'и приветствие в нём не отправится до сброса.</i>'
         )
     else:
-        menu.header_text = f'<h2>✏️ Время для чата <code>{ctx.context.chat_id}</code></h2>'
+        menu.header_text = f'<h2>✏️ Время для чата <code>{ctx.context.chat_name}</code></h2>'
         menu.body_text = (
             f'<p>Отправьте время в формате <code>{TIME_FORMAT_HINT}</code>.</p>'
             f'<p>Например: <code>{format_ts(int(time.time()))}</code>.</p>'
