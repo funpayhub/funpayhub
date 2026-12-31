@@ -26,7 +26,7 @@ def escape_md(text: str) -> str:
 
 async def send_notification():
     message = (
-        '*' + escape_md(f'🎉 Новый релиз FunPay Hub: {event["release"]["tag_name"]}') + '*\n\n'
+        '*' + escape_md(f'🎉 Новый релиз Conclave: {event["release"]["tag_name"]}') + '*\n\n'
         f'{event["release"]["body"].strip()}\n\n'
         '*' + escape_md(f'🔗 Ссылка на релиз: {event["release"]["html_url"]}') + '*\n\n'
         '*'

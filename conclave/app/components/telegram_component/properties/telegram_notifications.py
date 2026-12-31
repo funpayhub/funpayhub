@@ -227,7 +227,7 @@ class TelegramNotificationsProperties(NotificationsCategory):
         super().__init__(
             node_id='telegram_notifications',
             name=I18nString(
-                key='funpayhub.properties.telegram.notifications.name',
+                key='app.properties.telegram.notifications.name',
                 fallback='Telegram уведомления',
             ),
             description=I18nString(''),

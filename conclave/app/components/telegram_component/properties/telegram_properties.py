@@ -18,12 +18,12 @@ class TelegramProperties(Properties):
         super().__init__(
             node_id='telegram',
             name=I18nString(
-                key='funpayhub.properties.telegram_component.name',
+                key='app.properties.telegram_component.name',
                 fallback='Telegram компонент',
             ),
             description=I18nString(
-                key='funpayhub.properties.telegram_component.description',
-                fallback='В данном разделе находятся настройки Telegram компонента FunPay Hub.',
+                key='app.properties.telegram_component.description',
+                fallback='В данном разделе находятся настройки Telegram компонента Conclave.',
             ),
             metadata={'emoji': '🔷'},
             source=TOMLSource('config/telegram.toml'),
@@ -39,11 +39,11 @@ class TelegramBot(Properties):
         super().__init__(
             node_id='bot',
             name=I18nString(
-                key='funpayhub.properties.telegram_component.bot.name',
+                key='app.properties.telegram_component.bot.name',
                 fallback='Telegram бот',
             ),
             description=I18nString(
-                key='funpayhub.properties.telegram_component.bot.description',
+                key='app.properties.telegram_component.bot.description',
                 fallback='В данном разделе находятся настройки Telegram бота.',
             ),
             metadata={'emoji': '🤖'},
@@ -53,11 +53,11 @@ class TelegramBot(Properties):
             StringParameter(
                 node_id='token',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.token.name',
+                    key='app.properties.telegram_component.bot.token.name',
                     fallback='Токен',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.token.description',
+                    key='app.properties.telegram_component.bot.token.description',
                     fallback='Токен Telegram бота. Можно получить у https://t.me/botfather.',
                 ),
                 default_value='',
@@ -69,11 +69,11 @@ class TelegramBot(Properties):
             StringParameter(
                 node_id='password',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.password.name',
+                    key='app.properties.telegram_component.bot.password.name',
                     fallback='Пароль',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.password.description',
+                    key='app.properties.telegram_component.bot.password.description',
                     fallback='Пароль для доступа к телеграм боту. '
                     'Требуется ввести только 1 раз при первом обращении к боту.',
                 ),
@@ -86,11 +86,11 @@ class TelegramBot(Properties):
             ListParameter(
                 node_id='authorized_users',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.telegram_component.authorized_users.name',
+                    key='app.properties.telegram_component.telegram_component.authorized_users.name',
                     fallback='Авторизированые пользователи',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.authorized_users.description',
+                    key='app.properties.telegram_component.bot.authorized_users.description',
                     fallback='ID пользователей, у которых есть доступ к телеграм боту.',
                 ),
                 default_factory=list,
@@ -102,11 +102,11 @@ class TelegramBot(Properties):
             StringParameter(
                 node_id='proxy',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.proxy.name',
+                    key='app.properties.telegram_component.bot.proxy.name',
                     fallback='Прокси',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.bot.proxy.description',
+                    key='app.properties.telegram_component.bot.proxy.description',
                     fallback='Прокси для Telegram бота.',
                 ),
                 validator=proxy_validator,
@@ -121,11 +121,11 @@ class TelegramAppearance(Properties):
         super().__init__(
             node_id='appearance',
             name=I18nString(
-                key='funpayhub.properties.telegram_component.appearance.name',
+                key='app.properties.telegram_component.appearance.name',
                 fallback='Внешний вид',
             ),
             description=I18nString(
-                key='funpayhub.properties.telegram_component.appearance.description',
+                key='app.properties.telegram_component.appearance.description',
                 fallback='Настройки внешнего вида Telegram бота.',
             ),
             metadata={'emoji': '🎨'},
@@ -135,12 +135,11 @@ class TelegramAppearance(Properties):
             IntParameter(
                 node_id='max_menu_blocks',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance.max_menu_blocks.name',
+                    key='app.properties.telegram_component.appearance.max_menu_blocks.name',
                     fallback='Кол-во элементов на странице',
                 ),
                 description=I18nString(
-                    key='funpayuhub.properties.telegram_component.appearance.max_menu_blocks'
-                    '.description',
+                    key='app.properties.telegram_component.appearance.max_menu_blocks.description',
                     fallback='Максимальное кол-во элементов на 1 странице Telegam меню.\n'
                     'Является рекомендательным, а не обязательным правилом для '
                     'построителей меню.',
@@ -159,13 +158,11 @@ class NewMessageNotificationAppearance(Properties):
         super().__init__(
             node_id='new_message_appearance',
             name=I18nString(
-                key='funpayhub.properties.telegram_component.appearance'
-                '.new_message_notification.name',
+                key='app.properties.telegram_component.appearanc.new_message_notification.name',
                 fallback='Вид увед. о новых сообщениях',
             ),
             description=I18nString(
-                key='funpayhub.properties.telegram_component.appearance'
-                '.new_message_notification.description',
+                key='app.properties.telegram_component.appearance.new_message_notification.description',
                 fallback='Настройки вида Telegram уведомлений о новых сообщениях в чатах FunPay.',
             ),
             metadata={'emoji': '💬'},
@@ -175,15 +172,12 @@ class NewMessageNotificationAppearance(Properties):
             BoolParameter(
                 node_id='show_mine',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_mine.name',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine.name',
                     fallback='Отображать мои сообщения',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_mine.description',
-                    fallback='Отображать ли сообщения, '
-                    'отправленные вами через FunPay (не через FunPay Hub!)',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine.description',
+                    fallback='Отображать ли сообщения, отправленные вами через FunPay (не через Conclave!)',
                 ),
                 default_value=False,
             ),
@@ -193,16 +187,13 @@ class NewMessageNotificationAppearance(Properties):
             BoolParameter(
                 node_id='show_if_mine_only',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_if_mine_only.name',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_if_mine_only.name',
                     fallback='Увед., если только мои',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_if_mine_only.description',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_if_mine_only.description',
                     fallback='Присылать ли уведомление о новых сообщениях в чате, '
-                    'если все новые сообщения '
-                    'отправлены вами через FunPay (не через FunPay Hub!)',
+                    'если все новые сообщения отправлены вами через FunPay (не через Conclave!)',
                 ),
                 default_value=False,
             ),
@@ -212,15 +203,12 @@ class NewMessageNotificationAppearance(Properties):
             BoolParameter(
                 node_id='show_automatic',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_automatic.name',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_automatic.name',
                     fallback='Отображать автоматические',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification'
-                    '.show_automatic.description',
-                    fallback='Отображать ли сообщения, отправленные FunPay Hub в автоматическом '
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_automatic.description',
+                    fallback='Отображать ли сообщения, отправленные Conclave в автоматическом '
                     'режиме (автовыдача / автоответ / хуки / плагины и т.д.)',
                 ),
                 default_value=True,
@@ -231,56 +219,45 @@ class NewMessageNotificationAppearance(Properties):
             BoolParameter(
                 node_id='show_automatic_only',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification'
-                    '.show_automatic_only.name',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_automatic_only.name',
                     fallback='Увед., если только автоматические',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification=.show_automatic_only.description',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_automatic_only.description',
                     fallback='Присылать ли уведомление о новых сообщениях в чате, если все новые сообщения '
-                    'отправлены FunPay Hub в автоматическом режиме '
+                    'отправлены Conclave в автоматическом режиме '
                     '(автовыдача / автоответ / хуки / плагины и т.д.)',
                 ),
                 default_value=True,
             ),
         )
 
-        self.show_mine_from_hub = self.attach_node(
+        self.show_mine_from_app = self.attach_node(
             BoolParameter(
-                node_id='show_mine_from_hub',
+                node_id='show_mine_from_app',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification.show_mine_from_hub.name',
-                    fallback='Отображать мои через Hub',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine_from_app.name',
+                    fallback='Отображать мои через Conclave',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification'
-                    '.show_mine_from_hub.description',
-                    fallback='Отображать ли сообщения, которые были отправлены вами с помощью '
-                    'FunPay Hub (через Telegram меню ответа на сообщения и т.д.)',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine_from_app.description',
+                    fallback='Отображать ли сообщения, которые были отправлены вами с помощью Conclave (через Telegram меню ответа на сообщения и т.д.)',
                 ),
                 default_value=False,
             ),
         )
 
-        self.show_mine_from_hub_only = self.attach_node(
+        self.show_mine_from_app_only = self.attach_node(
             BoolParameter(
-                node_id='show_mine_from_hub_only',
+                node_id='show_mine_from_app_only',
                 name=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification'
-                    '.show_mine_from_hub_only.name',
-                    fallback='Увед., если только мои через Hub',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine_from_app_only.name',
+                    fallback='Увед., если только мои через Conclave',
                 ),
                 description=I18nString(
-                    key='funpayhub.properties.telegram_component.appearance'
-                    '.new_message_notification'
-                    '.show_mine_from_hub_only.description',
+                    key='app.properties.telegram_component.appearance.new_message_notification.show_mine_from_app_only.description',
                     fallback='Присылать ли уведомление о новых сообщениях в чате, '
-                    'если все новые сообщения отправлены вами через Hub '
+                    'если все новые сообщения отправлены вами через Conclave '
                     '(через Telegram меню ответа на сообщения и т.д.)',
                 ),
                 default_value=False,
