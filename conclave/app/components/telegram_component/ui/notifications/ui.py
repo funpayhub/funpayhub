@@ -5,7 +5,7 @@ __all__ = [
     'registry',
 ]
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
@@ -43,7 +43,7 @@ async def build_curr_chat_notifications_menu(
     category = notification_properties.get_category(ctx.context.category_path)
     chat_id, thread_id = ctx.environment.chat_id, ctx.environment.thread_id
 
-    menu.header_text = I18nString(
+    menu.header_text = i(
         f'<h1>Уведомления в текущем чате (<code>{chat_id}.{thread_id}</code>)</h1>',
     )
 
@@ -79,7 +79,7 @@ async def build_curr_chat_notifications_menu(
             block=[
                 Button(
                     button_id='bunk_enable_notifications',
-                    text=I18nString('Включить всё'),
+                    text=i('Включить всё'),
                     callback_data=BulkChangeNotificationsCategoryCallback(
                         category_path=ctx.context.category_path,
                         enable=True,
@@ -88,7 +88,7 @@ async def build_curr_chat_notifications_menu(
                 ),
                 Button(
                     button_id='bunk_disable_notifications',
-                    text=I18nString('Выключить всё'),
+                    text=i('Выключить всё'),
                     callback_data=BulkChangeNotificationsCategoryCallback(
                         category_path=ctx.context.category_path,
                         enable=False,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -24,7 +24,7 @@ basic_ui_registry = UIRegistry()
 )
 async def build_value_manual_input_menu(ctx: MenuBuildContext[MenuContext]) -> MenuBuildingSpec:
     menu_spec = MenuSpec()
-    menu_spec.body_text = I18nString('telegram-ui-basic-enter_new_page_number')
+    menu_spec.body_text = i('telegram-ui-basic-enter_new_page_number')
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
             block_id='hubplatform.clear_state',

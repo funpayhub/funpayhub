@@ -8,7 +8,7 @@ from aiogram.types import (
 )
 from aiogram.fsm.context import FSMContext as FSM
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager
 from conclave.platform.goods_source import FileGoodsSource, GoodsSourcesManager
@@ -33,7 +33,7 @@ async def delete_rule(
     telegram_ui_manager: UIManager,
 ) -> None:
     if cbd.rule not in funpay_props.auto_delivery.persistent_subnodes:
-        await q.answer(I18nString('❌ Правило не найдено'), show_alert=True)
+        await q.answer(i('❌ Правило не найдено'), show_alert=True)
         return
 
     await funpay_props.auto_delivery.detach_node_with_hooks(cbd.rule)
@@ -82,7 +82,7 @@ async def bind_goods_source(
 ) -> None:
     source = goods_manager.get(cbd.source_id)
     if source is None:
-        await q.answer(I18nString('❌ Источник товаров не найден.'), show_alert=True)
+        await q.answer(i('❌ Источник товаров не найден.'), show_alert=True)
         return
 
     state_obj = await states.BindingGoodsSourceState.clear(state)

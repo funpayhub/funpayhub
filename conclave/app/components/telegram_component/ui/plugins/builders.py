@@ -12,7 +12,7 @@ __all__ = [
 from typing import TYPE_CHECKING, Literal
 from html import escape
 
-from conclave.platform.i18n import I18nString, Translator
+from conclave.platform.i18n import Translator, i
 from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
@@ -361,7 +361,7 @@ async def build_confirm_installation_menu(
                 ),
                 Button(
                     button_id='cancel',
-                    text=I18nString(key='telegram-ui-basic-widgets-cancel', fallback='Отмена'),
+                    text=i('telegram-ui-basic-widgets-cancel', 'Отмена'),
                     callback_data=cbs.DiscardPreparedPluginCallback(
                         path=ctx.context.path,
                         return_session_id=ctx.context.return_session_id,

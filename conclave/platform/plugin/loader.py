@@ -12,7 +12,7 @@ from collections.abc import Iterator, Sequence
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 lazy from conclave.platform.app import App
 
@@ -50,22 +50,19 @@ class PluginLoader:
         path = Path(path).resolve()
         if not path.is_dir():
             logger.debug(
-                I18nString('platform-plugins-logs-no_folder', 'Plugins folder %s does not exist.'),
+                i('app-plugins-logs-no_folder', 'Plugins folder %s does not exist.'),
                 path,
             )
             return
 
-        for i in path.iterdir():
-            if not i.name.startswith('.') and (i / MANIFEST_NAME).is_file():
-                logger.debug(I18nString('platform-plugins-logs-found', 'Found a plugin at %s.'), i)
-                yield DiscoveredPlugin(path=i)
-            elif not i.name.startswith('.') and i.is_dir():
+        for folder in path.iterdir():
+            if not folder.name.startswith('.') and (folder / MANIFEST_NAME).is_file():
+                logger.debug(i('app-plugins-logs-found', 'Found a plugin at %s.'), folder)
+                yield DiscoveredPlugin(path=folder)
+            elif not folder.name.startswith('.') and folder.is_dir():
                 logger.debug(
-                    I18nString(
-                        'platform-plugins-logs-no_manifest',
-                        'Folder %s has no %s. Skipping.',
-                    ),
-                    i,
+                    i('app-plugins-logs-no_manifest', 'Folder %s has no %s. Skipping.'),
+                    folder,
                     MANIFEST_NAME,
                 )
 
@@ -96,7 +93,7 @@ class PluginLoader:
                 msg=f'Plugin {manifest.package} {manifest.version} has no package {package!r}.',
             )
         logger.debug(
-            I18nString('platform-plugins-logs-identified', 'Plugin at %s is %s %s.'),
+            i('app-plugins-logs-identified', 'Plugin at %s is %s %s.'),
             path,
             manifest.package,
             manifest.version,
@@ -122,7 +119,7 @@ class PluginLoader:
                 )
 
             logger.debug(
-                I18nString('platform-plugins-logs-importing', 'Importing %s of plugin %s...'),
+                i('app-plugins-logs-importing', 'Importing %s of plugin %s...'),
                 manifest.entry_point,
                 manifest.package,
             )

@@ -10,7 +10,7 @@ from contextlib import suppress
 
 from pyconfigtree import Properties
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -57,14 +57,14 @@ async def add_offer_override_menu(
     by_id = isinstance(offers_node, FirstResponseOfferOverrides)
 
     menu = MenuSpec()
-    menu.header_text = I18nString('<h2>➕ Новый лот</h2>')
+    menu.header_text = i('<h2>➕ Новый лот</h2>')
     menu.body_text = (
-        I18nString(
+        i(
             '<p>Выберите лот из списка ниже или отправьте его название.</p>'
             '<p><i>Название должно полностью совпадать с названием лота.</i></p>',
         )
         if by_id
-        else I18nString(
+        else i(
             '<p>Выберите лот из списка ниже или отправьте его название.</p>'
             '<p><i>Можно отправить только часть названия: настройки сработают для всех лотов, '
             'в названии которых она есть.</i></p>',
@@ -77,7 +77,7 @@ async def add_offer_override_menu(
 
     added_names: set[str] = set()
     offers = (profile.offers or {}) if profile is not None else {}
-    for offer in chain(k for i in offers.values() for j in i.values() for k in j):
+    for offer in chain(k for group in offers.values() for j in group.values() for k in j):
         title = offer.title.strip() if offer.title else ''
 
         if isinstance(offers_node, FirstResponseOfferOverrides):
@@ -131,7 +131,7 @@ class AddOfferOverrideButtonModification:
         state.menu.footer_keyboard.append(
             KeyboardBlockSpec.callback_button(
                 block_id='app:funpay_component:offer_overrides:open_add_menu',
-                text=I18nString('➕ Добавить лот'),
+                text=i('➕ Добавить лот'),
                 callback_data=OpenAddOfferOverrideMenuCallback(node_path=ctx.context.node_path),
                 style='success',
             ),

@@ -19,7 +19,7 @@ from collections.abc import Mapping, Iterable, Sequence
 
 from packaging.requirements import Requirement
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 from conclave.platform.updates.releases import replace_with_retry
 
@@ -72,17 +72,14 @@ class PluginDependenciesInstaller(ABC):
         }
         if not requirements:
             logger.debug(
-                I18nString(
-                    'platform-plugins-logs-no_dependencies',
-                    'The plugins have no dependencies.',
-                ),
+                i('app-plugins-logs-no_dependencies', 'The plugins have no dependencies.'),
             )
             return
 
         if not self._constraints.is_file():
             logger.warning(
-                I18nString(
-                    'platform-plugins-logs-no_constraints',
+                i(
+                    'app-plugins-logs-no_constraints',
                     'Constraints file %s is not found, ignoring the versions of the app packages.',
                 ),
                 self._constraints,
@@ -94,8 +91,8 @@ class PluginDependenciesInstaller(ABC):
                 await self._build(requirements, folder, rebuild)
             else:
                 logger.debug(
-                    I18nString(
-                        'platform-plugins-logs-dependencies_ready',
+                    i(
+                        'app-plugins-logs-dependencies_ready',
                         'Plugin dependencies are already installed in %s.',
                     ),
                     folder,
@@ -116,15 +113,15 @@ class PluginDependenciesInstaller(ABC):
     ) -> None:
         """Install ``requirements`` into a temporary folder and rename it to ``folder``."""
         logger.info(
-            I18nString(
-                'platform-plugins-logs-installing_dependencies',
+            i(
+                'app-plugins-logs-installing_dependencies',
                 'Installing dependencies of plugins: %s...',
             ),
             list(requirements),
         )
         # A requirement can contain a link with a password, so the log gets only names.
         logger.debug(
-            I18nString('platform-plugins-logs-packages', 'Packages to install: %s.'),
+            i('app-plugins-logs-packages', 'Packages to install: %s.'),
             sorted({j.name for i in requirements.values() for j in i}),
         )
         self._path.mkdir(parents=True, exist_ok=True)
@@ -146,14 +143,11 @@ class PluginDependenciesInstaller(ABC):
             if conflict is None:
                 await asyncio.to_thread(self._publish, temp, folder, rebuild)
                 logger.info(
-                    I18nString(
-                        'platform-plugins-logs-dependencies_installed',
-                        'Plugin dependencies installed.',
-                    ),
+                    i('app-plugins-logs-dependencies_installed', 'Plugin dependencies installed.'),
                 )
                 logger.debug(
-                    I18nString(
-                        'platform-plugins-logs-dependencies_folder',
+                    i(
+                        'app-plugins-logs-dependencies_folder',
                         'Folder with plugin dependencies: %s.',
                     ),
                     folder,
@@ -161,8 +155,8 @@ class PluginDependenciesInstaller(ABC):
                 return
 
             logger.info(
-                I18nString(
-                    'platform-plugins-logs-finding_conflicts',
+                i(
+                    'app-plugins-logs-finding_conflicts',
                     'Plugin dependencies conflict. Looking for the conflicting plugins...',
                 ),
             )
@@ -172,8 +166,8 @@ class PluginDependenciesInstaller(ABC):
                     conflicts = await self._find_conflicts(requirements, temp)
             except TimeoutError, PluginDependenciesError:
                 logger.warning(
-                    I18nString(
-                        'platform-plugins-logs-unable_to_find_conflicts',
+                    i(
+                        'app-plugins-logs-unable_to_find_conflicts',
                         'Unable to find the conflicting plugins.',
                     ),
                     exc_info=True,
@@ -181,10 +175,7 @@ class PluginDependenciesInstaller(ABC):
                 conflicts = []
             if conflicts:
                 logger.warning(
-                    I18nString(
-                        'platform-plugins-logs-conflicts',
-                        'Plugins with conflicting dependencies: %s.',
-                    ),
+                    i('app-plugins-logs-conflicts', 'Plugins with conflicting dependencies: %s.'),
                     [' + '.join(i.plugins) for i in conflicts],
                 )
             raise PluginDependenciesConflictError(conflicts, details=conflict)
@@ -202,26 +193,31 @@ class PluginDependenciesInstaller(ABC):
                 raise
 
     def _remove_old_folders(self, current: Path) -> None:
-        for i in self._path.glob(f'{_FOLDER_PREFIX}*'):
-            if i == current or i.is_symlink() or i.is_junction() or not i.is_dir():
+        for folder in self._path.glob(f'{_FOLDER_PREFIX}*'):
+            if (
+                folder == current
+                or folder.is_symlink()
+                or folder.is_junction()
+                or not folder.is_dir()
+            ):
                 continue
             try:
-                if not i.name.startswith(_TEMP_PREFIX):
+                if not folder.name.startswith(_TEMP_PREFIX):
                     logger.debug(
-                        I18nString(
-                            'platform-plugins-logs-removing_dependencies',
+                        i(
+                            'app-plugins-logs-removing_dependencies',
                             'Removing old plugin dependencies %s.',
                         ),
-                        i,
+                        folder,
                     )
-                    self._remove_folder(i)
+                    self._remove_folder(folder)
                 # Another process can still use a new temporary folder.
-                elif time.time() - i.stat().st_mtime > self._timeout:
-                    shutil.rmtree(i, ignore_errors=True)
+                elif time.time() - folder.stat().st_mtime > self._timeout:
+                    shutil.rmtree(folder, ignore_errors=True)
             except OSError:
                 logger.warning(
-                    I18nString('platform-plugins-logs-unable_to_remove', 'Unable to remove %s.'),
-                    i,
+                    i('app-plugins-logs-unable_to_remove', 'Unable to remove %s.'),
+                    folder,
                     exc_info=True,
                 )
 
@@ -259,8 +255,8 @@ class PluginDependenciesInstaller(ABC):
         """
         conflicts = []
         compatible = []
-        for name, i in requirements.items():
-            if (details := await self._install(i, target, dry_run=True)) is None:
+        for name, plugin_requirements in requirements.items():
+            if (details := await self._install(plugin_requirements, target, dry_run=True)) is None:
                 compatible.append(name)
             else:
                 conflicts.append(DependencyConflict(plugins=(name,), details=details))

@@ -12,7 +12,7 @@ from collections.abc import Iterator, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .stages import VerifiedPlugin, IdentifiedPlugin
@@ -43,7 +43,7 @@ class PluginVerifier:
         try:
             if not (plugin.path / SIGNATURE).exists():
                 logger.debug(
-                    I18nString('platform-plugins-logs-not_signed', 'Plugin %s is not signed.'),
+                    i('app-plugins-logs-not_signed', 'Plugin %s is not signed.'),
                     plugin.manifest.package,
                 )
                 return VerifiedPlugin.from_identified_plugin(plugin, False)
@@ -56,8 +56,8 @@ class PluginVerifier:
         except Exception as e:
             raise PluginVerificationError(plugin) from e
         logger.debug(
-            I18nString(
-                'platform-plugins-logs-signed',
+            i(
+                'app-plugins-logs-signed',
                 'Plugin %s has a trusted signature, and its files are not modified.',
             ),
             plugin.manifest.package,
@@ -118,8 +118,8 @@ def _find_files(folder: Path) -> Iterator[Path]:
 
     A link to a folder counts as a file.
     """
-    for i in folder.iterdir():
-        if i.is_symlink() or i.is_junction() or not i.is_dir():
-            yield i
-        elif i.name != PYCACHE:
-            yield from _find_files(i)
+    for path in folder.iterdir():
+        if path.is_symlink() or path.is_junction() or not path.is_dir():
+            yield path
+        elif path.name != PYCACHE:
+            yield from _find_files(path)

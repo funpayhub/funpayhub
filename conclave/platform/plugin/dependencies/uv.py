@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 from packaging.requirements import Requirement
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginDependenciesInstaller
@@ -48,10 +48,7 @@ class UvPluginDependenciesInstaller(PluginDependenciesInstaller):
             args.append('--no-cache')
 
         logger.debug(
-            I18nString(
-                'platform-plugins-logs-running_uv',
-                'Running uv. Packages: %d, only check: %s.',
-            ),
+            i('app-plugins-logs-running_uv', 'Running uv. Packages: %d, only check: %s.'),
             len(requirements),
             dry_run,
         )
@@ -78,7 +75,7 @@ class UvPluginDependenciesInstaller(PluginDependenciesInstaller):
 
         text = output.decode(errors='replace').strip()
         logger.debug(
-            I18nString('platform-plugins-logs-uv_exited', 'uv exited with code %s:\n%s'),
+            i('app-plugins-logs-uv_exited', 'uv exited with code %s:\n%s'),
             process.returncode,
             text,
         )

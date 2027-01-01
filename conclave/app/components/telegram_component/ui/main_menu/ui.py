@@ -5,7 +5,7 @@ import html
 import random
 from typing import TYPE_CHECKING
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.runtime import ExitCodes
 from conclave.platform.telegram.ui import (
     Button,
@@ -172,7 +172,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_properties',
-            text=I18nString('⚙️ Настройки'),
+            text=i('⚙️ Настройки'),
             callback_data=OpenMenuCallback(
                 menu_id=PropertiesMenuIDs.properties_menu,
                 context=NodeMenuContext(node_path=[]).dump(),
@@ -183,7 +183,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_components',
-            text=I18nString('🔌 Интеграции'),
+            text=i('🔌 Интеграции'),
             callback_data=OpenMenuCallback(
                 menu_id=ComponentsUIMenuIDs.components_menu,
                 context=MenuContext().dump(),
@@ -194,7 +194,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_current_chat_notifications',
-            text=I18nString('🔔 Уведомления'),
+            text=i('🔔 Уведомления'),
             callback_data=OpenMenuCallback(
                 menu_id=NotificationsUIMenuIDs.current_chat_notifications,
                 context=NotificationsMenuContext(category_path=[]).dump(),
@@ -205,7 +205,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_goods_sources',
-            text=I18nString('📦 Источники товаров'),
+            text=i('📦 Источники товаров'),
             callback_data=OpenMenuCallback(
                 menu_id=GoodsSourcesMenuIDs.sources_list_menu,
                 context=MenuContext().dump(),
@@ -216,7 +216,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_expressions_list',
-            text=I18nString('♾️ Выражения'),
+            text=i('♾️ Выражения'),
             callback_data=OpenMenuCallback(
                 menu_id=ExpressionsMenuIDs.situations_list_menu,
                 context=MenuContext().dump(),
@@ -227,7 +227,7 @@ async def build_main_menu(
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
             block_id='app:open_plugins',
-            text=I18nString('🧩 Плагины'),
+            text=i('🧩 Плагины'),
             callback_data=OpenMenuCallback(
                 menu_id=PluginsMenuIDs.plugins_list_menu,
                 context=MenuContext().dump(),

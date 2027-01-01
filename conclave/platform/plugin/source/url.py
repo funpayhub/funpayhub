@@ -12,7 +12,7 @@ from collections.abc import Mapping
 
 import aiohttp
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginSource
@@ -85,7 +85,7 @@ class UrlPluginSource(PluginSource):
         """Download the file to ``archive`` and return the source for its type."""
         # Other parts of the link can contain a password or a token.
         logger.debug(
-            I18nString('platform-plugins-logs-downloading', 'Downloading a plugin from %s...'),
+            i('app-plugins-logs-downloading', 'Downloading a plugin from %s...'),
             urlsplit(self._url).hostname,
         )
         async with (
@@ -97,8 +97,8 @@ class UrlPluginSource(PluginSource):
             ) as s,
             s.get(self._url, headers=self._headers) as response,
         ):
-            for i in (*response.history, response):
-                self._check_scheme(i.url.scheme)
+            for hop in (*response.history, response):
+                self._check_scheme(hop.url.scheme)
 
             source = _find_source(self._url) or _find_source(str(response.url))
             if source is None:
@@ -115,7 +115,7 @@ class UrlPluginSource(PluginSource):
                 digest.update(chunk)
                 archive.write(chunk)
 
-        logger.debug(I18nString('platform-plugins-logs-downloaded', 'Downloaded bytes: %d.'), size)
+        logger.debug(i('app-plugins-logs-downloaded', 'Downloaded bytes: %d.'), size)
         if self._sha256 is not None and digest.hexdigest() != self._sha256.lower():
             raise PluginFetchError('The SHA-256 of the archive is not correct.')
         return source

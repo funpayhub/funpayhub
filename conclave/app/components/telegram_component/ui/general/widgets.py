@@ -9,7 +9,7 @@ __all__ = [
 
 from random import shuffle
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import Button, MenuContext
 from conclave.platform.telegram.callback_data import CallbackData
 
@@ -98,7 +98,7 @@ def text_navigation_buttons(id: str, max_pages: int, current_page: int) -> list[
 def cancel_button(open_session_id: str | None = None) -> Button:
     return Button(
         button_id='cancel',
-        text=I18nString(key='telegram-ui-basic-widgets-cancel', fallback='Отмена'),
+        text=i('telegram-ui-basic-widgets-cancel', 'Отмена'),
         callback_data=ClearStateCallback(open_session_id=open_session_id),
         style='danger',
     )

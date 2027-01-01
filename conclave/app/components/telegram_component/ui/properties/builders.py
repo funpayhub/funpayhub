@@ -18,7 +18,7 @@ from pyconfigtree import (
 from eventry.asyncio.callable_wrappers import CallableWrapper
 
 from conclave.platform.i18n.base import Translator
-from conclave.platform.i18n.types import I18nString
+from conclave.platform.i18n.types import i
 from conclave.platform.telegram.ui import (
     Button,
     Keyboard,
@@ -43,7 +43,7 @@ from ..expressions.builders import open_expressions_list
 logger = telegram_logger.ui
 properties_ui_registry = UIRegistry()
 
-EXPRESSIONS_BUTTON = I18nString('telegram-ui-properties-expressions_btn', '♾️ Выражения')
+EXPRESSIONS_BUTTON = i('telegram-ui-properties-expressions_btn', '♾️ Выражения')
 
 
 def _add_expressions_button(menu_spec: MenuSpec, node: Node) -> None:
@@ -148,21 +148,21 @@ async def properties_menu_builder(
 
         text = ''
 
-        for i in nodes:
-            if isinstance(i, (ListParameter, Properties)):
+        for param in nodes:
+            if isinstance(param, (ListParameter, Properties)):
                 continue
 
-            if isinstance(i, (IntParameter, FloatParameter, BoolParameter)):
+            if isinstance(param, (IntParameter, FloatParameter, BoolParameter)):
                 text += (
-                    f'<p><b><i>{_get_emoji_from_node(i)}{escape(i.name)}: </i></b>'
-                    f'<code>{i.value}</code></p>'
+                    f'<p><b><i>{_get_emoji_from_node(param)}{escape(param.name)}: </i></b>'
+                    f'<code>{param.value}</code></p>'
                 )
             else:
-                if isinstance(i, StringParameter) and not i.value:
+                if isinstance(param, StringParameter) and not param.value:
                     continue
                 text += (
-                    f'<br><p><b><i>{_get_emoji_from_node(i)}{escape(i.name)}: </i></b></p>'
-                    f'<blockquote>{escape(i.value)[:500]}</blockquote>'
+                    f'<br><p><b><i>{_get_emoji_from_node(param)}{escape(param.name)}: </i></b></p>'
+                    f'<blockquote>{escape(param.value)[:500]}</blockquote>'
                 )
         if text:
             body_text += f'{"<br>" if body_text else ""}{text}'
@@ -211,10 +211,10 @@ class ListParamMenuBuilder:
         menu_spec = MenuSpec()
         if not isinstance(node, ListParameter):
             raise TypeError(
-                I18nString(
-                    key='telegram-ui-properties-list_param-err-not_a_list_param',
-                    fallback='Cannot build list param menu for not a ListParameter.',
-                    kwargs={},
+                i(
+                    'telegram-ui-properties-list_param-err-not_a_list_param',
+                    'Cannot build list param menu for not a ListParameter.',
+                    {},
                 ),
             )
         for index, val in enumerate(node.value):

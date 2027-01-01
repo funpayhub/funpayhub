@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -39,9 +39,7 @@ async def bind_source_list_menu(
     goods_manager: GoodsSourcesManager,
 ):
     menu = MenuSpec()
-    menu.body_text = I18nString(
-        '🗳 Выберите источник товаров из списка или введтите название вручную.',
-    )
+    menu.body_text = i('🗳 Выберите источник товаров из списка или введтите название вручную.')
 
     for source in goods_manager.values():
         menu.main_keyboard.append(
@@ -92,7 +90,7 @@ async def replace_sources_list_button_modification(
 
         btn = KeyboardBlockSpec.callback_button(
             block_id='bind_goods_source',
-            text=I18nString('🗳 Источник товаров'),
+            text=i('🗳 Источник товаров'),
             callback_data=OpenBindGoodsMenuCallback(rule=ctx.context.node_path[-1]).pack(),
         )
         state.menu.main_keyboard[index] = btn

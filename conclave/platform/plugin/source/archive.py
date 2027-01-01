@@ -13,7 +13,7 @@ from typing import IO, Final
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePosixPath
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 from conclave.platform.updates.releases import replace_with_retry
 
@@ -52,7 +52,7 @@ class ArchivePluginSource(PluginSource, ABC):
         else:
             self._unpack(self._archive, unpacker)
         logger.debug(
-            I18nString('platform-plugins-logs-unpacked', 'Unpacked files: %d, bytes: %d.'),
+            i('app-plugins-logs-unpacked', 'Unpacked files: %d, bytes: %d.'),
             unpacker.files,
             unpacker.size,
         )
@@ -73,14 +73,14 @@ class ZipPluginSource(ArchivePluginSource):
 
     def _unpack(self, file: IO[bytes], unpacker: _Unpacker) -> None:
         with zipfile.ZipFile(file) as archive:
-            for i in archive.infolist():
-                if i.is_dir():
+            for info in archive.infolist():
+                if info.is_dir():
                     continue
                 # Some programs do not save the file type.
-                if stat.S_IFMT(i.external_attr >> 16) not in (0, stat.S_IFREG):
-                    raise ValueError(f'{i.filename!r} is not a regular file.')
-                with archive.open(i) as src:
-                    unpacker.add(i.filename, src)
+                if stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
+                    raise ValueError(f'{info.filename!r} is not a regular file.')
+                with archive.open(info) as src:
+                    unpacker.add(info.filename, src)
 
 
 class TarGzPluginSource(ArchivePluginSource):
@@ -89,14 +89,14 @@ class TarGzPluginSource(ArchivePluginSource):
     def _unpack(self, file: IO[bytes], unpacker: _Unpacker) -> None:
         with _LimitedGzipFile(fileobj=file, mode='rb') as unzipped:
             with tarfile.open(fileobj=unzipped, mode='r|') as archive:
-                for i in archive:
-                    if i.isdir():
+                for info in archive:
+                    if info.isdir():
                         continue
-                    src = archive.extractfile(i) if i.isreg() else None
+                    src = archive.extractfile(info) if info.isreg() else None
                     if src is None:
-                        raise ValueError(f'{i.name!r} is not a regular file.')
+                        raise ValueError(f'{info.name!r} is not a regular file.')
                     with src:
-                        unpacker.add(i.name, src)
+                        unpacker.add(info.name, src)
 
             # gzip compares the checksum only at the end of the file.
             while unzipped.read(_CHUNK_SIZE):
@@ -179,6 +179,6 @@ def _remove_top_folder(files: Path) -> None:
     # The plugin can contain an item with the same name as the top folder.
     top = files / secrets.token_hex(16)
     replace_with_retry(items[0], top)
-    for i in list(top.iterdir()):
-        replace_with_retry(i, files / i.name)
+    for item in list(top.iterdir()):
+        replace_with_retry(item, files / item.name)
     top.rmdir()

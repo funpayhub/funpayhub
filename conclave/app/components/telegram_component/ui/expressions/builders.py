@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 
 from eventry.asyncio.config import FromContext
 
-from conclave.platform.i18n import I18nString, I18nMultiString
+from conclave.platform.i18n import I18nString, I18nMultiString, i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -53,79 +53,55 @@ SIGNATURE_EMOJI = '✏️'
 
 expressions_ui_registry = UIRegistry()
 
-MENU_TITLE = I18nString('telegram-ui-expressions-menu_title', 'Выражения')
-MENU_DESCRIPTION = I18nString(
+MENU_TITLE = i('telegram-ui-expressions-menu_title', 'Выражения')
+MENU_DESCRIPTION = i(
     'telegram-ui-expressions-desc',
     'Выражения позволяют автоматически подставлять нужные данные в тексты, которые '
     'отправляются пользователям, например в сообщения и ответы на заказы и отзывы',
 )
-SITUATIONS_HINT = I18nString(
+SITUATIONS_HINT = i(
     'telegram-ui-expressions-situations_hint',
     'Выберите, когда используется текст, чтобы увидеть доступные в нём выражения',
 )
-SITUATION_LABEL = I18nString('telegram-ui-expressions-situation_label', 'Когда')
-CATEGORY_LABEL = I18nString('telegram-ui-expressions-category_label', 'Категория')
-SITUATION_NOT_FOUND = I18nString(
-    'telegram-ui-expressions-situation_not_found',
-    'Этой ситуации больше нет',
-)
-CATEGORY_NOT_FOUND = I18nString(
-    'telegram-ui-expressions-category_not_found',
-    'Этой категории больше нет',
-)
-NO_EXPRESSIONS = I18nString('telegram-ui-expressions-no_expressions', 'Здесь нет выражений')
-EXPRESSION_NOT_FOUND = I18nString(
+SITUATION_LABEL = i('telegram-ui-expressions-situation_label', 'Когда')
+CATEGORY_LABEL = i('telegram-ui-expressions-category_label', 'Категория')
+SITUATION_NOT_FOUND = i('telegram-ui-expressions-situation_not_found', 'Этой ситуации больше нет')
+CATEGORY_NOT_FOUND = i('telegram-ui-expressions-category_not_found', 'Этой категории больше нет')
+NO_EXPRESSIONS = i('telegram-ui-expressions-no_expressions', 'Здесь нет выражений')
+EXPRESSION_NOT_FOUND = i(
     'telegram-ui-expressions-expression_not_found',
     'Здесь это выражение недоступно',
 )
-EXPRESSION_TITLE = I18nString('telegram-ui-expressions-expression_title', 'Выражение')
-SIGNATURE_LABEL = I18nString('telegram-ui-expressions-signature_label', 'Синтаксис')
-GUIDE_BUTTON = I18nString('telegram-ui-expressions-guide_btn', 'Как это работает?')
-COPY_BUTTON = I18nString('telegram-ui-expressions-copy_btn', 'Копировать')
-USAGE_EXAMPLES = I18nString('telegram-ui-expressions-usage_examples', 'Примеры')
-PARAMETERS = I18nString('telegram-ui-expressions-parameters', 'Параметры')
+EXPRESSION_TITLE = i('telegram-ui-expressions-expression_title', 'Выражение')
+SIGNATURE_LABEL = i('telegram-ui-expressions-signature_label', 'Синтаксис')
+GUIDE_BUTTON = i('telegram-ui-expressions-guide_btn', 'Как это работает?')
+COPY_BUTTON = i('telegram-ui-expressions-copy_btn', 'Копировать')
+USAGE_EXAMPLES = i('telegram-ui-expressions-usage_examples', 'Примеры')
+PARAMETERS = i('telegram-ui-expressions-parameters', 'Параметры')
 
 PARAMETER_KINDS = {
-    'normal': I18nString(
-        'telegram-ui-expressions-parameter_kind-normal',
-        'По порядку или по имени',
-    ),
-    'positional_only': I18nString(
+    'normal': i('telegram-ui-expressions-parameter_kind-normal', 'По порядку или по имени'),
+    'positional_only': i(
         'telegram-ui-expressions-parameter_kind-positional_only',
         'Только по порядку',
     ),
-    'keyword_only': I18nString(
-        'telegram-ui-expressions-parameter_kind-kw_only',
-        'Только по имени',
-    ),
-    'variadic': I18nString(
-        'telegram-ui-expressions-parameter_kind-variadic',
-        'По порядку, сколько угодно',
-    ),
+    'keyword_only': i('telegram-ui-expressions-parameter_kind-kw_only', 'Только по имени'),
+    'variadic': i('telegram-ui-expressions-parameter_kind-variadic', 'По порядку, сколько угодно'),
 }
-PARAMS_TABLE_PROPERTY = I18nString('telegram-ui-expressions-params_table-property', 'Свойство')
-PARAMS_TABLE_VALUE = I18nString('telegram-ui-expressions-params_table-value', 'Значение')
-PARAMS_TABLE_NAME = I18nString('telegram-ui-expressions-params_table-name', 'Имя')
-PARAMS_TABLE_IS_REQUIRED = I18nString(
-    'telegram-ui-expressions-params_table-is_required',
-    'Обязательный',
-)
-PARAMS_TABLE_REQUIRED = I18nString('telegram-ui-expressions-params_table-required', 'Да')
-PARAMS_TABLE_NOT_REQUIRED = I18nString('telegram-ui-expressions-params_table-not_required', 'Нет')
-PARAMS_TABLE_KIND = I18nString('telegram-ui-expressions-params_table-kind', 'Как передавать')
-PARAMS_TABLE_DEFAULT = I18nString('telegram-ui-expressions-params_table-default', 'По умолчанию')
-PARAMS_TABLE_POSSIBLE_VALUES = I18nString(
+PARAMS_TABLE_PROPERTY = i('telegram-ui-expressions-params_table-property', 'Свойство')
+PARAMS_TABLE_VALUE = i('telegram-ui-expressions-params_table-value', 'Значение')
+PARAMS_TABLE_NAME = i('telegram-ui-expressions-params_table-name', 'Имя')
+PARAMS_TABLE_IS_REQUIRED = i('telegram-ui-expressions-params_table-is_required', 'Обязательный')
+PARAMS_TABLE_REQUIRED = i('telegram-ui-expressions-params_table-required', 'Да')
+PARAMS_TABLE_NOT_REQUIRED = i('telegram-ui-expressions-params_table-not_required', 'Нет')
+PARAMS_TABLE_KIND = i('telegram-ui-expressions-params_table-kind', 'Как передавать')
+PARAMS_TABLE_DEFAULT = i('telegram-ui-expressions-params_table-default', 'По умолчанию')
+PARAMS_TABLE_POSSIBLE_VALUES = i(
     'telegram-ui-expressions-params_table-possible_values',
     'Возможные значения',
 )
-POSSIBLE_VALUES_TABLE_VALUE = I18nString(
-    'telegram-ui-expressions-possible_values_table-value',
-    'Значение',
-)
-POSSIBLE_VALUES_TABLE_DESC = I18nString(
-    'telegram-ui-expressions-possible_values_table-desc',
-    'Описание',
-)
+POSSIBLE_VALUES_TABLE_VALUE = i('telegram-ui-expressions-possible_values_table-value', 'Значение')
+POSSIBLE_VALUES_TABLE_DESC = i('telegram-ui-expressions-possible_values_table-desc', 'Описание')
 
 
 class ExpressionsListMenuContext(MenuContext):
@@ -218,11 +194,7 @@ def _fill_call_key(text: str, call_key: str) -> str:
     In translations it is available as ``{ $expression_call_key }``.
     """
     if isinstance(text, I18nString):
-        return I18nString(
-            text.key,
-            text.fallback,
-            {**text.kwargs, 'expression_call_key': call_key},
-        )
+        return i(text.key, text.fallback, {**text.kwargs, 'expression_call_key': call_key})
     return text.replace('{expression_call_key}', call_key)
 
 

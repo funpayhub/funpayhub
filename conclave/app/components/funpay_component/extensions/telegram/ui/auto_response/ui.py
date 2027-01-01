@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -70,7 +70,7 @@ class AddCommandButtonModification:
         state.menu.footer_keyboard.append(
             KeyboardBlockSpec.callback_button(
                 block_id='funpay_component:add_command',
-                text=I18nString('➕ Добавить команду'),
+                text=i('➕ Добавить команду'),
                 callback_data=AddCommandCallback(),
             ),
         )

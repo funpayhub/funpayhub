@@ -3,7 +3,7 @@ from __future__ import annotations
 from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.components.funpay_component.dispatching import ComponentRouter
 lazy from conclave.app.components.funpay_component import FunPayComponent
 lazy from conclave.app.components.funpay_component.offers_raiser import OffersRaiser
@@ -18,7 +18,7 @@ router = ComponentRouter(name='app:funpay_component:offers_raiser')
     as_task=True,
 )
 async def start_auto_raise(funpay_component: FunPayComponent, offers_raiser: OffersRaiser) -> None:
-    logger.info(I18nString('Starting auto raise for all profile offers.'))
+    logger.info(i('Starting auto raise for all profile offers.'))
     await offers_raiser.start(await funpay_component.profile(update=True))
 
 

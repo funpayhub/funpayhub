@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from packaging.version import Version
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.exceptions import HubPlatformError
 
 
@@ -32,10 +32,10 @@ class VersionNotFoundError(VersionManagerError):
         super().__init__(
             msg
             if msg is not None
-            else I18nString(
-                key='hubplatform-version-not_found_error',
-                fallback=f'Version {self.version} not found.',
-                kwargs={'version': str(self.version)},
+            else i(
+                'app-version-not_found_error',
+                f'Version {self.version} not found.',
+                {'version': str(self.version)},
             ),
         )
 
@@ -46,10 +46,10 @@ class VersionDownloadError(VersionManagerError):
         super().__init__(
             msg
             if msg is not None
-            else I18nString(
-                key='hubplatform-version-download_error',
-                fallback=f'An unexpected error occurred while downloading version {self.version}.',
-                kwargs={'version': str(self.version)},
+            else i(
+                'app-version-download_error',
+                f'An unexpected error occurred while downloading version {self.version}.',
+                {'version': str(self.version)},
             ),
         )
 
@@ -60,10 +60,10 @@ class VersionDownloadInProgressError(VersionManagerError):
         super().__init__(
             msg
             if msg is not None
-            else I18nString(
-                key='hubplatform-version-download_in_progress_error',
-                fallback='File {path} is already being downloaded.',
-                kwargs={'path': str(self.path)},
+            else i(
+                'app-version-download_in_progress_error',
+                'File {path} is already being downloaded.',
+                {'path': str(self.path)},
             ),
         )
 
@@ -74,10 +74,10 @@ class VersionInstallError(VersionManagerError):
         super().__init__(
             msg
             if msg is not None
-            else I18nString(
-                key='hubplatform-version-install_error',
-                fallback=f'An unexpected error occurred while installing version {self.version}.',
-                kwargs={'version': str(self.version)},
+            else i(
+                'app-version-install_error',
+                f'An unexpected error occurred while installing version {self.version}.',
+                {'version': str(self.version)},
             ),
         )
 
@@ -98,12 +98,12 @@ class LauncherOutdatedError(VersionInstallError):
             version,
             msg
             if msg is not None
-            else I18nString(
-                key='hubplatform-version-launcher_outdated_error',
-                fallback=f'Version {version} requires a newer launcher '
+            else i(
+                'app-version-launcher_outdated_error',
+                f'Version {version} requires a newer launcher '
                 f'(protocol {required_protocol}, installed {launcher_protocol}). '
                 f'Update the launcher manually.',
-                kwargs={
+                {
                     'version': str(version),
                     'required_protocol': required_protocol,
                     'launcher_protocol': launcher_protocol,

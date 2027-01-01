@@ -12,7 +12,7 @@ import aiohttp
 from packaging.version import Version
 
 from conclave.platform.core import convert_exceptions
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.updates import exceptions as exc
 
 from .base import VersionsManager
@@ -83,10 +83,10 @@ class GitHubVersionsManager(VersionsManager):
         versions = await self.get_versions()
         if not versions:
             raise exc.VersionManagerError(
-                I18nString(
-                    key='hubplatform-version-github-no_versions_error',
-                    fallback=f'GitHub repo {self._repo_url} does not have any versions yet.',
-                    kwargs={'repo_url': self._repo_url},
+                i(
+                    'app-version-github-no_versions_error',
+                    f'GitHub repo {self._repo_url} does not have any versions yet.',
+                    {'repo_url': self._repo_url},
                 ),
             )
         return self._cache[versions[0]]
@@ -111,10 +111,10 @@ class GitHubVersionsManager(VersionsManager):
             if error.status == 404:
                 raise exc.VersionNotFoundError(
                     version=version,
-                    msg=I18nString(
-                        key='hubplatform-version-github-version_not_found_error',
-                        fallback=f'GitHub repo {self._repo_url} does not have version {version}.',
-                        kwargs={'repo_url': self._repo_url, 'version': str(version)},
+                    msg=i(
+                        'app-version-github-version_not_found_error',
+                        f'GitHub repo {self._repo_url} does not have version {version}.',
+                        {'repo_url': self._repo_url, 'version': str(version)},
                     ),
                 ) from error
             raise
@@ -123,10 +123,10 @@ class GitHubVersionsManager(VersionsManager):
         if version_info is None or version_info.version != version:
             raise exc.VersionNotFoundError(
                 version=version,
-                msg=I18nString(
-                    key='hubplatform-version-github-version_not_found_error',
-                    fallback=f'GitHub repo {self._repo_url} does not have version {version}.',
-                    kwargs={'repo_url': self._repo_url, 'version': str(version)},
+                msg=i(
+                    'app-version-github-version_not_found_error',
+                    f'GitHub repo {self._repo_url} does not have version {version}.',
+                    {'repo_url': self._repo_url, 'version': str(version)},
                 ),
             )
 

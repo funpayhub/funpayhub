@@ -9,7 +9,7 @@ from pyconfigtree import Properties
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager
 from conclave.app.components.telegram_component.ui.properties import (
@@ -69,7 +69,7 @@ async def add_offer_override_from_button(
         by_name = properties.get_typed_node(cbd.node_path, OffersByName)
         node = by_name.get_by_name(cbd.offer_name) or await by_name.add_by_name(cbd.offer_name)
     else:
-        await query.answer(I18nString('❌ Лот не указан.'), show_alert=True)
+        await query.answer(i('❌ Лот не указан.'), show_alert=True)
         return
 
     await _open_offer_settings(query, node, state, telegram_ui_manager, cbd.session_id)

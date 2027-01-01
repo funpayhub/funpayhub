@@ -3,7 +3,7 @@ from __future__ import annotations
 from pyconfigtree import BoolParameter
 
 from conclave.loggers import funpay_component as logger
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.app.dispatching import Router
 lazy from conclave.app.components.funpay_component import FunPayComponent
 lazy from conclave.app.components.funpay_component.component import FunPayBotState
@@ -27,6 +27,6 @@ async def on_auto_raise_toggled(
         return
 
     if funpay_component.bot_state is not FunPayBotState.RUNNING:
-        logger.info(I18nString('Auto raise has been enabled, it will start with the bot.'))
+        logger.info(i('Auto raise has been enabled, it will start with the bot.'))
         return
     await offers_raiser.start(await funpay_component.profile(update=True))

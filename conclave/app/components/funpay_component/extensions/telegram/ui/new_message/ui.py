@@ -7,7 +7,7 @@ from pydantic import Field
 from funpaybotengine.types import Message
 from funpaybotengine.types.enums import BadgeType
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -92,7 +92,7 @@ async def build_new_funpay_message_menu(
         texts.append(f'<blockquote>{user_info}: {text}</blockquote>')
 
     menu.body_text = ''.join(texts)
-    menu.footer_text = I18nString(
+    menu.footer_text = i(
         f'<i>Чат: <a href="https://funpay.com/chat/?node={ctx.context.funpay_chat_name}">'
         f'{ctx.context.username} ({ctx.context.funpay_chat_name})'
         f'</a></i>',

@@ -13,7 +13,7 @@ from pydantic import TypeAdapter
 from packaging.utils import InvalidSdistFilename, canonicalize_name, parse_sdist_filename
 from packaging.version import Version
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
 
 from .base import PluginRelease, PluginsRepository
@@ -74,10 +74,7 @@ class PypiPluginsRepository(PluginsRepository):
             raise PluginsRepositoryError(self.name, f'There is no index at {self._url}.')
         packages: list[str] = sorted({canonicalize_name(_get_last_part(i)) for i in links})
         logger.debug(
-            I18nString(
-                'platform-plugins-logs-repository_packages',
-                'Repository %s: packages found: %d.',
-            ),
+            i('app-plugins-logs-repository_packages', 'Repository %s: packages found: %d.'),
             self.name,
             len(packages),
         )
@@ -131,10 +128,7 @@ class PypiPluginsRepository(PluginsRepository):
             sha256 = digest.removeprefix(_HASH_PREFIX)
             releases.setdefault(version, PluginRelease(package, version, url, sha256))
         logger.debug(
-            I18nString(
-                'platform-plugins-logs-repository_versions',
-                'Repository %s: versions of %s found: %d.',
-            ),
+            i('app-plugins-logs-repository_versions', 'Repository %s: versions of %s found: %d.'),
             self.name,
             package,
             len(releases),
@@ -179,8 +173,8 @@ class PypiPluginsRepository(PluginsRepository):
                 ) as response,
             ):
                 logger.debug(
-                    I18nString(
-                        'platform-plugins-logs-repository_response',
+                    i(
+                        'app-plugins-logs-repository_response',
                         'Repository %s: %s request, status %d.',
                     ),
                     self.name,
