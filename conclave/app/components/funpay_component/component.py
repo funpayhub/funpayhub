@@ -18,6 +18,7 @@ from funpaybotengine.types.pages import ProfilePage
 from funpaybotengine.runner.config import Backoff, always_retry_hook
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.app import App
 from conclave.platform.i18n import i, _locale_sources
 from conclave.platform.app.context import AppContext

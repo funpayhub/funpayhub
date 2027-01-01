@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from aiogram.types import CallbackQuery as Query
 
 from conclave.loggers import telegram_component as logger
+
 from conclave.platform.app.app import AppState
 from conclave.platform.runtime import ExitCodes
 from conclave.platform.telegram import Router

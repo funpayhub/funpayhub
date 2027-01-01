@@ -3,7 +3,9 @@ from __future__ import annotations
 from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.i18n import i
+
 from conclave.app.components.funpay_component.dispatching import ComponentRouter
 lazy from conclave.app.components.funpay_component import FunPayComponent
 lazy from conclave.app.components.funpay_component.offers_raiser import OffersRaiser

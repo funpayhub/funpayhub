@@ -28,6 +28,7 @@ from funpaybotengine.exceptions import RateLimitExceededError
 from funpaybotengine.client.session import Response
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.i18n import i
 
 

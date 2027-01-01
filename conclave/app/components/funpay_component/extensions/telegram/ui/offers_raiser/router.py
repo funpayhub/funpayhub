@@ -9,6 +9,7 @@ from aiogram.types import (
 from aiogram.filters import Command
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
 

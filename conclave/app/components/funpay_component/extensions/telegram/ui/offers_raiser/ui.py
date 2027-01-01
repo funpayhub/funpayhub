@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from pydantic import BaseModel
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.telegram.ui import (
     Button,
     MenuSpec,
@@ -18,6 +19,7 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+
 from conclave.app.components.funpay_component.offers_raiser import (
     RaisingCategory,
     get_raisable_categories,

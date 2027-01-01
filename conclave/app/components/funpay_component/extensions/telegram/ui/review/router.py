@@ -5,6 +5,7 @@ from aiogram.fsm.context import FSMContext
 
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
+
 lazy from conclave.app.components import FunPayComponent
 
 from .ui import RefundMenuContext
@@ -109,7 +110,7 @@ async def reply_in_review(
 
 
 @router.message(EnteringReviewChatReplyState.filter())
-async def reply_in_review(
+async def reply_in_chat(
     m: Message,
     state: FSMContext,
     telegram_ui_manager: UIManager,

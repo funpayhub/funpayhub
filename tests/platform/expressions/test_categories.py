@@ -399,9 +399,9 @@ class TestCategoryTreesMerging:
         tree_2 = _categories_tree()
 
         a_last = tree_1.children['a'].children['a'].children['a'].children['a']
-        initial_descendants = list(i.id for i in tree_1.descendants)
+        initial_descendants = [i.id for i in tree_1.descendants]
 
         a_last.merge_from(tree_2)
-        result_descendants = list(i.id for i in a_last.descendants)
+        result_descendants = [i.id for i in a_last.descendants]
 
         assert initial_descendants == result_descendants

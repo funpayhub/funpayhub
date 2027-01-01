@@ -328,7 +328,7 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot open menu: '
-                'Bot instance was neither found in the environment object nor explicitly provided.',
+                'Bot instance was neither found in the environment obj nor explicitly provided.',
             )
 
         environment = self.environment_from_obj(environment)
@@ -356,7 +356,7 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot clone session: '
-                'Bot instance was neither found in the environment object nor explicitly provided.',
+                'Bot instance was neither found in the environment obj nor explicitly provided.',
             )
 
         environment = self.environment_from_obj(environment)
@@ -394,7 +394,7 @@ class UIManager:
         if bot is None:
             raise ValueError(
                 'Cannot replace menu: '
-                'Bot instance was neither found in the environment object nor explicitly provided.',
+                'Bot instance was neither found in the environment obj nor explicitly provided.',
             )
 
         async with self.session_storage.transaction(

@@ -15,6 +15,7 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+
 from conclave.app.components.telegram_component.properties import TelegramProperties
 
 from .menu_ids import NotificationsUIMenuIDs

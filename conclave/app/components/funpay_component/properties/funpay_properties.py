@@ -23,7 +23,9 @@ class FunPayProperties(Properties):
         super().__init__(
             node_id='funpay',
             name=i('app-funpay_component-properties-name', 'FunPay компонент'),
-            description=i('app-funpay_component-properties-description', 'Настройки FunPay компонента.'),
+            description=i(
+                'app-funpay_component-properties-description', 'Настройки FunPay компонента.'
+            ),
             source=TOMLSource('config/funpay/main.toml'),
             metadata={'emoji': '🔷'},
         )
@@ -39,7 +41,9 @@ class FunPayProperties(Properties):
             BoolParameter(
                 node_id='auto_raise',
                 name=i('Автоподнятие лотов'),
-                description=i('Автоматически поднимать лоты профиля, как только это становится возможным.'),
+                description=i(
+                    'Автоматически поднимать лоты профиля, как только это становится возможным.'
+                ),
                 default_value=False,
                 metadata={'emoji': '🔺'},
             ),

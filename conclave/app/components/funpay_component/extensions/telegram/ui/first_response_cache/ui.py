@@ -14,6 +14,7 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
 )
 from conclave.platform.telegram.callback_data.hash import HashService
+
 from conclave.app.components.telegram_component.ui.general import OpenMenuCallback
 from conclave.app.components.telegram_component.ui.properties import ManualValueInputCallback
 from conclave.app.components.telegram_component.ui.general.widgets import (

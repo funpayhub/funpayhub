@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from functools import partial
 
 from conclave.platform.telegram.commands import Command
+
 from conclave.app.components.telegram_component import (
     TelegramComponent,
     TelegramComponentExtension,

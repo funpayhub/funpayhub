@@ -15,6 +15,7 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
+
 from conclave.app.components.telegram_component.ui.general.widgets import (
     cancel_button,
     confirmable_button,

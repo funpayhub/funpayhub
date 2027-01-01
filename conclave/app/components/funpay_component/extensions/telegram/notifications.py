@@ -20,6 +20,7 @@ from funpaybotengine.dispatching import ReviewEvent
 from funpaybotengine.dispatching.events import NewSale, NewMessage, ChatChanged
 
 from conclave.platform.expressions.manager import EvaluationResult
+
 from conclave.app.components.telegram_component import TelegramProperties
 
 from ...futures import HandlersFuturesKeys as Keys

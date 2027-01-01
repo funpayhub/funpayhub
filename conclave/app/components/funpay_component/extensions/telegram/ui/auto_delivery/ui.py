@@ -10,6 +10,7 @@ from conclave.platform.telegram.ui import (
     MenuBuildingState,
 )
 from conclave.platform.goods_source import GoodsSourcesManager
+
 from conclave.app.components.funpay_component.properties import FunPayProperties
 from conclave.app.components.telegram_component.ui.properties import (
     NodeMenuContext,

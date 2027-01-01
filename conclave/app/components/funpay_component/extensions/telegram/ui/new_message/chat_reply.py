@@ -9,6 +9,7 @@ __all__ = ['router']
 from aiogram.types import Message, ReactionTypeEmoji
 
 from conclave.platform.telegram import Router
+
 lazy from conclave.app.components import FunPayComponent
 
 from .metas import FunPayChatMeta

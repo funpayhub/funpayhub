@@ -4,8 +4,10 @@ from funpaybotengine import Router
 from funpaybotengine.dispatching.events import SaleStatusChanged
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.i18n import i
 from conclave.platform.expressions.manager import ExpressionsManager
+
 lazy from conclave.app.components import FunPayComponent
 lazy from conclave.app.components.funpay_component import FunPayProperties
 

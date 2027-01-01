@@ -12,6 +12,7 @@ from conclave.platform.i18n import i
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager
 from conclave.platform.goods_source import FileGoodsSource, GoodsSourcesManager
+
 from conclave.app.components.funpay_component.properties import FunPayProperties
 from conclave.app.components.telegram_component.ui.properties import NodeMenuContext
 

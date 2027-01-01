@@ -10,6 +10,7 @@ from pyconfigtree import Properties, BoolParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
 from conclave.platform.i18n import i
+
 from conclave.app.properties import DynamicNode, DynamicNodesMixin
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 

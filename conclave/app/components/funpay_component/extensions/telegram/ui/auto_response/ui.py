@@ -12,6 +12,7 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
+
 from conclave.app.components.telegram_component.ui.properties import (
     NodeMenuContext,
     PropertiesMenuIDs,

@@ -6,6 +6,7 @@ __all__ = [
 ]
 
 from conclave.platform.i18n import i
+
 from conclave.app.components.telegram_component.properties.telegram_notifications import (
     NotificationsChannel,
     NotificationsCategory,

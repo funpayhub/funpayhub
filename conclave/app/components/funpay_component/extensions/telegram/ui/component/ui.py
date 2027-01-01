@@ -10,6 +10,7 @@ from aiohttp_socks import ProxyConnector
 from funpaybotengine.client.session.aiohttp_session import AioHttpSession
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.telegram.ui import (
     MenuSpec,
     UIRegistry,
@@ -19,6 +20,7 @@ from conclave.platform.telegram.ui import (
     KeyboardBlockSpec,
     MenuBuildingState,
 )
+
 from conclave.app.components.telegram_component.ui.general import OpenMenuCallback
 from conclave.app.components.telegram_component.ui.components import (
     ComponentsUIMenuIDs,

@@ -21,6 +21,7 @@ from funpaybotengine.types.enums import SubcategoryType
 from funpaybotengine.types.pages import ProfilePage
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.i18n import i
 
 from .dispatching import OffersRaisedEvent

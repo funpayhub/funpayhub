@@ -4,6 +4,7 @@ from pyconfigtree import Properties, IntParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
 from conclave.platform.i18n import i
+
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides

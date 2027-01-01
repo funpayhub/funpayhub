@@ -3,8 +3,10 @@ from __future__ import annotations
 from pyconfigtree import BoolParameter
 
 from conclave.loggers import funpay_component as logger
+
 from conclave.platform.i18n import i
 from conclave.platform.app.dispatching import Router
+
 lazy from conclave.app.components.funpay_component import FunPayComponent
 lazy from conclave.app.components.funpay_component.component import FunPayBotState
 lazy from conclave.app.components.funpay_component.offers_raiser import OffersRaiser

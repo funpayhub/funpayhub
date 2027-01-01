@@ -13,6 +13,7 @@ from funpaybotengine.dispatching import (
 )
 
 from conclave.platform.expressions.manager import ExpressionsManager
+
 lazy from conclave.app.components.funpay_component.futures.keys import AutoDelivery
 
 from .traits import FunPayGoodsTrait, FunPayOrderTrait, FunPayReviewTrait, FunPayMessageTrait

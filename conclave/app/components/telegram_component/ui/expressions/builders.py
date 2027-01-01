@@ -26,11 +26,12 @@ from conclave.platform.telegram.ui import (
     MenuBuildingSpec,
     KeyboardBlockSpec,
 )
-from conclave.app.properties.meta_keys import ParameterNodeMetaKeys
 from conclave.platform.expressions.docs import ArgDocs, UsageExample
 from conclave.platform.expressions.manager import ExpressionEnvelope, ExpressionsManager
 from conclave.platform.expressions.manager.category import ExpressionsCategoryNode
 from conclave.platform.expressions.manager.situation import SituationNode
+
+from conclave.app.properties.meta_keys import ParameterNodeMetaKeys
 
 from .guide import GUIDE_TEXT
 from .menu_ids import ExpressionsMenuIDs

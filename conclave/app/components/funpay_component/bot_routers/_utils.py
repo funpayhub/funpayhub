@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from funpaybotengine.types import Message
 
 from conclave.platform.expressions.manager import EvaluationResult
+
 lazy from conclave.app.components.funpay_component import FunPayComponent
 
 from ..expressions.fragments import FunPayImageFragment

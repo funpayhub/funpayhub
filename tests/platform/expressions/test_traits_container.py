@@ -66,8 +66,8 @@ class TestTraitsContainer:
         assert container.get_all_candidates(trait_type_a) == (trait_a, trait_b, trait_c)
         assert container.get_all_candidates(trait_type_d) == (trait_d,)
         assert container.get_all_candidates(Trait) == (trait_a, trait_b, trait_c, trait_d)
-        assert container.get_all_candidates(trait_type_e) == tuple()
-        assert container.get_all_candidates(int) == tuple()  # type: ignore[arg-type]
+        assert container.get_all_candidates(trait_type_e) == ()
+        assert container.get_all_candidates(int) == ()  # type: ignore[arg-type]
 
     def test_contains_method(self) -> None:
         trait_type_a = type('A', (Trait,), {})

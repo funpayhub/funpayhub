@@ -7,6 +7,7 @@ from aiogram.types import CallbackQuery as Query
 from packaging.version import Version
 
 from conclave.loggers import telegram_component as logger
+
 from conclave.platform.runtime import ExitCodes
 from conclave.platform.telegram import Router
 from conclave.platform.updates.exceptions import VersionManagerError

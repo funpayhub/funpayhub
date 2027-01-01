@@ -16,8 +16,9 @@ from funpaybotengine.types.new_api import (
     OrderInfoCounterparty,
 )
 
-from conclave.app.components import FunPayComponent
 from conclave.platform.expressions.manager import ExpressionsManager
+
+from conclave.app.components import FunPayComponent
 from conclave.app.components.funpay_component import FunPayProperties
 from conclave.app.components.funpay_component.bot_routers.on_order_confirmation import (
     send_thank_you,

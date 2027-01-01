@@ -9,10 +9,12 @@ from funpaybotengine import Router
 from funpaybotengine.dispatching.events import NewSale
 
 from conclave.loggers import funpay_component as logger
-from conclave.app.futures import resolve_futures
+
 from conclave.platform.i18n import i
 from conclave.platform.goods_source import GoodsSourcesManager
 from conclave.platform.expressions.manager import ExpressionsManager
+
+from conclave.app.futures import resolve_futures
 
 from ._utils import send_response
 from ..futures import HandlersFuturesKeys as Keys

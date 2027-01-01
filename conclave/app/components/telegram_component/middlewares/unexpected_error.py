@@ -47,5 +47,7 @@ class UnexpectedErrorMiddleware(BaseMiddleware):
                     show_alert=True,
                 )
             logger.error(
-                'An error occurred while executing callback %s.', event.data, exc_info=True
+                'An error occurred while executing callback %s.',
+                event.data,
+                exc_info=True,
             )

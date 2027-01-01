@@ -7,6 +7,7 @@ from aiogram.fsm.context import FSMContext
 
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
+
 from conclave.app.components.telegram_component.ui.properties import (
     NodeMenuContext,
     PropertiesMenuIDs,

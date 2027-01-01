@@ -14,6 +14,7 @@ from aiogram.fsm.context import FSMContext
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager, MenuContext
 from conclave.platform.telegram.ui.session import MenuFrame
+
 from conclave.app.components.telegram_component.ui.utils import abort_input, finish_input
 
 from . import (
