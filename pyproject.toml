@@ -115,8 +115,8 @@ select = [
 
 
 [tool.ruff.lint.isort.sections]
-fphlib = ["funpayhub.lib.*"]
-fphapp = ["funpayhub.app.*"]
+platform = ["conclave.platform.*"]
+app = ["conclave.app.*"]
 
 [tool.hubplatform.release]
 # Read by the launcher and the release installer (see hubplatform.updates.releases).
@@ -129,7 +129,7 @@ package = false
 
 
 [tool.ruff.lint.isort]
-section-order = ["future", "standard-library", "third-party", "first-party", "fphlib", "fphapp", "local-folder"]
+section-order = ["future", "standard-library", "third-party", "first-party", "platform", "app", "local-folder"]
 required-imports = ["from __future__ import annotations"]
 force-to-top = ["typing", "dataclasses"]
 length-sort = true
