@@ -10,7 +10,7 @@ from pyconfigtree import Properties, ListParameter
 from pyconfigtree.base import T
 from pyconfigtree.source.toml import TOMLSource
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 
 
 def _get_notifications_root(
@@ -61,8 +61,8 @@ class NotificationsChannel(ListParameter[str]):
     @property
     def chats(self) -> list[tuple[int, int | None]]:
         result = []
-        for i in self._value:
-            chat_id, thread_id = i.split('.')
+        for chat in self._value:
+            chat_id, thread_id = chat.split('.')
             result.append((int(chat_id), int(thread_id) if thread_id.isnumeric() else None))
         return result
 
@@ -130,24 +130,24 @@ class NotificationsCategory(Properties):
         return _get_notifications_path(self)
 
     def channels(self, recursive: bool = False) -> Generator[NotificationsChannel, None, None]:
-        for i in self.persistent_subnodes.values():
-            if isinstance(i, NotificationsChannel):
-                yield i
-            elif isinstance(i, NotificationsCategory):
+        for node in self.persistent_subnodes.values():
+            if isinstance(node, NotificationsChannel):
+                yield node
+            elif isinstance(node, NotificationsCategory):
                 if not recursive:
                     continue
-                yield from i.channels(recursive=True)
+                yield from node.channels(recursive=True)
 
     def subcategories(
         self,
         recursive: bool = False,
     ) -> Generator[NotificationsCategory, None, None]:
-        for i in self.persistent_subnodes.values():
-            if isinstance(i, NotificationsCategory):
-                yield i
+        for node in self.persistent_subnodes.values():
+            if isinstance(node, NotificationsCategory):
+                yield node
                 if not recursive:
                     continue
-                yield from i.subcategories(recursive=True)
+                yield from node.subcategories(recursive=True)
 
     def get_channel(
         self,
@@ -182,23 +182,17 @@ class SystemNotificationsCategory(NotificationsCategory):
     def __init__(self) -> None:
         super().__init__(
             node_id='system',
-            name=I18nString(
-                key='funpayhub.properties.telegram.notifications.system.name',
-                fallback='Системные',
-            ),
-            description=I18nString(''),
+            name=i('app-properties-telegram_component-notifications-system-name', 'Системные'),
+            description=i(''),
         )
 
         self.system = self.attach_node(
             NotificationsChannel(
                 channel_id='system',
-                name=I18nString(
-                    key='funpayhub.properties.telegram.notifications.system.name',
-                    fallback='Системные',
-                ),
-                description=I18nString(
-                    key='funpayhub.properties.telegram.notifications.system.description',
-                    fallback='Список чатов, подписанных на уведомления о запуске / остановке '
+                name=i('app-properties-telegram_component-notifications-system-name', 'Системные'),
+                description=i(
+                    'app-properties-telegram_component-notifications-system-description',
+                    'Список чатов, подписанных на уведомления о запуске / остановке '
                     'FunPayHub и прочих системных событиях (формат: "chat_id.thread_it").',
                 ),
             ),
@@ -207,13 +201,10 @@ class SystemNotificationsCategory(NotificationsCategory):
         self.error = self.attach_node(
             NotificationsChannel(
                 channel_id='error',
-                name=I18nString(
-                    key='funpayhub.properties.telegram.notifications.errors.name',
-                    fallback='Ошибки',
-                ),
-                description=I18nString(
-                    key='funpayhub.properties.telegram.notifications.errors.description',
-                    fallback='Список чатов, подписанных на уведомления об ошибках в работе FunPayHub '
+                name=i('app-properties-telegram_component-notifications-errors-name', 'Ошибки'),
+                description=i(
+                    'app-properties-telegram_component-notifications-errors-description',
+                    'Список чатов, подписанных на уведомления об ошибках в работе FunPayHub '
                     '(формат: "chat_id.thread_it").',
                 ),
             ),
@@ -226,11 +217,8 @@ class TelegramNotificationsProperties(NotificationsCategory):
     def __init__(self) -> None:
         super().__init__(
             node_id='telegram_notifications',
-            name=I18nString(
-                key='app.properties.telegram.notifications.name',
-                fallback='Telegram уведомления',
-            ),
-            description=I18nString(''),
+            name=i('app-properties-telegram_component-notifications-name', 'Telegram уведомления'),
+            description=i(''),
             source=TOMLSource('config/telegram_notifications.toml'),
             metadata={'emoji': '🔔'},
         )

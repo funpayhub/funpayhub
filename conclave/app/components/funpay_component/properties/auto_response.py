@@ -9,7 +9,7 @@ __all__ = [
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.properties import DynamicNode, DynamicNodesMixin
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
@@ -21,10 +21,10 @@ class CommandNode(DynamicNode, Properties):
         super().__init__(
             node_id=command,
             name=command,
-            description=I18nString(
-                key='funpayhub.properties.funpay_component.auto_response.name',
-                fallback=f'Настройки реакции на команду {command}.',
-                kwargs={'command': command},
+            description=i(
+                'app-properties-funpay_component-auto_response-name',
+                f'Настройки реакции на команду {command}.',
+                {'command': command},
             ),
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
@@ -37,8 +37,8 @@ class CommandNode(DynamicNode, Properties):
         self.reply = self.attach_node(
             BoolParameter(
                 node_id='reply',
-                name=I18nString('Включить'),
-                description=I18nString(
+                name=i('Включить'),
+                description=i(
                     'Вкл.: бот отвечает на команду (если указан текст ответа).\n'
                     'Выкл.: бот не отвечает на команду.',
                 ),
@@ -49,8 +49,8 @@ class CommandNode(DynamicNode, Properties):
         self.response_text = self.attach_node(
             StringParameter(
                 node_id='response_text',
-                name=I18nString('Текст ответа'),
-                description=I18nString('Текст ответа на команду.'),
+                name=i('Текст ответа'),
+                description=i('Текст ответа на команду.'),
                 default_value='',
             ),
         )
@@ -58,8 +58,8 @@ class CommandNode(DynamicNode, Properties):
         self.case_sensitive = self.attach_node(
             BoolParameter(
                 node_id='case_sensitive',
-                name=I18nString('Учитывать регистр'),
-                description=I18nString(
+                name=i('Учитывать регистр'),
+                description=i(
                     'Вкл.: различает заглавные и строчные.\nВыкл.: регистр игнорируется.',
                 ),
                 default_value=False,
@@ -69,8 +69,8 @@ class CommandNode(DynamicNode, Properties):
         self.ignore_expression_errors = self.attach_node(
             BoolParameter(
                 node_id='ignore_expression_errors',
-                name=I18nString('Игнорировать ошибки выражений'),
-                description=I18nString(
+                name=i('Игнорировать ошибки выражений'),
+                description=i(
                     'Вкл.: если произошла ошибка в каком-либо форматтере, '
                     'бот подставляет вместо него пустоту.\n'
                     'Выкл.: бот не отправляет сообщение, если произошла ошибка хотя бы в '
@@ -83,8 +83,8 @@ class CommandNode(DynamicNode, Properties):
         self.react_on_me = self.attach_node(
             BoolParameter(
                 node_id='react_on_me',
-                name=I18nString('Реагировать, если отправитель - я'),
-                description=I18nString(
+                name=i('Реагировать, если отправитель - я'),
+                description=i(
                     'Вкл.: бот обрабатывает команду, если ее отправили вы.\n'
                     'Выкл.: бот не обрабатывает команду, если ее отправили вы.',
                 ),
@@ -95,8 +95,8 @@ class CommandNode(DynamicNode, Properties):
         self.react_on_others = self.attach_node(
             BoolParameter(
                 node_id='react_on_others',
-                name=I18nString('Реагировать, если отправитель - не я'),
-                description=I18nString(
+                name=i('Реагировать, если отправитель - не я'),
+                description=i(
                     'Вкл.: бот обрабатывает команду, если ее отправили не вы.\n'
                     'Выкл.: бот не обрабатывает команду, если ее отправили не вы.',
                 ),
@@ -111,8 +111,8 @@ class AutoResponseProperties(DynamicNodesMixin, Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='auto_response',
-            name=I18nString('Команды'),
-            description=I18nString('nodesc'),
+            name=i('Команды'),
+            description=i('nodesc'),
             source=TOMLSource('config/funpay/auto_response.toml'),
             metadata={'emoji': '💬'},
         )

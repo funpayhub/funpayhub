@@ -3,7 +3,7 @@ from __future__ import annotations
 from pyconfigtree import Properties, IntParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
@@ -14,7 +14,7 @@ class FirstResponseToOfferNode(Properties):
         super().__init__(
             node_id=node_id,
             name=name,
-            description=I18nString(
+            description=i(
                 'Настройки приветствия для этого лота. '
                 'Заменяют общие настройки из раздела «Приветствие».',
             ),
@@ -29,10 +29,8 @@ class FirstResponseToOfferNode(Properties):
         self.text = self.attach_node(
             StringParameter(
                 node_id='text',
-                name=I18nString('Текст приветствия'),
-                description=I18nString(
-                    'Текст, который будет отправлен пользователю при первом сообщении.',
-                ),
+                name=i('Текст приветствия'),
+                description=i('Текст, который будет отправлен пользователю при первом сообщении.'),
                 default_value='',
                 metadata={'emoji': '✉️'},
             ),
@@ -53,8 +51,8 @@ class FirstResponseOfferOverrides(
     def __init__(self) -> None:
         super().__init__(
             node_id='offer_overrides',
-            name=I18nString('Для отдельных лотов'),
-            description=I18nString(
+            name=i('Для отдельных лотов'),
+            description=i(
                 'Настройки приветствия для отдельных лотов. '
                 'Заменяют общие настройки из раздела «Приветствие».',
             ),
@@ -66,8 +64,8 @@ class FirstResponseProperties(Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='first_response',
-            name=I18nString('Приветствие'),
-            description=I18nString('Настройка ответа на первое сообщение.'),
+            name=i('Приветствие'),
+            description=i('Настройка ответа на первое сообщение.'),
             source=TOMLSource('config/funpay/first_response.toml'),
             metadata={
                 'emoji': '✉️',
@@ -80,10 +78,8 @@ class FirstResponseProperties(Properties):
         self.text = self.attach_node(
             StringParameter(
                 node_id='text',
-                name=I18nString('Текст приветствия'),
-                description=I18nString(
-                    'Текст, который будет отправлен пользователю при первом сообщении.',
-                ),
+                name=i('Текст приветствия'),
+                description=i('Текст, который будет отправлен пользователю при первом сообщении.'),
                 default_value='',
                 metadata={'emoji': '✉️'},
             ),
@@ -92,8 +88,8 @@ class FirstResponseProperties(Properties):
         self.timeout = self.attach_node(
             IntParameter(
                 node_id='timeout',
-                name=I18nString('Время сброса'),
-                description=I18nString(
+                name=i('Время сброса'),
+                description=i(
                     'Время в секундах, после которого сообщение от пользователя снова будет '
                     'считаться новым.',
                 ),

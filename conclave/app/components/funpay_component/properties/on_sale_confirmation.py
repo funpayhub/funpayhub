@@ -13,7 +13,7 @@ from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
@@ -42,10 +42,8 @@ class SaleConfirmationNode(Properties):
         self.reply_in_chat = self.attach_node(
             BoolParameter(
                 node_id='reply_in_chat',
-                name=I18nString('Отвечать в чате'),
-                description=I18nString(
-                    'Отправлять ли ответное сообщение в чат при подтверждении заказа.',
-                ),
+                name=i('Отвечать в чате'),
+                description=i('Отправлять ли ответное сообщение в чат при подтверждении заказа.'),
                 default_value=True,
             ),
         )
@@ -53,10 +51,8 @@ class SaleConfirmationNode(Properties):
         self.response_text = self.attach_node(
             StringParameter(
                 node_id='response_text',
-                name=I18nString('Текст ответного сообщения'),
-                description=I18nString(
-                    'Текст, который будет отправлен в чат при подтверждении заказа.',
-                ),
+                name=i('Текст ответного сообщения'),
+                description=i('Текст, который будет отправлен в чат при подтверждении заказа.'),
                 default_value='',
                 metadata={'emoji': '📝'},
             ),
@@ -68,7 +64,7 @@ class SaleConfirmationToOfferNode(SaleConfirmationNode):
         super().__init__(
             node_id=node_id,
             name=name,
-            description=I18nString(
+            description=i(
                 'Настройки подтверждения заказа для этого лота. '
                 'Заменяют общие настройки из раздела «Подтверждение заказа».',
             ),
@@ -90,8 +86,8 @@ class SaleConfirmationOfferOverrides(
     def __init__(self) -> None:
         super().__init__(
             node_id='offer_overrides',
-            name=I18nString('Для отдельных лотов'),
-            description=I18nString(
+            name=i('Для отдельных лотов'),
+            description=i(
                 'Настройки подтверждения заказа для отдельных лотов. '
                 'Заменяют общие настройки из раздела «Подтверждение заказа».',
             ),
@@ -103,7 +99,7 @@ class OnSaleConfirmation(SaleConfirmationNode):
     def __init__(self) -> None:
         super().__init__(
             node_id='on_sale_confirmation',
-            name=I18nString('Подтверждение заказа'),
+            name=i('Подтверждение заказа'),
             description='Настройки действий связанных с подтверждением заказа.',
             metadata={'emoji': '✅'},
         )

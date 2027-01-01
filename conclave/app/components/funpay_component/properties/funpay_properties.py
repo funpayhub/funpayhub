@@ -8,7 +8,7 @@ __all__ = [
 from pyconfigtree import Properties, BoolParameter
 from pyconfigtree.source.toml import TOMLSource
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 
 from .review_reply import ReviewReplyProperties
 from .auto_response import AutoResponseProperties
@@ -22,14 +22,8 @@ class FunPayProperties(Properties):
     def __init__(self):
         super().__init__(
             node_id='funpay',
-            name=I18nString(
-                key='funpayhub.properties.funpay_component.name',
-                fallback='FunPay компонент',
-            ),
-            description=I18nString(
-                key='funpayhub.properties.funpay_component.description',
-                fallback='Настройки FunPay компонента.',
-            ),
+            name=i('app-properties-funpay_component-name', 'FunPay компонент'),
+            description=i('app-properties-funpay_component-description', 'Настройки FunPay компонента.'),
             source=TOMLSource('config/funpay/main.toml'),
             metadata={'emoji': '🔷'},
         )
@@ -44,10 +38,8 @@ class FunPayProperties(Properties):
         self.auto_raise = self.attach_node(
             BoolParameter(
                 node_id='auto_raise',
-                name=I18nString('Автоподнятие лотов'),
-                description=I18nString(
-                    'Автоматически поднимать лоты профиля, как только это становится возможным.',
-                ),
+                name=i('Автоподнятие лотов'),
+                description=i('Автоматически поднимать лоты профиля, как только это становится возможным.'),
                 default_value=False,
                 metadata={'emoji': '🔺'},
             ),

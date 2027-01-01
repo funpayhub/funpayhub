@@ -7,25 +7,23 @@ __all__ = [
 
 from pyconfigtree import Properties, BoolParameter
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 
 
 class TelegramHintsProperties(Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='funpay_component_notification_hints',
-            name=I18nString('Подсказки FunPay компонента'),
-            description=I18nString('Настройки подсказок в Telegram уведомлениях FunPay.'),
+            name=i('Подсказки FunPay компонента'),
+            description=i('Настройки подсказок в Telegram уведомлениях FunPay.'),
             metadata={'emoji': '💡'},
         )
 
         self.new_message = self.attach_node(
             BoolParameter(
                 node_id='new_message',
-                name=I18nString('В увед. о новом сообщении'),
-                description=I18nString(
-                    'Показывать ли подсказки в уведомлении о новом сообщении.',
-                ),
+                name=i('В увед. о новом сообщении'),
+                description=i('Показывать ли подсказки в уведомлении о новом сообщении.'),
                 default_value=True,
             ),
         )
@@ -33,8 +31,8 @@ class TelegramHintsProperties(Properties):
         self.new_sale = self.attach_node(
             BoolParameter(
                 node_id='new_sale',
-                name=I18nString('В увед. о новом заказе'),
-                description=I18nString('Показывать ли подсказки в уведомлении о новом заказе.'),
+                name=i('В увед. о новом заказе'),
+                description=i('Показывать ли подсказки в уведомлении о новом заказе.'),
                 default_value=True,
             ),
         )
@@ -42,8 +40,8 @@ class TelegramHintsProperties(Properties):
         self.new_review = self.attach_node(
             BoolParameter(
                 node_id='new_review',
-                name=I18nString('В увед. о новом отзыве'),
-                description=I18nString('Показывать ли подсказки в уведомлении о новом отзыве.'),
+                name=i('В увед. о новом отзыве'),
+                description=i('Показывать ли подсказки в уведомлении о новом отзыве.'),
                 default_value=True,
             ),
         )

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from pyconfigtree import Properties, BoolParameter, StringParameter
 from pyconfigtree.source.toml import TOMLSource
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OffersByName, OfferNameNode
@@ -24,7 +24,7 @@ class AutoDeliveryNode(OfferNameNode, Properties):
     def __init__(self, offer_name: str) -> None:
         super().__init__(
             offer_name,
-            description=I18nString('Настройки автовыдачи для этого лота.'),
+            description=i('Настройки автовыдачи для этого лота.'),
             metadata={
                 PropertiesNodeMetaKeys.frontend_allow_deletion: True,
                 PropertiesNodeMetaKeys.frontend_show_subnode_values: [
@@ -37,8 +37,8 @@ class AutoDeliveryNode(OfferNameNode, Properties):
         self.auto_delivery = self.attach_node(
             BoolParameter(
                 node_id='auto_delivery',
-                name=I18nString('Автовыдача'),
-                description=I18nString('nodesc'),
+                name=i('Автовыдача'),
+                description=i('nodesc'),
                 default_value=True,
             ),
         )
@@ -46,8 +46,8 @@ class AutoDeliveryNode(OfferNameNode, Properties):
         self.multi_delivery = self.attach_node(
             BoolParameter(
                 node_id='multi_delivery',
-                name=I18nString('Определять к-во товара'),
-                description=I18nString('nodesc'),
+                name=i('Определять к-во товара'),
+                description=i('nodesc'),
                 default_value=True,
             ),
         )
@@ -55,8 +55,8 @@ class AutoDeliveryNode(OfferNameNode, Properties):
         self.goods_source = self.attach_node(
             StringParameter(
                 node_id='goods_source',
-                name=I18nString('Источник товаров'),
-                description=I18nString('nodesc'),
+                name=i('Источник товаров'),
+                description=i('nodesc'),
                 default_value='',
                 metadata={'emoji': '🗳'},
             ),
@@ -65,8 +65,8 @@ class AutoDeliveryNode(OfferNameNode, Properties):
         self.delivery_text = self.attach_node(
             StringParameter(
                 node_id='delivery_text',
-                name=I18nString('Текст выдачи'),
-                description=I18nString('nodesc'),
+                name=i('Текст выдачи'),
+                description=i('nodesc'),
                 default_value='',
             ),
         )
@@ -78,8 +78,8 @@ class AutoDeliveryProperties(OffersByName[AutoDeliveryNode], Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='auto_delivery',
-            name=I18nString('Настройки автовыдачи'),
-            description=I18nString('nodesc'),
+            name=i('Настройки автовыдачи'),
+            description=i('nodesc'),
             source=TOMLSource('config/auto_delivery.toml'),
             metadata={'emoji': '📦'},
         )

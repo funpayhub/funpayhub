@@ -14,7 +14,7 @@ from typing import Any
 
 from pyconfigtree import Properties, BoolParameter, StringParameter
 
-from conclave.platform.i18n import I18nString
+from conclave.platform.i18n import i
 from conclave.app.properties.meta_keys import PropertiesNodeMetaKeys
 
 from .offer_overrides import OfferIdNode, OfferNameNode, OfferOverrides
@@ -44,8 +44,8 @@ class ReviewReplyNode(Properties):
         self.reply_in_review = self.attach_node(
             BoolParameter(
                 node_id='reply_in_review',
-                name=I18nString('Отвечать на отзыв'),
-                description=I18nString('Оставлять ли ответ на отзыв.'),
+                name=i('Отвечать на отзыв'),
+                description=i('Оставлять ли ответ на отзыв.'),
                 default_value=False,
             ),
         )
@@ -53,8 +53,8 @@ class ReviewReplyNode(Properties):
         self.reply_in_chat = self.attach_node(
             BoolParameter(
                 node_id='reply_in_chat',
-                name=I18nString('Отвечать сообщением'),
-                description=I18nString('Отправлять ли ответное сообщение в чат.'),
+                name=i('Отвечать сообщением'),
+                description=i('Отправлять ли ответное сообщение в чат.'),
                 default_value=False,
             ),
         )
@@ -62,8 +62,8 @@ class ReviewReplyNode(Properties):
         self.review_reply_text = self.attach_node(
             StringParameter(
                 node_id='review_reply_text',
-                name=I18nString('Текст ответа'),
-                description=I18nString('Текст ответа на отзыв.'),
+                name=i('Текст ответа'),
+                description=i('Текст ответа на отзыв.'),
                 default_value='',
             ),
         )
@@ -71,8 +71,8 @@ class ReviewReplyNode(Properties):
         self.chat_reply_text = self.attach_node(
             StringParameter(
                 node_id='chat_reply_text',
-                name=I18nString('Текст ответного сообщения'),
-                description=I18nString('Текст ответного сообщения.'),
+                name=i('Текст ответного сообщения'),
+                description=i('Текст ответного сообщения.'),
                 default_value='',
             ),
         )
@@ -95,7 +95,7 @@ class ReviewReplyToOfferNode(ReviewReplyNode):
         super().__init__(
             node_id=node_id,
             name=name,
-            description=I18nString('Настройки ответа на отзывы для этого лота.'),
+            description=i('Настройки ответа на отзывы для этого лота.'),
             metadata={PropertiesNodeMetaKeys.frontend_allow_deletion: True},
         )
 
@@ -105,7 +105,7 @@ class ReviewReplyToOfferNode(ReviewReplyNode):
         if not isinstance(self.parent, ReviewReplyOfferOverrides):
             return super().description
 
-        return I18nString(
+        return i(
             f'Настройки ответа на отзывы с оценкой {self.parent.rating} для этого лота. '
             f'Заменяют общие настройки для этой оценки.',
         )
@@ -125,8 +125,8 @@ class ReviewReplyOfferOverrides(
     def __init__(self, rating: str) -> None:
         super().__init__(
             node_id='offer_overrides',
-            name=I18nString('Для отдельных лотов'),
-            description=I18nString(
+            name=i('Для отдельных лотов'),
+            description=i(
                 f'Настройки ответа на отзывы с оценкой {rating} для отдельных лотов. '
                 f'Заменяют общие настройки для этой оценки.',
             ),
@@ -146,15 +146,15 @@ class ReviewReplyProperties(Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='review_reply',
-            name=I18nString('⭐ Ответ на отзыв'),
-            description=I18nString('Настройки ответа на отзыв / ответного сообщения.'),
+            name=i('⭐ Ответ на отзыв'),
+            description=i('Настройки ответа на отзыв / ответного сообщения.'),
         )
 
         self.review_5 = self.attach_node(
             ReviewReplyRatingNode(
                 node_id='review_5',
-                name=I18nString('⭐⭐⭐⭐⭐'),
-                description=I18nString(
+                name=i('⭐⭐⭐⭐⭐'),
+                description=i(
                     'Настройки ответа на отзыв / ответного сообщения на 5-зведночный отзыв.',
                 ),
             ),
@@ -163,8 +163,8 @@ class ReviewReplyProperties(Properties):
         self.review_4 = self.attach_node(
             ReviewReplyRatingNode(
                 node_id='review_4',
-                name=I18nString('⭐⭐⭐⭐'),
-                description=I18nString(
+                name=i('⭐⭐⭐⭐'),
+                description=i(
                     'Настройки ответа на отзыв / ответного сообщения на 4-зведночный отзыв.',
                 ),
             ),
@@ -173,8 +173,8 @@ class ReviewReplyProperties(Properties):
         self.review_3 = self.attach_node(
             ReviewReplyRatingNode(
                 node_id='review_3',
-                name=I18nString('⭐⭐⭐'),
-                description=I18nString(
+                name=i('⭐⭐⭐'),
+                description=i(
                     'Настройки ответа на отзыв / ответного сообщения на 3-зведночный отзыв.',
                 ),
             ),
@@ -183,8 +183,8 @@ class ReviewReplyProperties(Properties):
         self.review_2 = self.attach_node(
             ReviewReplyRatingNode(
                 node_id='review_2',
-                name=I18nString('⭐⭐'),
-                description=I18nString(
+                name=i('⭐⭐'),
+                description=i(
                     'Настройки ответа на отзыв / ответного сообщения на 2-зведночный отзыв.',
                 ),
             ),
@@ -193,8 +193,8 @@ class ReviewReplyProperties(Properties):
         self.review_1 = self.attach_node(
             ReviewReplyRatingNode(
                 node_id='review_1',
-                name=I18nString('⭐'),
-                description=I18nString(
+                name=i('⭐'),
+                description=i(
                     'Настройки ответа на отзыв / ответного сообщения на 1-зведночный отзыв.',
                 ),
             ),
