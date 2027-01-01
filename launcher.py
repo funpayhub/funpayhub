@@ -89,10 +89,7 @@ def release_entrypoint(release_dir: Path) -> str:
     with (release_dir / 'pyproject.toml').open('rb') as f:
         data = tomllib.load(f)
     return str(
-        data.get('tool', {})
-        .get('conclave', {})
-        .get('release', {})
-        .get('entryporint', 'app.py'),
+        data.get('tool', {}).get('conclave', {}).get('release', {}).get('entryporint', 'app.py'),
     )
 
 
