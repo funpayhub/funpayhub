@@ -34,10 +34,10 @@ if TYPE_CHECKING:
     from conclave.app.components.telegram_component import TelegramComponent
 
 
-router = Router(name='app:funpay_component:telegram_notifications')
+router = Router(name='app-funpay_component-telegram_extension-notifications')
 
 
-@router.on_chat_changed(name='app:new_message_notification')
+@router.on_chat_changed(name='app-funpay_component-telegram_extension-new_message_notification')
 async def send_new_message_notification(
     event: ChatChanged,
     events_pack: EventsPack,
@@ -180,7 +180,10 @@ async def _wait_goods(
         return None, 'failed'
 
 
-@router.on_new_sale(name='app:new_sale_notification', as_task=True)
+@router.on_new_sale(
+    name='app-funpay_component-telegram_extension-new_sale_notification',
+    as_task=True,
+)
 async def send_new_sale_notification(
     event: NewSale,
     telegram_component: TelegramComponent,

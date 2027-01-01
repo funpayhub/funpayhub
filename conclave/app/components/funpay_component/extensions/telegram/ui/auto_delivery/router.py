@@ -22,7 +22,7 @@ from . import (
 from .menu_ids import AutoDeliveryMenuIDs
 
 
-r = router = Router(name='fph:auto_delivery')
+r = router = Router(name='app-funpay_component-telegram_extension-auto_delivery')
 
 
 @router.callback_query(cbs.DeleteAutoDeliveryRuleCallback.filter())

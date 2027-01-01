@@ -5,7 +5,7 @@ __all__ = ['ExpressionsMenuIDs']
 
 
 class ExpressionsMenuIDs:
-    situations_list_menu = 'hubplatform.expressions.situations'
-    expressions_list_menu = 'hubplatform.expressions.list'
-    expression_docs_menu = 'hubplatform.expressions.docs'
-    guide_menu = 'hubplatform.expressions.guide'
+    situations_list_menu = 'app-telegram_component-ui-expressions-situations'
+    expressions_list_menu = 'app-telegram_component-ui-expressions-list'
+    expression_docs_menu = 'app-telegram_component-ui-expressions-docs'
+    guide_menu = 'app-telegram_component-ui-expressions-guide'

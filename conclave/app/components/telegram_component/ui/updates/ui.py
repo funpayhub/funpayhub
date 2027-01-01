@@ -134,7 +134,7 @@ async def build_update_menu(
     elif context.status in ('available', 'install_failed'):
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='app:updates:install',
+                block_id='app-telegram_component-ui-updates-install',
                 text='⬇️ Установить' if context.status == 'available' else '🔁 Повторить',
                 callback_data=InstallUpdateCallback(version=context.version),
                 style='success',
@@ -143,7 +143,7 @@ async def build_update_menu(
     elif context.status == 'installed':
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='app:updates:apply',
+                block_id='app-telegram_component-ui-updates-apply',
                 text='🔄 Перезапустить и обновить',
                 callback_data=ApplyUpdateCallback(version=context.version),
                 style='success',

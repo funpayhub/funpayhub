@@ -96,14 +96,17 @@ async def add_offer_override_menu(
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'app:funpay_component:offer_overrides:add:{offer.id}',
+                block_id=f'app-funpay_component-telegram_extension-offer_overrides-add-{offer.id}',
                 text=html.escape(title[:128] or str(offer.id)),
                 callback_data=callback,
             ),
         )
 
     menu.footer_keyboard.append(
-        KeyboardBlockSpec.prerendered_block(block_id='cancel', block=cancel_button()),
+        KeyboardBlockSpec.prerendered_block(
+            block_id='app-funpay_component-telegram_extension-offer_overrides-cancel',
+            block=cancel_button(),
+        ),
     )
 
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
@@ -111,7 +114,7 @@ async def add_offer_override_menu(
 
 @registry.add_menu_modification(
     menu_id=PropertiesMenuIDs.properties_menu,
-    modification_id='app:funpay_component:add_offer_override_button',
+    modification_id='app-funpay_component-telegram_extension-offer_overrides-add_offer_override_button',
 )
 class AddOfferOverrideButtonModification:
     async def filter(
@@ -130,7 +133,7 @@ class AddOfferOverrideButtonModification:
     ) -> MenuBuildingState:
         state.menu.footer_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='app:funpay_component:offer_overrides:open_add_menu',
+                block_id='app-funpay_component-telegram_extension-offer_overrides-open_add_menu',
                 text=i('➕ Добавить лот'),
                 callback_data=OpenAddOfferOverrideMenuCallback(node_path=ctx.context.node_path),
                 style='success',

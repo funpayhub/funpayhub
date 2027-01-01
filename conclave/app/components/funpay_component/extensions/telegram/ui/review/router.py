@@ -18,7 +18,7 @@ from .callbacks import (
 )
 
 
-router = Router(name='app:funpay_component:telegram_extension:review_ui')
+router = Router(name='app-funpay_component-telegram_extension-review')
 
 
 @router.callback_query(AskRefundCallback.filter())

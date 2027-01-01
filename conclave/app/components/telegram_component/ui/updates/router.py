@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from conclave.platform.telegram.ui import UIManager
 
 
-router = Router(name='app:telegram_component:updates')
+router = Router(name='app-telegram_component-ui-updates')
 
 MAX_ERROR_LENGTH = 300
 """Installation errors (e.g. uv output) are cut in the menu, the full one is in logs."""
@@ -90,7 +90,7 @@ async def install_update(
             telegram_ui_manager,
             status_shown,
         ),
-        name=f'app:updates:install:{cbd.version}',
+        name=f'app-telegram_component-ui-updates-install-{cbd.version}',
     )
     _install_tasks.add(task)
     task.add_done_callback(_install_tasks.discard)

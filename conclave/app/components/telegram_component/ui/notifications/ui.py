@@ -50,7 +50,7 @@ async def build_curr_chat_notifications_menu(
     for channel in category.channels():
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'toggle_notification_channel:{channel.id}',
+                block_id=f'app-telegram_component-ui-notifications-toggle_notification_channel-{channel.id}',
                 text=channel.name,
                 callback_data=ToggleNotificationsChannelCallback(
                     channel_path=list(channel.get_notifications_path()),
@@ -62,7 +62,7 @@ async def build_curr_chat_notifications_menu(
     for subcategory in category.subcategories():
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'open_notifications_category:{subcategory.get_notifications_path()}',
+                block_id=f'app-telegram_component-ui-notifications-open_notifications_category-{subcategory.get_notifications_path()}',
                 text=subcategory.name,
                 callback_data=OpenMenuCallback(
                     menu_id=NotificationsUIMenuIDs.current_chat_notifications,
@@ -75,10 +75,10 @@ async def build_curr_chat_notifications_menu(
 
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='bunk_toggle_notifications',
+            block_id='app-telegram_component-ui-notifications-bulk_toggle_notifications',
             block=[
                 Button(
-                    button_id='bunk_enable_notifications',
+                    button_id='app-telegram_component-ui-notifications-bulk_toggle_notifications-enable',
                     text=i('Включить всё'),
                     callback_data=BulkChangeNotificationsCategoryCallback(
                         category_path=ctx.context.category_path,
@@ -87,7 +87,7 @@ async def build_curr_chat_notifications_menu(
                     style='success',
                 ),
                 Button(
-                    button_id='bunk_disable_notifications',
+                    button_id='app-telegram_component-ui-notifications-bulk_toggle_notifications-disable',
                     text=i('Выключить всё'),
                     callback_data=BulkChangeNotificationsCategoryCallback(
                         category_path=ctx.context.category_path,

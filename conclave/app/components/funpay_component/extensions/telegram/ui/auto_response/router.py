@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from conclave.app.components.funpay_component import FunPayProperties
 
 
-r = router = Router(name='app:funpay_component:auto_response')
+r = router = Router(name='app-funpay_component-telegram_extension-auto_response')
 
 
 @r.callback_query(AddCommandCallback.filter())

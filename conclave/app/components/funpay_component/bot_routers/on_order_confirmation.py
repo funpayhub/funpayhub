@@ -12,7 +12,7 @@ lazy from conclave.app.components.funpay_component import FunPayProperties
 from ._utils import send_response
 
 
-router = Router(name='app:on_order')
+router = Router(name='app-funpay_component-on_order')
 
 
 @router.on_sale_closed()
@@ -25,7 +25,7 @@ async def send_thank_you(
     order = await event.get_order_info()
     logger.info(
         i(
-            'fp_component-on_sale_confirmation-detected',
+            'app-funpay_component-on_sale_confirmation-logs-detected',
             "Checking if it's possible to thank a user %s for confirmation of order %s (%s).",
         ),
         order.buyer.name,
@@ -37,21 +37,24 @@ async def send_thank_you(
     if override is not None:
         if not override.reply_in_chat.value or not override.response_text.value:
             logger.info(
-                i('fp_component-on_sale_confirmation-override_disabled'),
+                i('app-funpay_component-on_sale_confirmation-logs-override_disabled'),
                 i("Found an override %s, but it is disabled. Thank message won't be sent."),
                 override.clean_id,
             )
             return
         text = override.response_text.value
         logger.info(
-            i('fp_component-on_sale_confirmation-override_found', 'Found an override %s.'),
+            i(
+                'app-funpay_component-on_sale_confirmation-logs-override_found',
+                'Found an override %s.',
+            ),
             override.clean_id,
         )
 
     elif props.reply_in_chat.value and props.response_text.value:
         logger.info(
             i(
-                'fp_component-on_sale_confirmation-using_default',
+                'app-funpay_component-on_sale_confirmation-logs-using_default',
                 "Didn't found an override for %s. Using default values.",
             ),
             order.description,
@@ -60,7 +63,7 @@ async def send_thank_you(
     else:
         logger.info(
             i(
-                'fp_component-on_sale_confirmation-disabled',
+                'app-funpay_component-on_sale_confirmation-logs-disabled',
                 "Didn't find an override for order %s. Default settings are disabled. "
                 "Thank message won't be sent.",
             ),
@@ -71,4 +74,6 @@ async def send_thank_you(
     response = await expressions_manager.evaluate(string=text, event=event)
     async for _ in send_response(order.chat.node_name, response, funpay_component):
         pass
-    logger.info(i('fp_component-on_sale_confirmation-done', 'Thank message has been sent.'))
+    logger.info(
+        i('app-funpay_component-on_sale_confirmation-logs-done', 'Thank message has been sent.'),
+    )

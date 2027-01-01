@@ -9,14 +9,14 @@ __all__ = [
 
 
 class NodeMetaKeys:
-    frontend_emoji = 'hubplatform:frontend_emoji'
-    telegram_ui_emoji = 'hubplatform:telegram_ui_emoji'
+    frontend_emoji = 'app-properties-frontend_emoji'
+    telegram_ui_emoji = 'app-properties-telegram_ui_emoji'
 
 
 class PropertiesNodeMetaKeys:
-    frontend_allow_deletion = 'hubplatform:frontend-allow-deletion'
-    frontend_show_subnode_values = 'hubplatform:frontend-show-subnode-values'
+    frontend_allow_deletion = 'app-properties-frontend_allow_deletion'
+    frontend_show_subnode_values = 'app-properties-frontend_show_subnode_values'
 
 
 class ParameterNodeMetaKeys:
-    expression_situation = 'hubplatform:expressions-situation'
+    expression_situation = 'app-properties-expressions_situation'

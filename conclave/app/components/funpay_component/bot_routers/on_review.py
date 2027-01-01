@@ -19,7 +19,7 @@ from ._utils import send_response
 from ..futures import HandlersFuturesKeys as Keys
 
 
-r = router = Router('app:on_review')
+r = router = Router('app-funpay_component-on_review')
 
 
 def _is_reply_enabled(node: ReviewReplyNode, in_chat: bool) -> bool:
@@ -79,7 +79,7 @@ def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]
 
 @router.on_new_review(
     make_filter(in_chat=True),
-    name='app:funpay_component:reply_in_chat',
+    name='app-funpay_component-reply_in_chat',
     outer_middlewares=[
         resolve_futures(
             Keys.review_reply_in_chat.generated_response,
@@ -90,7 +90,7 @@ def make_filter(in_chat: bool) -> Callable[..., Awaitable[bool | dict[str, Any]]
 )
 @router.on_review_changed(
     make_filter(in_chat=True),
-    name='app:funpay_component:reply_in_chat',
+    name='app-funpay_component-reply_in_chat',
     outer_middlewares=[
         resolve_futures(
             Keys.review_reply_in_chat.generated_response,
@@ -121,7 +121,7 @@ async def reply_on_review_in_chat(
 
 @router.on_new_review(
     make_filter(in_chat=False),
-    name='app:funpay_component:reply_in_review',
+    name='app-funpay_component-reply_in_review',
     outer_middlewares=[
         resolve_futures(
             Keys.review_reply_in_review.generated_response,
@@ -132,7 +132,7 @@ async def reply_on_review_in_chat(
 )
 @router.on_review_changed(
     make_filter(in_chat=False),
-    name='app:funpay_component:reply_in_review',
+    name='app-funpay_component-reply_in_review',
     outer_middlewares=[
         resolve_futures(
             Keys.review_reply_in_review.generated_response,

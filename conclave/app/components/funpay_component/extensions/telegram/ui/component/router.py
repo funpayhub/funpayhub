@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from conclave.app.components.funpay_component import FunPayComponent
 
 
-router = Router(name='app:funpay_component:telegram_extension:component')
+router = Router(name='app-funpay_component-telegram_extension-component')
 
 
 @router.message(Command('funpay_component'))

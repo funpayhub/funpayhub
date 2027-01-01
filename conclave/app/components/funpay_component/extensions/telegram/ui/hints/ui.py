@@ -29,7 +29,7 @@ def hint_html(telegram_properties: TelegramProperties, node_id: str) -> str | No
         return None
 
     button = Button(
-        button_id='hide_hint',
+        button_id='app-funpay_component-telegram_extension-hints-hide_hint',
         text='Скрыть',
         callback_data=HideHintCallback(node_id=node_id),
         hash=False,

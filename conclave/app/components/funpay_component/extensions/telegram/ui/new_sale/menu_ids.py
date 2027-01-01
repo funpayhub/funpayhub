@@ -5,4 +5,4 @@ __all__ = ['NewSaleMenuIDs']
 
 
 class NewSaleMenuIDs:
-    new_sale_notification = 'app:funpay_component:telegram_extension:new_sale:notification'
+    new_sale_notification = 'app-funpay_component-telegram_extension-new_sale-notification'

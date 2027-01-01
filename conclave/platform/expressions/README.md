@@ -138,7 +138,7 @@ The architecture of expressions consists of the following parts:
   by a path of IDs from the root, e.g. `('general', 'math')`.
 - **Situation**: a moment when a text with expressions is used, e.g. a reply to a new order or to a review.
   Situations form a graph: each situation has one or more parents and inherits expressions
-  registered in them. The root situation (`hubplatform.always`) contains expressions that are available
+  registered in them. The root situation (`app-expressions-situations-always`) contains expressions that are available
   at any moment. An expression is registered in one situation and is available in it and in its descendants.
   If the same call key is registered in several of them, the closest to the situation wins.
   Situations only describe where an expression is meant to be used, and are used to show expressions

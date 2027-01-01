@@ -33,14 +33,14 @@ def confirmable_button(
     cancel_button_style: str | None = None,
     cancel_button_text: str = 'Отмена',
 ) -> list[Button]:
-    key = f'open_confirmation:{id}'
+    key = f'app-telegram_component-ui-open_confirmation-{id}'
     confirmation_opened = ctx.data.get(key)
     if cancel_buttons < 1 or cancel_buttons > 10:
         raise ValueError('`cancel_buttons` must be between 1 and 10 inclusive.')
 
     btn = Button(
         text=text,
-        button_id=f'toggle_confirmation:{id}',
+        button_id=f'app-telegram_component-ui-toggle_confirmation-{id}',
         callback_data=ToggleConfirmationCallback(confirmation_id=id),
         style=style,
     )
@@ -50,7 +50,7 @@ def confirmable_button(
 
     cancel = Button(
         text=cancel_button_text,
-        button_id=f'toggle_confirmation:{id}',
+        button_id=f'app-telegram_component-ui-toggle_confirmation-{id}',
         callback_data=ToggleConfirmationCallback(confirmation_id=id)
         if cancel_callback_data is None
         else cancel_callback_data,
@@ -82,23 +82,47 @@ def text_navigation_buttons(id: str, max_pages: int, current_page: int) -> list[
         return []
 
     return [
-        _nav_button('first', id, '⇤', current_page > 0, 0),
-        _nav_button('prev', id, '←', current_page > 0, current_page - 1),
+        _nav_button(
+            'app-telegram_component-ui-text_navigation-first',
+            id,
+            '⇤',
+            current_page > 0,
+            0,
+        ),
+        _nav_button(
+            'app-telegram_component-ui-text_navigation-prev',
+            id,
+            '←',
+            current_page > 0,
+            current_page - 1,
+        ),
         Button(
-            button_id='counter',
+            button_id='app-telegram_component-ui-text_navigation-counter',
             text=f'{current_page + 1} / {max_pages}',
             callback_data=DummyCallback(),
             disabled=True,
         ),
-        _nav_button('next', id, '→', current_page < max_pages - 1, current_page + 1),
-        _nav_button('last', id, '⇥', current_page < max_pages - 1, max_pages - 1),
+        _nav_button(
+            'app-telegram_component-ui-text_navigation-next',
+            id,
+            '→',
+            current_page < max_pages - 1,
+            current_page + 1,
+        ),
+        _nav_button(
+            'app-telegram_component-ui-text_navigation-last',
+            id,
+            '⇥',
+            current_page < max_pages - 1,
+            max_pages - 1,
+        ),
     ]
 
 
 def cancel_button(open_session_id: str | None = None) -> Button:
     return Button(
-        button_id='cancel',
-        text=i('telegram-ui-basic-widgets-cancel', 'Отмена'),
+        button_id='app-telegram_component-ui-cancel',
+        text=i('app-telegram_component-ui-basic-widgets-cancel', 'Отмена'),
         callback_data=ClearStateCallback(open_session_id=open_session_id),
         style='danger',
     )

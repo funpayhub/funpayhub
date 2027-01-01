@@ -5,4 +5,4 @@ __all__ = ['BasicUIMenuIDs']
 
 
 class BasicUIMenuIDs:
-    manual_change_page_menu = 'hubplatform.basic_ui.manual_change_page_menu'
+    manual_change_page_menu = 'app-telegram_component-ui-basic-manual_change_page_menu'

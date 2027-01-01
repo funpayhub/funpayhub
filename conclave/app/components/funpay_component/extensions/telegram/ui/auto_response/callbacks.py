@@ -7,5 +7,8 @@ __all__ = [
 from conclave.platform.telegram.ui import SessionCallbackData
 
 
-class AddCommandCallback(SessionCallbackData, identifier='add_funpay_command'):
+class AddCommandCallback(
+    SessionCallbackData,
+    identifier='app-funpay_component-telegram_extension-auto_response-add_funpay_command',
+):
     pass

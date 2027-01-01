@@ -8,7 +8,7 @@ lazy from conclave.app.components.telegram_component import TelegramProperties
 from .callbacks import HideHintCallback
 
 
-router = Router(name='app:funpay_component:telegram_extension:hints')
+router = Router(name='app-funpay_component-telegram_extension-hints')
 
 
 _notification_types = {

@@ -19,27 +19,30 @@ from funpaybotengine.types import Category
 from funpaybotengine.types.pages import ProfilePage
 
 
-class FunPayComponentEvent(ExtendedEvent, event_name='__funpay_component_event__'):
+class FunPayComponentEvent(ExtendedEvent, event_name='app-funpay_component-events-base'):
     pass
 
 
-class ComponentStartEvent(FunPayComponentEvent, event_name='funpay_component_start'):
+class ComponentStartEvent(FunPayComponentEvent, event_name='app-funpay_component-events-start'):
     pass
 
 
-class ComponentStopEvent(FunPayComponentEvent, event_name='funpay_component_stop'):
+class ComponentStopEvent(FunPayComponentEvent, event_name='app-funpay_component-events-stop'):
     pass
 
 
-class BotStartedEvent(FunPayComponentEvent, event_name='funpay_component_bot_started'):
+class BotStartedEvent(FunPayComponentEvent, event_name='app-funpay_component-events-bot_started'):
     pass
 
 
-class BotStoppedEvent(FunPayComponentEvent, event_name='funpay_component_bot_stopped'):
+class BotStoppedEvent(FunPayComponentEvent, event_name='app-funpay_component-events-bot_stopped'):
     pass
 
 
-class ProfileUpdatedEvent(FunPayComponentEvent, event_name='funpay_component_profile_updated'):
+class ProfileUpdatedEvent(
+    FunPayComponentEvent,
+    event_name='app-funpay_component-events-profile_updated',
+):
     def __init__(self, profile: ProfilePage) -> None:
         super().__init__()
         self._profile = profile
@@ -52,7 +55,10 @@ class ProfileUpdatedEvent(FunPayComponentEvent, event_name='funpay_component_pro
         return super().context_injection() | {'profile': self._profile}
 
 
-class OffersRaisedEvent(FunPayComponentEvent, event_name='funpay_component_offers_raised'):
+class OffersRaisedEvent(
+    FunPayComponentEvent,
+    event_name='app-funpay_component-events-offers_raised',
+):
     def __init__(
         self,
         category: Category,

@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from conclave.app.components.funpay_component.greetings_cache import GreetingsCache
 
 
-router = Router(name='app:funpay_component:telegram_extension:first_response_cache')
+router = Router(name='app-funpay_component-telegram_extension-first_response_cache')
 
 CHAT_NAME_RE = re.compile(r'users-\d+-\d+', re.ASCII)
 

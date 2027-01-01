@@ -5,5 +5,5 @@ __all__ = ['NewFunPayMessageUIMenuIDs']
 
 
 class NewFunPayMessageUIMenuIDs:
-    new_message = 'app:new_funpay_message'
-    reply = 'app:reply_to_message'
+    new_message = 'app-funpay_component-telegram_extension-new_message-notification'
+    reply = 'app-funpay_component-telegram_extension-new_message-reply'

@@ -14,7 +14,7 @@ from conclave.platform.telegram.fsm import State
 @dataclass
 class ChangingParameterValueState(
     State,
-    identifier='hubplatform.properties.changing_parameter_value',
+    identifier='app-telegram_component-ui-properties-changing_parameter_value',
 ):
     node: MutableParameter[Any]
     open_session: str
@@ -22,7 +22,10 @@ class ChangingParameterValueState(
 
 
 @dataclass
-class InsertingListItemsState(State, identifier='hubplatform.properties.adding_list_items'):
+class InsertingListItemsState(
+    State,
+    identifier='app-telegram_component-ui-properties-adding_list_items',
+):
     node: ListParameter[Any]
     open_session: str
     index: int | None = None

@@ -10,19 +10,25 @@ from conclave.platform.telegram.ui.session_callback_data import (
 )
 
 
-class NextValueCallback(SessionCallbackData, identifier='hubplatform.properties.next_value'):
+class NextValueCallback(
+    SessionCallbackData,
+    identifier='app-telegram_component-ui-properties-next_value',
+):
     node_path: list[str]
 
 
 class ManualValueInputCallback(
     SessionCallbackData,
-    identifier='hubplatform.properties.manual_value_input',
+    identifier='app-telegram_component-ui-properties-manual_value_input',
 ):
     node_path: list[str]
     open_next_session_id: str = Field(default_factory=session_id_from_context)
 
 
-class ListActionCallback(SessionCallbackData, identifier='hubplatform.properties.list_action'):
+class ListActionCallback(
+    SessionCallbackData,
+    identifier='app-telegram_component-ui-properties-list_action',
+):
     node_path: list[str]
     selected: set[int] = Field(default_factory=set)
     action: Literal['move_up', 'move_down', 'remove']
@@ -30,7 +36,7 @@ class ListActionCallback(SessionCallbackData, identifier='hubplatform.properties
 
 class InsertItemsInListCallback(
     SessionCallbackData,
-    identifier='hubplatform.properties.add_list_item',
+    identifier='app-telegram_component-ui-properties-add_list_item',
 ):
     node_path: list[str]
     index: int | None = None
@@ -38,5 +44,8 @@ class InsertItemsInListCallback(
     open_session_id: str = Field(default_factory=session_id_from_context)
 
 
-class RemoveNodeCallback(SessionCallbackData, identifier='hubplatform.properties.remove_node'):
+class RemoveNodeCallback(
+    SessionCallbackData,
+    identifier='app-telegram_component-ui-properties-remove_node',
+):
     node_path: list[str]

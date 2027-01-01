@@ -5,4 +5,4 @@ __all__ = ['ComponentMenuIDs']
 
 
 class ComponentMenuIDs:
-    main = 'app:funpay_component:telegram_extension:component:main'
+    main = 'app-funpay_component-telegram_extension-component-main'

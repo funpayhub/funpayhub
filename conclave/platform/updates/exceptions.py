@@ -33,7 +33,7 @@ class VersionNotFoundError(VersionManagerError):
             msg
             if msg is not None
             else i(
-                'app-version-not_found_error',
+                'app-versions_manager-not_found_error',
                 f'Version {self.version} not found.',
                 {'version': str(self.version)},
             ),
@@ -47,7 +47,7 @@ class VersionDownloadError(VersionManagerError):
             msg
             if msg is not None
             else i(
-                'app-version-download_error',
+                'app-versions_manager-download_error',
                 f'An unexpected error occurred while downloading version {self.version}.',
                 {'version': str(self.version)},
             ),
@@ -61,7 +61,7 @@ class VersionDownloadInProgressError(VersionManagerError):
             msg
             if msg is not None
             else i(
-                'app-version-download_in_progress_error',
+                'app-versions_manager-download_in_progress_error',
                 'File {path} is already being downloaded.',
                 {'path': str(self.path)},
             ),
@@ -75,7 +75,7 @@ class VersionInstallError(VersionManagerError):
             msg
             if msg is not None
             else i(
-                'app-version-install_error',
+                'app-versions_manager-install_error',
                 f'An unexpected error occurred while installing version {self.version}.',
                 {'version': str(self.version)},
             ),
@@ -99,7 +99,7 @@ class LauncherOutdatedError(VersionInstallError):
             msg
             if msg is not None
             else i(
-                'app-version-launcher_outdated_error',
+                'app-versions_manager-launcher_outdated_error',
                 f'Version {version} requires a newer launcher '
                 f'(protocol {required_protocol}, installed {launcher_protocol}). '
                 f'Update the launcher manually.',

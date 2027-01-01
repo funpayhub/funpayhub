@@ -5,4 +5,4 @@ __all__ = ['UpdatesUIMenuIDs']
 
 
 class UpdatesUIMenuIDs:
-    update = 'app:update'
+    update = 'app-telegram_component-ui-updates-update'

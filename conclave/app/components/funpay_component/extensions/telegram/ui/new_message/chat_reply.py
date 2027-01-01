@@ -14,7 +14,7 @@ lazy from conclave.app.components import FunPayComponent
 from .metas import FunPayChatMeta
 
 
-router = Router(name='app:funpay_component:telegram_extension:chat_reply')
+router = Router(name='app-funpay_component-telegram_extension-new_message-chat_reply')
 
 
 @router.message(FunPayChatMeta.filter(in_reply=True))

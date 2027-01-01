@@ -8,7 +8,7 @@ from aiogram.exceptions import AiogramError
 from conclave.platform.telegram import Router
 
 
-router = Router(name='app:telegram_bot_description')
+router = Router(name='app-telegram_component-ui-bot_description')
 
 
 BOT_DESCRIPTION = (

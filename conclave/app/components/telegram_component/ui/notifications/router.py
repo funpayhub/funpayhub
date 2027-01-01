@@ -9,7 +9,7 @@ from conclave.app.components.telegram_component.properties import TelegramProper
 from .callbacks import ToggleNotificationsChannelCallback, BulkChangeNotificationsCategoryCallback
 
 
-router = Router(name='app:notifications_ui')
+router = Router(name='app-telegram_component-ui-notifications')
 
 
 @router.callback_query(

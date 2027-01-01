@@ -8,7 +8,7 @@ _mgr = ExpressionsManager({})
 
 
 _mgr.situations_graph.define_situation(
-    situation_id='app.funpay',
+    situation_id='app-funpay_component-expressions-situations-event',
     info=SituationInfo(
         name='Событие на FunPay',
         description='Выражения, которые доступны при любом событии на FunPay.',
@@ -16,40 +16,40 @@ _mgr.situations_graph.define_situation(
 )
 
 _mgr.situations_graph.define_situation(
-    situation_id='app.funpay.message',
+    situation_id='app-funpay_component-expressions-situations-message',
     info=SituationInfo(
         name='Сообщение на FunPay',
         description='Выражения, которые доступны при ответе на сообщение на FunPay.',
     ),
-    parents=('app.funpay',),
+    parents=('app-funpay_component-expressions-situations-event',),
 )
 
 
 _mgr.situations_graph.define_situation(
-    situation_id='app.funpay.order',
+    situation_id='app-funpay_component-expressions-situations-order',
     info=SituationInfo(
         name='Заказ на FunPay',
         description='Выражения, которые доступны при ответе на новые заказ / '
         'изменение статуса заказа на FunPay.',
     ),
-    parents=('app.funpay',),
+    parents=('app-funpay_component-expressions-situations-event',),
 )
 
 _mgr.situations_graph.define_situation(
-    situation_id='app.funpay.new_order',
+    situation_id='app-funpay_component-expressions-situations-new_order',
     info=SituationInfo(
         name='Новый заказ на FunPay',
         description='Выражения, которые доступны при ответе на новый заказ.',
     ),
-    parents=('app.funpay.order',),
+    parents=('app-funpay_component-expressions-situations-order',),
 )
 
 _mgr.situations_graph.define_situation(
-    situation_id='app.funpay.review',
+    situation_id='app-funpay_component-expressions-situations-review',
     info=SituationInfo(
         name='Отзыв на FunPay',
         description='Выражения, которые доступны при ответе на новый отзыв / '
         'измененный отзыв на FunPay.',
     ),
-    parents=('app.funpay',),
+    parents=('app-funpay_component-expressions-situations-event',),
 )

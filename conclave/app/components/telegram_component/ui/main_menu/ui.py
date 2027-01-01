@@ -111,7 +111,7 @@ def _power_buttons(ctx: MenuContext) -> list[Button]:
         button
         for button_id, text, exit_code, style in buttons
         for button in confirmable_button(
-            id=f'app:{button_id}',
+            id=f'app-telegram_component-ui-main_menu-{button_id}',
             ctx=ctx,
             text=text,
             callback_data=StopAppCallback(exit_code=exit_code),
@@ -133,7 +133,7 @@ async def build_main_menu(
 ) -> MenuBuildingSpec:
     menu = MenuSpec()
     check_for_updates_button = Button(
-        button_id='check_for_updates',
+        button_id='app-telegram_component-ui-main_menu-check_for_updates',
         text='🔄 Проверить обновления',
         callback_data=CheckForUpdatesCallback(),
     )
@@ -171,7 +171,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_properties',
+            block_id='app-telegram_component-ui-main_menu-open_properties',
             text=i('⚙️ Настройки'),
             callback_data=OpenMenuCallback(
                 menu_id=PropertiesMenuIDs.properties_menu,
@@ -182,7 +182,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_components',
+            block_id='app-telegram_component-ui-main_menu-open_components',
             text=i('🔌 Интеграции'),
             callback_data=OpenMenuCallback(
                 menu_id=ComponentsUIMenuIDs.components_menu,
@@ -193,7 +193,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_current_chat_notifications',
+            block_id='app-telegram_component-ui-main_menu-open_current_chat_notifications',
             text=i('🔔 Уведомления'),
             callback_data=OpenMenuCallback(
                 menu_id=NotificationsUIMenuIDs.current_chat_notifications,
@@ -204,7 +204,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_goods_sources',
+            block_id='app-telegram_component-ui-main_menu-open_goods_sources',
             text=i('📦 Источники товаров'),
             callback_data=OpenMenuCallback(
                 menu_id=GoodsSourcesMenuIDs.sources_list_menu,
@@ -215,7 +215,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_expressions_list',
+            block_id='app-telegram_component-ui-main_menu-open_expressions_list',
             text=i('♾️ Выражения'),
             callback_data=OpenMenuCallback(
                 menu_id=ExpressionsMenuIDs.situations_list_menu,
@@ -226,7 +226,7 @@ async def build_main_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:open_plugins',
+            block_id='app-telegram_component-ui-main_menu-open_plugins',
             text=i('🧩 Плагины'),
             callback_data=OpenMenuCallback(
                 menu_id=PluginsMenuIDs.plugins_list_menu,

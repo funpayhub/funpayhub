@@ -11,7 +11,7 @@ from conclave.platform.expressions.definition import expression
 
 
 _mgr = ExpressionsManager()
-CATEGORY_PATH = ('app.math',)
+CATEGORY_PATH = ('app-expressions-categories-math',)
 
 # Division keeps 28 digits, results are rounded to 20. This way 100 / 3 * 3 is 100, not 99.99...
 _RESULT_CONTEXT = Context(prec=20)

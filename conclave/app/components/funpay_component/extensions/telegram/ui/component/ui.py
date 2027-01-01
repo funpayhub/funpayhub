@@ -183,7 +183,7 @@ async def funpay_component_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:component:settings',
+            block_id='app-funpay_component-telegram_extension-component-settings',
             text='⚙️ Настройки компонента',
             callback_data=OpenMenuCallback(
                 menu_id=PropertiesMenuIDs.properties_menu,
@@ -193,7 +193,7 @@ async def funpay_component_menu(
     )
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:component:offers_raiser',
+            block_id='app-funpay_component-telegram_extension-component-offers_raiser',
             text='🔺 Автоподнятие',
             callback_data=OpenMenuCallback(
                 menu_id=OffersRaiserMenuIDs.main,
@@ -203,7 +203,7 @@ async def funpay_component_menu(
     )
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:component:first_response_cache',
+            block_id='app-funpay_component-telegram_extension-component-first_response_cache',
             text='✉️ Кэш приветствий',
             callback_data=OpenMenuCallback(
                 menu_id=FirstResponseCacheMenuIDs.chats_list,
@@ -215,7 +215,7 @@ async def funpay_component_menu(
     if funpay_component.bot_state is FunPayBotState.RUNNING:
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='app:funpay_component:component:update_profile',
+                block_id='app-funpay_component-telegram_extension-component-update_profile',
                 text='👤 Обновить профиль',
                 callback_data=UpdateProfileCallback(),
             ),
@@ -226,7 +226,7 @@ async def funpay_component_menu(
 
 @registry.add_menu_modification(
     menu_id=ComponentsUIMenuIDs.components_menu,
-    modification_id='app:funpay_component:add_to_components_menu',
+    modification_id='app-funpay_component-telegram_extension-component-add_to_components_menu',
 )
 async def add_to_components_menu(
     ctx: MenuBuildContext[MenuContext],
@@ -234,7 +234,7 @@ async def add_to_components_menu(
 ) -> MenuBuildingState:
     state.menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:open_component_menu',
+            block_id='app-funpay_component-telegram_extension-component-open_component_menu',
             text='🔷 FunPay',
             callback_data=OpenMenuCallback(
                 menu_id=ComponentMenuIDs.main,

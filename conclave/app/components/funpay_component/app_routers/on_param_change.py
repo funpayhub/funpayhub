@@ -10,12 +10,12 @@ lazy from conclave.app.components.funpay_component.component import FunPayBotSta
 lazy from conclave.app.components.funpay_component.offers_raiser import OffersRaiser
 
 
-router = Router(name='app:funpay_component:on_param_change')
+router = Router(name='app-funpay_component-on_param_change')
 
 
 @router.on_parameter_value_changed(
     lambda parameter, funpay_properties: parameter is funpay_properties.auto_raise,
-    name='app:funpay_component:toggle_auto_raise',
+    name='app-funpay_component-toggle_auto_raise',
 )
 async def on_auto_raise_toggled(
     parameter: BoolParameter,

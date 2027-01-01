@@ -10,7 +10,7 @@ from conclave.platform.expressions.manager.category import ExpressionsCategoryIn
 _mgr = ExpressionsManager()
 
 _mgr.categories_tree.define_node(
-    ['app.profile_info'],
+    ['app-expressions-categories-profile_info'],
     info=ExpressionsCategoryInfo(
         name='Данные профиля',
         description='Выражения, которые подставляют данные профилей разных интеграций.',
@@ -19,7 +19,7 @@ _mgr.categories_tree.define_node(
 
 
 _mgr.categories_tree.define_node(
-    ['app.text'],
+    ['app-expressions-categories-text'],
     info=ExpressionsCategoryInfo(
         name='Работа с текстом',
         description='Выражения для изменения и форматирования текста: '
@@ -28,7 +28,7 @@ _mgr.categories_tree.define_node(
 )
 
 _mgr.categories_tree.define_node(
-    ['app.math'],
+    ['app-expressions-categories-math'],
     info=ExpressionsCategoryInfo(
         name='Математика',
         description='Выражения для расчётов: арифметика, проценты, скидки и округление.',
@@ -36,7 +36,7 @@ _mgr.categories_tree.define_node(
 )
 
 _mgr.categories_tree.define_node(
-    ['app.other'],
+    ['app-expressions-categories-other'],
     info=ExpressionsCategoryInfo(
         name='Разное',
         description='Выражения, которые не относятся к другим категориям: '
@@ -45,7 +45,7 @@ _mgr.categories_tree.define_node(
 )
 
 _mgr.categories_tree.define_node(
-    ['app.event_info'],
+    ['app-expressions-categories-event_info'],
     info=ExpressionsCategoryInfo(
         name='Данные событий',
         description='Выражения, которые подставляют данные о разных событиях: '
@@ -54,7 +54,7 @@ _mgr.categories_tree.define_node(
 )
 
 _mgr.categories_tree.define_node(
-    ['app.attachments'],
+    ['app-expressions-categories-attachments'],
     info=ExpressionsCategoryInfo(
         name='Вложения',
         description='Выражения, которые позволяют прикреплять к сообщениям медиа: '

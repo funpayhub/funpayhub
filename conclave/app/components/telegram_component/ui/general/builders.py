@@ -24,10 +24,10 @@ basic_ui_registry = UIRegistry()
 )
 async def build_value_manual_input_menu(ctx: MenuBuildContext[MenuContext]) -> MenuBuildingSpec:
     menu_spec = MenuSpec()
-    menu_spec.body_text = i('telegram-ui-basic-enter_new_page_number')
+    menu_spec.body_text = i('app-telegram_component-ui-basic-enter_new_page_number')
     menu_spec.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='hubplatform.clear_state',
+            block_id='app-telegram_component-ui-clear_state',
             block=cancel_button(),
         ),
     )

@@ -5,4 +5,4 @@ __all__ = ['OffersRaiserMenuIDs']
 
 
 class OffersRaiserMenuIDs:
-    main = 'app:funpay_component:telegram_extension:offers_raiser:main'
+    main = 'app-funpay_component-telegram_extension-offers_raiser-main'

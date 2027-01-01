@@ -155,7 +155,7 @@ class SituationNode:
 class SituationsGraph:
     def __init__(self) -> None:
         self._root_node = SituationNode(
-            situation_id='hubplatform.always',
+            situation_id='app-expressions-situations-always',
             info=SituationInfo(
                 name='Всегда',
                 description='Выражения, которые доступны в любой момент.',

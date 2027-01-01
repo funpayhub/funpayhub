@@ -44,7 +44,7 @@ async def bind_source_list_menu(
     for source in goods_manager.values():
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'bind_goods_source:{source.source_id}',
+                block_id=f'app-funpay_component-telegram_extension-auto_delivery-bind_goods_source-{source.source_id}',
                 text=f'[{await source.len()}] {source.source_id}',
                 callback_data=BindGoodsSourceToAutoDeliveryCallback(
                     rule=ctx.context.node_path[-1],
@@ -54,7 +54,10 @@ async def bind_source_list_menu(
         )
 
     menu.footer_keyboard.append(
-        KeyboardBlockSpec.prerendered_block(block_id='cancel', block=cancel_button()),
+        KeyboardBlockSpec.prerendered_block(
+            block_id='app-funpay_component-telegram_extension-auto_delivery-cancel',
+            block=cancel_button(),
+        ),
     )
 
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
@@ -76,7 +79,7 @@ async def is_ad_node_filter(
 
 @registry.add_menu_modification(
     menu_id=PropertiesMenuIDs.properties_menu,
-    modification_id='app:replace_sources_list_button',
+    modification_id='app-funpay_component-telegram_extension-auto_delivery-replace_sources_list_button',
     filter=is_ad_node_filter,
 )
 async def replace_sources_list_button_modification(
@@ -85,11 +88,11 @@ async def replace_sources_list_button_modification(
 ) -> MenuBuildingState:
     entry_path = [*ctx.context.node_path, 'goods_source']
     for index, block in enumerate(state.menu.main_keyboard):
-        if block.block_id != f'hubplatform.properties.{":".join(entry_path)}':
+        if block.block_id != f'app-telegram_component-ui-properties-{"-".join(entry_path)}':
             continue
 
         btn = KeyboardBlockSpec.callback_button(
-            block_id='bind_goods_source',
+            block_id='app-funpay_component-telegram_extension-auto_delivery-bind_goods_source',
             text=i('🗳 Источник товаров'),
             callback_data=OpenBindGoodsMenuCallback(rule=ctx.context.node_path[-1]).pack(),
         )

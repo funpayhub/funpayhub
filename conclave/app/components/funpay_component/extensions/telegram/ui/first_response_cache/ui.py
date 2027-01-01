@@ -89,7 +89,7 @@ async def chats_list_menu(
     now = time.time()
 
     edit_reset_after_button = Button(
-        button_id='edit_reset_after',
+        button_id='app-funpay_component-telegram_extension-first_response_cache-edit_reset_after',
         text='✏️ Изменить',
         callback_data=ManualValueInputCallback(
             node_path=list(funpay_props.first_response.timeout.path),
@@ -117,7 +117,7 @@ async def chats_list_menu(
         status = '⏳' if ts + reset_after > now else '🟢'
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'app:funpay_component:first_response_cache:chat:{chat_name}',
+                block_id=f'app-funpay_component-telegram_extension-first_response_cache-chat-{chat_name}',
                 text=f'{status} {chat_name} · {format_ts(ts)}',
                 callback_data=OpenMenuCallback(
                     menu_id=FirstResponseCacheMenuIDs.chat,
@@ -128,7 +128,7 @@ async def chats_list_menu(
 
     menu.footer_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:first_response_cache:add_chat',
+            block_id='app-funpay_component-telegram_extension-first_response_cache-add_chat',
             text='➕ Добавить чат',
             callback_data=StartChatInputCallback(action='add'),
             style='success',
@@ -175,15 +175,15 @@ class ChatMenuBuilder:
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.prerendered_block(
-                block_id='app:funpay_component:first_response_cache:set',
+                block_id='app-funpay_component-telegram_extension-first_response_cache-set',
                 block=[
                     Button(
-                        button_id='set_now',
+                        button_id='app-funpay_component-telegram_extension-first_response_cache-set-now',
                         text='🕒 Отметить сейчас',
                         callback_data=SetChatTimestampToNowCallback(chat_name=chat_name),
                     ),
                     Button(
-                        button_id='set_time',
+                        button_id='app-funpay_component-telegram_extension-first_response_cache-set-time',
                         text='✏️ Указать время',
                         callback_data=StartChatInputCallback(
                             action='set_time',
@@ -195,7 +195,7 @@ class ChatMenuBuilder:
         )
         menu.main_keyboard.append(
             KeyboardBlockSpec.url_button(
-                block_id='app:funpay_component:first_response_cache:open_chat',
+                block_id='app-funpay_component-telegram_extension-first_response_cache-open_chat',
                 text='🌐 Открыть чат',
                 url=f'https://funpay.com/chat/?node={chat_name}',
             ),
@@ -204,9 +204,9 @@ class ChatMenuBuilder:
         if ts != -1:
             menu.footer_keyboard.append(
                 KeyboardBlockSpec.prerendered_block(
-                    block_id='app:funpay_component:first_response_cache:remove',
+                    block_id='app-funpay_component-telegram_extension-first_response_cache-remove',
                     block=confirmable_button(
-                        id='remove_chat',
+                        id='app-funpay_component-telegram_extension-first_response_cache-remove',
                         ctx=ctx.context,
                         text='🗑 Удалить из кэша',
                         callback_data=RemoveChatFromCacheCallback(chat_name=chat_name),
@@ -243,7 +243,7 @@ async def chat_input_menu(ctx: MenuBuildContext[ChatInputMenuContext]) -> MenuBu
 
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='cancel',
+            block_id='app-funpay_component-telegram_extension-first_response_cache-cancel',
             block=cancel_button(open_session_id=ctx.context.return_session_id),
         ),
     )

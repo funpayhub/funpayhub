@@ -44,14 +44,17 @@ async def add_command_menu(
     )
 
     menu.footer_keyboard.append(
-        KeyboardBlockSpec.prerendered_block(block_id='cancel', block=cancel_button()),
+        KeyboardBlockSpec.prerendered_block(
+            block_id='app-funpay_component-telegram_extension-auto_response-cancel',
+            block=cancel_button(),
+        ),
     )
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
 
 
 @registry.add_menu_modification(
     menu_id=PropertiesMenuIDs.properties_menu,
-    modification_id='funpay_component:add_command_button',
+    modification_id='app-funpay_component-telegram_extension-auto_response-add_command_button',
 )
 class AddCommandButtonModification:
     async def filter(
@@ -69,7 +72,7 @@ class AddCommandButtonModification:
     ) -> MenuBuildingState:
         state.menu.footer_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='funpay_component:add_command',
+                block_id='app-funpay_component-telegram_extension-auto_response-add_command',
                 text=i('➕ Добавить команду'),
                 callback_data=AddCommandCallback(),
             ),

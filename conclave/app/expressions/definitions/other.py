@@ -17,7 +17,7 @@ from .math import _number, _result
 
 
 _mgr = ExpressionsManager()
-CATEGORY_PATH = ('app.other',)
+CATEGORY_PATH = ('app-expressions-categories-other',)
 
 TIME_MODES = {
     'time': '%H:%M',

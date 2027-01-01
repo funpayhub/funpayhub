@@ -5,4 +5,4 @@ __all__ = ['AutoResponseMenuIDs']
 
 
 class AutoResponseMenuIDs:
-    add_rule_menu = 'app:funpay_componant:auto_response.add_rule'
+    add_rule_menu = 'app-funpay_component-telegram_extension-auto_response-add_rule'

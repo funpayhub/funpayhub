@@ -8,7 +8,7 @@ from conclave.platform.telegram.fsm import State
 @dataclass
 class AddingAutoResponseRuleState(
     State,
-    identifier='app:funpay_componant:adding_auto_response_rule',
+    identifier='app-funpay_component-telegram_extension-auto_response-adding_rule',
 ):
     session_id: str
     from_session_id: str

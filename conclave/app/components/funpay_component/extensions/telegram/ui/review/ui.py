@@ -145,15 +145,15 @@ class ReviewNotificationBuilder:
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.prerendered_block(
-                block_id='app:funpay_component:telegram_extension:review_ui:first_block',
+                block_id='app-funpay_component-telegram_extension-review-first_block',
                 block=[
                     Button(
-                        button_id='reply',
+                        button_id='app-funpay_component-telegram_extension-review-first_block-reply_in_review',
                         text=i('💬 Ответить на отзыв'),
                         callback_data=ReplyInReviewCallback(order_id=order_id),
                     ),
                     Button(
-                        button_id='reply',
+                        button_id='app-funpay_component-telegram_extension-review-first_block-reply_in_chat',
                         text=i('💬 Написать в чат'),
                         callback_data=ReplyInChatCallback(chat_name=chat_name),
                     ),
@@ -162,7 +162,7 @@ class ReviewNotificationBuilder:
         )
         menu.main_keyboard.append(
             KeyboardBlockSpec.url_button(
-                block_id='app:funpay_component:telegram_extension:review_ui:open_order',
+                block_id='app-funpay_component-telegram_extension-review-open_order',
                 text='🌐 Открыть заказ',
                 url=f'https://funpay.com/orders/{order_id}/',
             ),
@@ -170,7 +170,7 @@ class ReviewNotificationBuilder:
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id='refund',
+                block_id='app-funpay_component-telegram_extension-review-refund',
                 text='💸 Вернуть средства',
                 callback_data=AskRefundCallback(order_id=order_id),
                 style='danger',
@@ -192,9 +192,9 @@ class RefundMenuBuilder:
 
         menu.main_keyboard.append(
             KeyboardBlockSpec.prerendered_block(
-                block_id='app:funpay_component:review_ui:refund',
+                block_id='app-funpay_component-telegram_extension-review-refund',
                 block=confirmable_button(
-                    id='refund',
+                    id='app-funpay_component-telegram_extension-review-refund',
                     ctx=ctx.context,
                     text='Вернуть',
                     style='danger',
@@ -205,7 +205,10 @@ class RefundMenuBuilder:
         )
 
         menu.footer_keyboard.append(
-            KeyboardBlockSpec.prerendered_block(block_id='cancel', block=cancel_button()),
+            KeyboardBlockSpec.prerendered_block(
+                block_id='app-funpay_component-telegram_extension-review-cancel',
+                block=cancel_button(),
+            ),
         )
 
         return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
@@ -219,7 +222,7 @@ async def build_menu(_: Any) -> MenuBuildingSpec:
     menu.header_text = '<h3>💬 Введите текст ответа.<h3>'
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='cancel',
+            block_id='app-funpay_component-telegram_extension-review-cancel',
             block=cancel_button(),
         ),
     )

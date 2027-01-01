@@ -74,7 +74,7 @@ async def build_sources_list_menu(
     for index, source in enumerate(list(goods_manager.values())):
         menu.main_keyboard.append(
             KeyboardBlockSpec.callback_button(
-                block_id=f'hubplatform.goods_sources.open_source.{index}',
+                block_id=f'app-telegram_component-ui-goods_sources-open_source-{index}',
                 text=escape(f'{_short_button_title(str(source))} · {await source.len()}'),
                 callback_data=ui_cbs.OpenMenuCallback(
                     menu_id=GoodsSourcesMenuIDs.source_menu,
@@ -85,23 +85,27 @@ async def build_sources_list_menu(
 
     menu.footer_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='hubplatform.goods_sources.add_file_source',
-            text=translator.translate('telegram-ui-goods_sources-add_file_source'),
+            block_id='app-telegram_component-ui-goods_sources-add_file_source',
+            text=translator.translate('app-telegram_component-ui-goods_sources-add_file_source'),
             callback_data=cbs.StartFileSourceCreationCallback(),
             style='success',
         ),
     )
 
-    menu.header_text = f'<h2>{translator.translate("telegram-ui-goods_sources-list-title")}</h2>'
+    menu.header_text = (
+        f'<h2>{translator.translate("app-telegram_component-ui-goods_sources-list-title")}</h2>'
+    )
     if goods_manager:
         menu.body_text = f"""
 <p>
-    {translator.translate('telegram-ui-goods_sources-sources_connected')}: 
+    {translator.translate('app-telegram_component-ui-goods_sources-sources_connected')}: 
     <b>{len(goods_manager)}</b>.
 </p>
-<i>{translator.translate('telegram-ui-goods_sources-select_source_to_control_it')}</i>"""
+<i>{translator.translate('app-telegram_component-ui-goods_sources-select_source_to_control_it')}</i>"""
     else:
-        menu.body_text = translator.translate('telegram-ui-goods_sources-no_goods_sources')
+        menu.body_text = translator.translate(
+            'app-telegram_component-ui-goods_sources-no_goods_sources',
+        )
 
     return MenuBuildingSpec(menu=menu, finalizer=StripAndNavigationFinalizer())
 
@@ -137,7 +141,10 @@ class SourceMenuBuilder:
             '<hr/>'
         )
 
-        page = ctx.view_state.text_page.get('goods_table', 0)
+        page = ctx.view_state.text_page.get(
+            'app-telegram_component-ui-goods_sources-goods_table',
+            0,
+        )
         pages = max(1, ceil(amount / GOODS_PER_PAGE))
         start = page * GOODS_PER_PAGE
         goods = await source.get_goods(GOODS_PER_PAGE, start=start)
@@ -155,14 +162,18 @@ class SourceMenuBuilder:
                 f'<table bordered striped compact>{"".join(rows)}</table>'
             )
 
-        buttons = text_navigation_buttons(id='goods_table', max_pages=pages, current_page=page)
+        buttons = text_navigation_buttons(
+            id='app-telegram_component-ui-goods_sources-goods_table',
+            max_pages=pages,
+            current_page=page,
+        )
         menu.body_text += (
             f'<tg-button-row>{"".join(i.to_html(hash_service) for i in buttons)}</tg-button-row>'
         )
 
         menu.footer_keyboard.append(
             KeyboardBlockSpec.prerendered_block(
-                'hubplatform.goods_sources.source_actions',
+                'app-telegram_component-ui-goods_sources-source_actions',
                 block=self._source_actions(ctx.context),
             ),
         )
@@ -172,7 +183,7 @@ class SourceMenuBuilder:
         return [
             [
                 Button(
-                    button_id='add_goods',
+                    button_id='app-telegram_component-ui-goods_sources-source_actions-add_goods',
                     text='＋ Добавить',
                     callback_data=cbs.StartGoodsInputCallback(
                         source_id=ctx.source_id,
@@ -181,7 +192,7 @@ class SourceMenuBuilder:
                     style='success',
                 ),
                 Button(
-                    button_id='remove_goods',
+                    button_id='app-telegram_component-ui-goods_sources-source_actions-remove_goods',
                     text='− Удалить',
                     callback_data=cbs.StartGoodsInputCallback(
                         source_id=ctx.source_id,
@@ -192,12 +203,12 @@ class SourceMenuBuilder:
             ],
             [
                 Button(
-                    button_id='export_goods',
+                    button_id='app-telegram_component-ui-goods_sources-source_actions-export_goods',
                     text='↧ Выгрузить',
                     callback_data=cbs.ExportGoodsCallback(source_id=ctx.source_id),
                 ),
                 Button(
-                    button_id='replace_goods',
+                    button_id='app-telegram_component-ui-goods_sources-source_actions-replace_goods',
                     text='↥ Заменить',
                     callback_data=cbs.StartGoodsInputCallback(
                         source_id=ctx.source_id,
@@ -207,7 +218,7 @@ class SourceMenuBuilder:
                 ),
             ],
             confirmable_button(
-                id='delete_source',
+                id='app-telegram_component-ui-goods_sources-source_actions-delete_source',
                 ctx=ctx,
                 text='Удалить источник',
                 callback_data=cbs.DeleteSourceCallback(source_id=ctx.source_id),
@@ -233,7 +244,7 @@ async def build_file_source_input_menu(
     menu.footer_text = '<i>Название не должно содержать путь.</i>'
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='hubplatform.goods_sources.cancel_file_source_input',
+            block_id='app-telegram_component-ui-goods_sources-cancel_file_source_input',
             block=cancel_button(open_session_id=ctx.context.return_session_id),
         ),
     )
@@ -279,7 +290,7 @@ async def build_source_input_menu(
 
     menu.footer_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            'hubplatform.goods_sources.cancel_source_input',
+            'app-telegram_component-ui-goods_sources-cancel_source_input',
             block=cancel_button(open_session_id=ctx.context.return_session_id),
         ),
     )

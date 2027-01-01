@@ -148,7 +148,7 @@ async def offers_raiser_menu(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.callback_button(
-            block_id='app:funpay_component:offers_raiser:toggle',
+            block_id='app-funpay_component-telegram_extension-offers_raiser-toggle',
             text='⏹ Выключить автоподнятие' if enabled else '▶️ Включить автоподнятие',
             callback_data=NextValueCallback(node_path=list(funpay_props.auto_raise.path)),
             style='danger' if enabled else 'success',
@@ -156,15 +156,15 @@ async def offers_raiser_menu(
     )
     menu.main_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='app:funpay_component:offers_raiser:update',
+            block_id='app-funpay_component-telegram_extension-offers_raiser-update',
             block=[
                 Button(
-                    button_id='rerender',
+                    button_id='app-funpay_component-telegram_extension-offers_raiser-update-rerender',
                     text='🔄 Обновить',
                     callback_data=RerenderMenuCallback(),
                 ),
                 Button(
-                    button_id='update_profile',
+                    button_id='app-funpay_component-telegram_extension-offers_raiser-update-profile',
                     text='👤 Обновить профиль',
                     callback_data=UpdateProfileCallback(),
                 ),

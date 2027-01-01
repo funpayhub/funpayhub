@@ -18,7 +18,7 @@ from . import (
 from .menu_ids import BasicUIMenuIDs
 
 
-ui_router = Router(name='hubplatform.ui_router')
+ui_router = Router(name='app-telegram_component-ui-router')
 
 
 @ui_router.callback_query(cbs.OpenMenuCallback.filter())
@@ -80,7 +80,7 @@ async def toggle_confirmation(
     ui_manager: UIManager,
     cbd: cbs.ToggleConfirmationCallback,
 ) -> None:
-    key = f'open_confirmation:{cbd.confirmation_id}'
+    key = f'app-telegram_component-ui-open_confirmation-{cbd.confirmation_id}'
     async with ui_manager.edit_session(
         session_id=cbd.session_id,
         rerender=True,

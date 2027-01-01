@@ -5,9 +5,9 @@ __all__ = ['PluginsMenuIDs']
 
 
 class PluginsMenuIDs:
-    plugins_list_menu = 'hubplatform.plugins.list'
-    plugin_menu = 'hubplatform.plugins.plugin'
-    confirm_installation_menu = 'hubplatform.plugins.confirm_installation'
-    repositories_list_menu = 'hubplatform.plugins.repositories'
-    repository_menu = 'hubplatform.plugins.repository'
-    repository_plugin_menu = 'hubplatform.plugins.repository_plugin'
+    plugins_list_menu = 'app-telegram_component-ui-plugins-list'
+    plugin_menu = 'app-telegram_component-ui-plugins-plugin'
+    confirm_installation_menu = 'app-telegram_component-ui-plugins-confirm_installation'
+    repositories_list_menu = 'app-telegram_component-ui-plugins-repositories_list'
+    repository_menu = 'app-telegram_component-ui-plugins-repository_page'
+    repository_plugin_menu = 'app-telegram_component-ui-plugins-repository_plugin'

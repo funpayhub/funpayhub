@@ -105,7 +105,7 @@ class FPBESession(AioHttpSession):
                     if retries < self._max_retries:
                         logger.warning(
                             i(
-                                'fp_component-logs-session-429_paused',
+                                'app-funpay_component-session-logs-too_many_requests_paused',
                                 'FunPay answered %s with 429 (Too Many Requests). '
                                 'Pausing these requests for %.1f seconds.',
                             ),
@@ -116,7 +116,7 @@ class FPBESession(AioHttpSession):
                 if retries >= self._max_retries:
                     logger.warning(
                         i(
-                            'fp_component-logs-session-429_gave_up',
+                            'app-funpay_component-session-logs-too_many_requests_gave_up',
                             'FunPay answered %s with 429 (Too Many Requests) %d times in a row. '
                             'Giving up.',
                         ),

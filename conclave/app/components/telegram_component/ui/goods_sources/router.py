@@ -34,7 +34,7 @@ from ._internal import (
 )
 
 
-goods_sources_router = Router(name='hubplatform.goods_sources')
+goods_sources_router = Router(name='app-telegram_component-ui-goods_sources')
 
 
 async def _read_goods(m: Message) -> list[str]:

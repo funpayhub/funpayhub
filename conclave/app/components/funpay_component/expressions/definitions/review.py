@@ -15,8 +15,11 @@ _mgr = ExpressionsManager({})
 
 @_mgr.register(
     call_key='review',
-    category=['app.event_info'],
-    situations=['app.funpay.order', 'app.funpay.review'],
+    category=['app-expressions-categories-event_info'],
+    situations=[
+        'app-funpay_component-expressions-situations-order',
+        'app-funpay_component-expressions-situations-review',
+    ],
 )
 @expression(
     FunPayReviewTrait,

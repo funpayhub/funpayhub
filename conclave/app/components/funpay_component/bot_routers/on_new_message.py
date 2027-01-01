@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from ..properties.first_response import FirstResponseToOfferNode
 
 
-router = Router(name='app:on_new_message')
+router = Router(name='app-funpay_component-on_new_message')
 
 
 async def command_filter(
@@ -52,7 +52,7 @@ async def command_filter(
 
 @router.on_new_message(
     command_filter,
-    name='app:funpay_component:run_command',
+    name='app-funpay_component-run_command',
     outer_middlewares=[
         resolve_futures(Keys.auto_response.generated_response, Keys.auto_response.sent_messages),
     ],
@@ -81,7 +81,7 @@ SYSTEM_SENDER_IDS = (0, 500)
 
 
 @router.on_new_message(
-    name='app:funpay_component:first_response',
+    name='app-funpay_component-first_response',
     outer_middlewares=[
         resolve_futures(Keys.first_response.generated_response, Keys.first_response.sent_messages),
     ],

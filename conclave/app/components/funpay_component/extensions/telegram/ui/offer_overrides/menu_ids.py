@@ -5,4 +5,4 @@ __all__ = ['OfferOverridesMenuIDs']
 
 
 class OfferOverridesMenuIDs:
-    add_offer_menu = 'app:funpay_component:telegram_extension:offer_overrides:add_offer'
+    add_offer_menu = 'app-funpay_component-telegram_extension-offer_overrides-add_offer'

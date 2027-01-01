@@ -11,7 +11,7 @@ from conclave.platform.telegram.fsm import State
 @dataclass
 class AddingOfferOverrideState(
     State,
-    identifier='app:funpay_component:telegram_extension:offer_overrides:adding_offer',
+    identifier='app-funpay_component-telegram_extension-offer_overrides-adding_offer',
 ):
     node_path: list[str]
     session_id: str

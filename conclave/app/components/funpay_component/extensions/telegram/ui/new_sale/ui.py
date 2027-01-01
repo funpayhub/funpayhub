@@ -88,23 +88,31 @@ async def build_new_sale_notification(
 
     menu.main_keyboard.append(
         KeyboardBlockSpec.prerendered_block(
-            block_id='app:funpay_component:telegram_extension:new_sale_ui:actions',
+            block_id='app-funpay_component-telegram_extension-new_sale-actions',
             block=[
                 Button(
-                    button_id='reply',
+                    button_id='app-funpay_component-telegram_extension-new_sale-actions-reply',
                     text='💬 Ответить',
                     callback_data=ReplyInChatCallback(chat_name=chat_name),
                     hash=False,
                 ),
                 Button(
-                    button_id='refund',
+                    button_id='app-funpay_component-telegram_extension-new_sale-actions-refund',
                     text='💸 Возврат',
                     callback_data=AskRefundCallback(order_id=order.order_uid),
                     style='danger',
                     hash=False,
                 ),
-                Button(button_id='open_order', text='🌐 Заказ', url=order_url),
-                Button(button_id='open_chat', text='🗨️ Чат', url=chat_url),
+                Button(
+                    button_id='app-funpay_component-telegram_extension-new_sale-actions-open_order',
+                    text='🌐 Заказ',
+                    url=order_url,
+                ),
+                Button(
+                    button_id='app-funpay_component-telegram_extension-new_sale-actions-open_chat',
+                    text='🗨️ Чат',
+                    url=chat_url,
+                ),
             ],
         ),
     )

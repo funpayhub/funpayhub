@@ -12,7 +12,7 @@ from .properties import NodeMenuContext, PropertiesMenuIDs
 from .main_menu.menu_ids import MainMenuUIMenuIDs
 
 
-router = Router(name='app:telegram_commands')
+router = Router(name='app-telegram_component-ui-commands')
 
 
 @router.message(Command('menu'))

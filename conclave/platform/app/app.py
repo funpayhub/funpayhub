@@ -115,7 +115,7 @@ class App:
             else ExpressionsManager(self._app_context)
         )
         self._translator = translator if translator is not None else FluentTranslator()
-        self._router = Router(name='App')
+        self._router = Router(name='app-root')
         self._dispatcher = Dispatcher(router=self._router, event_context=self._app_context)
 
         self._properties.on_node_attached_hook = self._on_node_attached_hook
@@ -346,7 +346,7 @@ class App:
             asyncio.create_task(component.run(), name=component.component_name)
             for component in self._components.values()
         }
-        stop_task = asyncio.create_task(self._stop_signal.wait(), name='App.StopSignal')
+        stop_task = asyncio.create_task(self._stop_signal.wait(), name='app-stop_signal')
         tasks.add(stop_task)
 
         self._state = AppState.RUNNING

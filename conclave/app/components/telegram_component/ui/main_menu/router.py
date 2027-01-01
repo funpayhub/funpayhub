@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from conclave.platform.app import App
 
 
-router = Router(name='app:telegram_component:main_menu')
+router = Router(name='app-telegram_component-ui-main_menu')
 
 
 STOP_MESSAGES: dict[int, str] = {

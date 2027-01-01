@@ -94,7 +94,7 @@ class FunPayComponent(AppComponent):
             ),
             session=self._session,
         )
-        self._bot_router = Router(name='app:funpay_component:root')
+        self._bot_router = Router(name='app-funpay_component-root')
         self._bot_router.outer_middleware.register_middleware(futures_middleware)
         self._dispatcher = Dispatcher(self._bot_router)
         self._component_state = FunPayComponentState.INIT
@@ -116,7 +116,7 @@ class FunPayComponent(AppComponent):
             )
         )
         self._profile: ProfilePage | None = None
-        self._component_router = ComponentRouter(name='app:funpay_component:component_root')
+        self._component_router = ComponentRouter(name='app-funpay_component-component_root')
         self._component_dispatcher = ComponentDispatcher(router=self._component_router)
         self._offers_raiser = OffersRaiser(self._bot, self._component_dispatcher)
 
@@ -130,14 +130,18 @@ class FunPayComponent(AppComponent):
         if self._component_state is not FunPayComponentState.INIT:
             return
 
-        logger.info(i('fp_component-logs-setting_up_component', 'Setting up component...'))
-        logger.info(i('fp_component-logs-setting_up_properties', 'Setting up properties...'))
+        logger.info(i('app-funpay_component-logs-setting_up_component', 'Setting up component...'))
+        logger.info(
+            i('app-funpay_component-logs-setting_up_properties', 'Setting up properties...'),
+        )
         app.properties.attach_node(self._properties)
 
-        logger.info(i('fp_component-logs-loading_greetings_cache', 'Loading greetings cache...'))
+        logger.info(
+            i('app-funpay_component-logs-loading_greetings_cache', 'Loading greetings cache...'),
+        )
         await self._first_response_cache.load()
 
-        logger.info(i('fp_component-logs-setting_up_context', 'Setting up context...'))
+        logger.info(i('app-funpay_component-logs-setting_up_context', 'Setting up context...'))
         self._setup_context(app.app_context)
         self._dispatcher._event_context = app.app_context
         self._dispatcher._event_context_proxy = MappingProxyType(self._dispatcher._event_context)
@@ -146,21 +150,27 @@ class FunPayComponent(AppComponent):
             self._component_dispatcher._event_context,
         )
 
-        logger.info(i('fp_component-logs-setting_up_handlers', 'Setting up app event handlers...'))
+        logger.info(
+            i('app-funpay_component-logs-setting_up_handlers', 'Setting up app event handlers...'),
+        )
         app.router.attach_router(on_param_change_app_router)
 
-        logger.info(i('fp_component-logs-setting_up_expressions', 'Setting up expressions...'))
+        logger.info(
+            i('app-funpay_component-logs-setting_up_expressions', 'Setting up expressions...'),
+        )
         component_manager = get_funpay_component_expressions_manager()
         app.expressions_manager.merge_from(component_manager)
 
-        logger.info(i('fp_component-logs-setting_up_telegram', 'Loading telegram extension...'))
-        app.add_component_extension('app:telegram', make_telegram_extension(self))
+        logger.info(
+            i('app-funpay_component-logs-setting_up_telegram', 'Loading telegram extension...'),
+        )
+        app.add_component_extension('app-telegram_component', make_telegram_extension(self))
 
         # todo: fix
         for source in _locale_sources(files('conclave.app.components.telegram_component')):
             app.translator.add_translations(source)
 
-        logger.info(i('fp_component-logs-checking_golden_key', 'Checking golden_key...'))
+        logger.info(i('app-funpay_component-logs-checking_golden_key', 'Checking golden_key...'))
         await self._check_golden_key()
         self._component_state = FunPayComponentState.READY
 
@@ -184,14 +194,17 @@ class FunPayComponent(AppComponent):
             await self._bot.update()
         except UnauthenticatedError:
             logger.warning(
-                i('fp_component-logs-invalid_golden_key', 'Auth failed: invalid golden key.'),
+                i(
+                    'app-funpay_component-logs-invalid_golden_key',
+                    'Auth failed: invalid golden key.',
+                ),
             )
             self._bot_state = FunPayBotState.NOT_AUTHENTICATED
             return
         except Exception:
             logger.error(
                 i(
-                    'fp_component-logs-error_while_checking_golden_key',
+                    'app-funpay_component-logs-error_while_checking_golden_key',
                     'An error occurred while checking golden key.',
                 ),
                 exc_info=True,
@@ -201,15 +214,23 @@ class FunPayComponent(AppComponent):
 
         if self._bot.userid == -1:
             logger.warning(
-                i('fp_component-logs-invalid_golden_key', 'Auth failed: invalid golden key.'),
+                i(
+                    'app-funpay_component-logs-invalid_golden_key',
+                    'Auth failed: invalid golden key.',
+                ),
             )
             self._bot_state = FunPayBotState.NOT_AUTHENTICATED
             return
 
-        logger.info(i('fp_component-logs-fp_auth_succeeded', 'FunPay successfully authenticated!'))
-        logger.info(i('fp_component-logs-fp_auth_userid', 'User ID: %d'), self._bot.userid)
-        logger.info(i('fp_component-logs-fp_auth_username', 'Username: %s'), self._bot.username)
-        logger.info(i('fp_component-logs-locale', 'Locale: %s'), self._bot.locale.name)
+        logger.info(
+            i('app-funpay_component-logs-fp_auth_succeeded', 'FunPay successfully authenticated!'),
+        )
+        logger.info(i('app-funpay_component-logs-fp_auth_userid', 'User ID: %d'), self._bot.userid)
+        logger.info(
+            i('app-funpay_component-logs-fp_auth_username', 'Username: %s'),
+            self._bot.username,
+        )
+        logger.info(i('app-funpay_component-logs-locale', 'Locale: %s'), self._bot.locale.name)
         self._bot_state = FunPayBotState.READY
 
     async def _start_bot(self) -> None:
@@ -220,7 +241,10 @@ class FunPayComponent(AppComponent):
             )
         except Exception:
             logger.error(
-                i('fp_component-logs-bot_stopped_with_error', 'FunPay bot stopped with an error.'),
+                i(
+                    'app-funpay_component-logs-bot_stopped_with_error',
+                    'FunPay bot stopped with an error.',
+                ),
                 exc_info=True,
             )
         finally:
@@ -237,13 +261,13 @@ class FunPayComponent(AppComponent):
             self._bot_state = FunPayBotState.STARTING
             await self._check_golden_key()
         if self._bot_state is not FunPayBotState.READY:
-            logger.warning(i('fp_component-logs-bot_not_ready', 'FunPay bot not ready.'))
+            logger.warning(i('app-funpay_component-logs-bot_not_ready', 'FunPay bot not ready.'))
             return
 
         self._bot_state = FunPayBotState.RUNNING
         self._bot_task = asyncio.create_task(
             self._start_bot(),
-            name='app:funpay_component:bot',
+            name='app-funpay_component-bot',
             eager_start=True,
         )
         await self.propagate_event(BotStartedEvent())
@@ -264,7 +288,7 @@ class FunPayComponent(AppComponent):
         if self._component_state is not FunPayComponentState.READY:
             logger.warning(
                 i(
-                    'fp_component-logs-cant_start_component_not_ready',
+                    'app-funpay_component-logs-cant_start_component_not_ready',
                     'Cannot start FunPay component: not ready.',
                 ),
             )
@@ -314,7 +338,7 @@ class FunPayComponent(AppComponent):
 
     @property
     def component_name(self) -> str:
-        return 'app:funpay'
+        return 'app-funpay_component'
 
     @property
     def session(self) -> FPBESession:

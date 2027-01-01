@@ -28,7 +28,7 @@ from .menu_ids import OfferOverridesMenuIDs
 from .callbacks import AddOfferOverrideCallback, OpenAddOfferOverrideMenuCallback
 
 
-router = Router(name='app:funpay_component:telegram_extension:offer_overrides')
+router = Router(name='app-funpay_component-telegram_extension-offer_overrides')
 
 
 @router.callback_query(OpenAddOfferOverrideMenuCallback.filter())

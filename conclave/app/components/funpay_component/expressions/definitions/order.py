@@ -16,8 +16,11 @@ _mgr = ExpressionsManager({})
 
 @_mgr.register(
     call_key='order',
-    category=['app.event_info'],
-    situations=['app.funpay.order', 'app.funpay.review'],
+    category=['app-expressions-categories-event_info'],
+    situations=[
+        'app-funpay_component-expressions-situations-order',
+        'app-funpay_component-expressions-situations-review',
+    ],
 )
 @expression(
     FunPayOrderTrait,
@@ -151,7 +154,11 @@ async def order_info(
     )
 
 
-@_mgr.register(call_key='goods', category=['app.other'], situations=['app.funpay.new_order'])
+@_mgr.register(
+    call_key='goods',
+    category=['app-expressions-categories-other'],
+    situations=['app-funpay_component-expressions-situations-new_order'],
+)
 @expression(
     FunPayGoodsTrait,
     docs=ExpressionDocs(

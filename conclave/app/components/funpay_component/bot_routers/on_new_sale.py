@@ -24,11 +24,11 @@ if TYPE_CHECKING:
     from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
 
 
-router = Router(name='app:on_new_sale')
+router = Router(name='app-funpay_component-on_new_sale')
 
 
 @router.on_new_sale(
-    name='app:funpay_component:auto_delivery',
+    name='app-funpay_component-auto_delivery',
     outer_middlewares=[
         resolve_futures(
             Keys.auto_delivery.goods,
@@ -50,7 +50,7 @@ async def deliver_goods(
     if node is None:
         logger.info(
             i(
-                'fp_component-auto_delivery-no_rule',
+                'app-funpay_component-auto_delivery-logs-no_rule',
                 'No auto delivery rule for order %s (%s). Goods will not be delivered.',
             ),
             order.order_uid,
@@ -61,7 +61,7 @@ async def deliver_goods(
     if not node.auto_delivery.value or not node.delivery_text.value:
         logger.info(
             i(
-                'fp_component-auto_delivery-disabled',
+                'app-funpay_component-auto_delivery-logs-disabled',
                 'Auto delivery rule %s for order %s is disabled. Goods will not be delivered.',
             ),
             node.clean_id,
@@ -80,7 +80,7 @@ async def deliver_goods(
         except Exception:
             logger.error(
                 i(
-                    'fp_component-auto_delivery-unable_to_get_goods',
+                    'app-funpay_component-auto_delivery-logs-unable_to_get_goods',
                     'Unable to get %d goods from source %s for order %s.',
                 ),
                 amount,
@@ -100,7 +100,7 @@ async def deliver_goods(
     except Exception:
         logger.error(
             i(
-                'fp_component-auto_delivery-unable_to_deliver',
+                'app-funpay_component-auto_delivery-logs-unable_to_deliver',
                 'Unable to deliver goods for order %s.',
             ),
             order.order_uid,
@@ -113,7 +113,7 @@ async def deliver_goods(
             except Exception:
                 logger.error(
                     i(
-                        'fp_component-auto_delivery-unable_to_return_goods',
+                        'app-funpay_component-auto_delivery-logs-unable_to_return_goods',
                         'Unable to return goods of order %s to source %s: %s',
                     ),
                     order.order_uid,
@@ -126,7 +126,7 @@ async def deliver_goods(
 
     logger.info(
         i(
-            'fp_component-auto_delivery-done',
+            'app-funpay_component-auto_delivery-logs-done',
             'Goods for order %s have been delivered (%d pcs. from source %s).',
         ),
         order.order_uid,

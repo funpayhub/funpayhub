@@ -9,7 +9,7 @@ from aiogram.types import (
 from aiogram.fsm.context import FSMContext
 from pyconfigtree.exceptions import PyConfigTreeError
 
-from conclave.platform.i18n import Translator
+from conclave.platform.i18n import Translator, i
 from conclave.platform.telegram import Router
 from conclave.platform.telegram.ui import UIManager
 from conclave.platform.logging.loggers import telegram as telegram_logger
@@ -22,7 +22,7 @@ from . import (
 from .menu_ids import PropertiesMenuIDs
 
 
-props_router = Router(name='hubplatform.pyconfigtree')
+props_router = Router(name='app-telegram_component-ui-properties')
 logger = telegram_logger.ui
 
 
@@ -113,7 +113,7 @@ async def change_value(
         await data.node.set_value(value)
         await state.clear()
     except PyConfigTreeError:
-        await m.answer(translator.translate('error-changing-parameter-value'))
+        await m.answer(translator.translate(i('❌ Не удалось изменить значение параметра.')))
         return
 
     await ui_manager.clone_session(session_id=data.open_session, environment=m)
@@ -227,7 +227,7 @@ async def insert_list_items(
             await data.node.set_value(new_value)
         await state.clear()
     except PyConfigTreeError:
-        await m.answer(translator.translate('error-changing-parameter-value'))
+        await m.answer(translator.translate(i('❌ Не удалось изменить значение параметра.')))
         return
 
     if data.before and data.index is not None:

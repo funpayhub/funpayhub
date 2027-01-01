@@ -32,14 +32,14 @@ from conclave.platform.expressions.manager import EvaluationResult
 
 
 class AutoResponse:
-    """Futures of the auto response to a command (handler ``app:funpay_component:run_command``).
+    """Futures of the auto response to a command (handler ``app-funpay_component-run_command``).
 
     Created for every :class:`~funpaybotengine.dispatching.events.NewMessage` (and its
     subclasses). Each future resolves to ``None`` if the message was not identified as a command.
     """
 
     generated_response: Final = FutureKey[EvaluationResult | None](
-        'app:funpay_component:auto_response:generated_response',
+        'app-funpay_component-auto_response-generated_response',
     )
     """Response text of the command after evaluating its expressions.
 
@@ -47,7 +47,7 @@ class AutoResponse:
     """
 
     sent_messages: Final = FutureKey[list[Message] | None](
-        'app:funpay_component:auto_response:sent_response',
+        'app-funpay_component-auto_response-sent_response',
     )
     """Messages sent to the chat as the response.
 
@@ -56,14 +56,14 @@ class AutoResponse:
 
 
 class FirstResponse:
-    """Futures of the greeting in a new chat (handler ``app:funpay_component:first_response``).
+    """Futures of the greeting in a new chat (handler ``app-funpay_component-first_response``).
 
     Created for every :class:`~funpaybotengine.dispatching.events.NewMessage` (and its
     subclasses). Each future resolves to ``None`` if the handler decides not to send a greeting.
     """
 
     generated_response: Final = FutureKey[EvaluationResult | None](
-        'app:funpay_component:first_response:generated_response',
+        'app-funpay_component-first_response-generated_response',
     )
     """Greeting text after evaluating its expressions.
 
@@ -71,7 +71,7 @@ class FirstResponse:
     """
 
     sent_messages: Final = FutureKey[list[Message] | None](
-        'app:funpay_component:first_response:sent_response',
+        'app-funpay_component-first_response-sent_response',
     )
     """Messages sent to the chat as the greeting.
 
@@ -82,14 +82,14 @@ class FirstResponse:
 class ReviewReplyInChat:
     """Futures of the reply to a review in the order chat.
 
-    Handler: ``app:funpay_component:reply_in_chat``.
+    Handler: ``app-funpay_component-reply_in_chat``.
     Created for every :class:`~funpaybotengine.dispatching.events.NewReview` and
     :class:`~funpaybotengine.dispatching.events.ReviewChanged`.
     Each future resolves to ``None`` if the handler decides not to send a reply.
     """
 
     generated_response: Final = FutureKey[EvaluationResult | None](
-        'app:funpay_component:review_reply:in_chat:generated_response',
+        'app-funpay_component-review_reply-in_chat-generated_response',
     )
     """Chat reply text after evaluating its expressions.
 
@@ -97,7 +97,7 @@ class ReviewReplyInChat:
     """
 
     sent_messages: Final = FutureKey[list[Message] | None](
-        'app:funpay_component:review_reply:in_chat:sent_response',
+        'app-funpay_component-review_reply-in_chat-sent_response',
     )
     """Messages sent to the order chat as the reply.
 
@@ -106,7 +106,7 @@ class ReviewReplyInChat:
 
 
 class ReviewReplyInReview:
-    """Futures of the reply in the review (handler ``app:funpay_component:reply_in_review``).
+    """Futures of the reply in the review (handler ``app-funpay_component-reply_in_review``).
 
     Created for every :class:`~funpaybotengine.dispatching.events.NewReview` and
     :class:`~funpaybotengine.dispatching.events.ReviewChanged`.
@@ -114,7 +114,7 @@ class ReviewReplyInReview:
     """
 
     generated_response: Final = FutureKey[EvaluationResult | None](
-        'app:funpay_component:review_reply:in_review:generated_response',
+        'app-funpay_component-review_reply-in_review-generated_response',
     )
     """Review reply text after evaluating its expressions.
 
@@ -122,19 +122,19 @@ class ReviewReplyInReview:
     """
 
     sent: Final = FutureKey[bool | None](
-        'app:funpay_component:review_reply:in_review:sent_response',
+        'app-funpay_component-review_reply-in_review-sent_response',
     )
     """``True`` if the reply is posted in the review."""
 
 
 class AutoDelivery:
-    """Futures of the goods delivery (handler ``app:funpay_component:auto_delivery``).
+    """Futures of the goods delivery (handler ``app-funpay_component-auto_delivery``).
 
     Created for every :class:`~funpaybotengine.dispatching.events.NewSale`.
     Each future resolves to ``None`` if the handler decides not to deliver anything.
     """
 
-    goods: Final = FutureKey[list[str] | None]('app:funpay_component:auto_delivery:goods')
+    goods: Final = FutureKey[list[str] | None]('app-funpay_component-auto_delivery-goods')
     """Goods taken from the goods source of the auto delivery rule.
 
     An empty list if the rule has no goods source.
@@ -144,7 +144,7 @@ class AutoDelivery:
     """
 
     generated_response: Final = FutureKey[EvaluationResult | None](
-        'app:funpay_component:auto_delivery:generated_response',
+        'app-funpay_component-auto_delivery-generated_response',
     )
     """Delivery text after evaluating its expressions.
 
@@ -152,7 +152,7 @@ class AutoDelivery:
     """
 
     sent_messages: Final = FutureKey[list[Message] | None](
-        'app:funpay_component:auto_delivery:sent_response',
+        'app-funpay_component-auto_delivery-sent_response',
     )
     """Messages sent to the order chat with the delivery.
 

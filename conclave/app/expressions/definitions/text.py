@@ -9,7 +9,7 @@ from conclave.platform.expressions.definition import expression
 
 
 _mgr = ExpressionsManager()
-CATEGORY_PATH = ('app.text',)
+CATEGORY_PATH = ('app-expressions-categories-text',)
 
 
 @_mgr.register(call_key='upper', category=CATEGORY_PATH)

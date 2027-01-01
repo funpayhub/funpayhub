@@ -112,7 +112,7 @@ class TelegramComponent(AppComponent):
 
     @property
     def component_name(self) -> str:
-        return 'app:telegram'
+        return 'app-telegram_component'
 
     @property
     def properties(self) -> TelegramProperties:

@@ -84,7 +84,7 @@ class GitHubVersionsManager(VersionsManager):
         if not versions:
             raise exc.VersionManagerError(
                 i(
-                    'app-version-github-no_versions_error',
+                    'app-versions_manager-github-no_versions_error',
                     f'GitHub repo {self._repo_url} does not have any versions yet.',
                     {'repo_url': self._repo_url},
                 ),
@@ -112,7 +112,7 @@ class GitHubVersionsManager(VersionsManager):
                 raise exc.VersionNotFoundError(
                     version=version,
                     msg=i(
-                        'app-version-github-version_not_found_error',
+                        'app-versions_manager-github-version_not_found_error',
                         f'GitHub repo {self._repo_url} does not have version {version}.',
                         {'repo_url': self._repo_url, 'version': str(version)},
                     ),
@@ -124,7 +124,7 @@ class GitHubVersionsManager(VersionsManager):
             raise exc.VersionNotFoundError(
                 version=version,
                 msg=i(
-                    'app-version-github-version_not_found_error',
+                    'app-versions_manager-github-version_not_found_error',
                     f'GitHub repo {self._repo_url} does not have version {version}.',
                     {'repo_url': self._repo_url, 'version': str(version)},
                 ),

@@ -15,7 +15,10 @@ __all__ = [
 from conclave.platform.telegram.ui.session_callback_data import SessionCallbackData
 
 
-class OpenPluginCallback(SessionCallbackData, identifier='hubplatform.plugins.open_plugin'):
+class OpenPluginCallback(
+    SessionCallbackData,
+    identifier='app-telegram_component-ui-plugins-open_plugin',
+):
     """Opens the menu of a plugin.
 
     :param package_name: Package name of the plugin.
@@ -29,7 +32,7 @@ class OpenPluginCallback(SessionCallbackData, identifier='hubplatform.plugins.op
 
 class TogglePluginCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.set_plugin_enabled',
+    identifier='app-telegram_component-ui-plugins-set_plugin_enabled',
 ):
     """Enables or disables a plugin."""
 
@@ -37,7 +40,10 @@ class TogglePluginCallback(
     enabled: bool
 
 
-class DeletePluginCallback(SessionCallbackData, identifier='hubplatform.plugins.delete_plugin'):
+class DeletePluginCallback(
+    SessionCallbackData,
+    identifier='app-telegram_component-ui-plugins-delete_plugin',
+):
     """Deletes one copy of a plugin.
 
     :param path: Path to the plugin folder. Unlike an index, it always means the same copy.
@@ -48,7 +54,7 @@ class DeletePluginCallback(SessionCallbackData, identifier='hubplatform.plugins.
 
 class InstallPreparedPluginCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.install_prepared_plugin',
+    identifier='app-telegram_component-ui-plugins-install_prepared_plugin',
 ):
     """Installs the plugin from the confirmation menu.
 
@@ -64,7 +70,7 @@ class InstallPreparedPluginCallback(
 
 class DiscardPreparedPluginCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.discard_prepared_plugin',
+    identifier='app-telegram_component-ui-plugins-discard_prepared_plugin',
 ):
     """Cancels the installation of the plugin from the confirmation menu.
 
@@ -78,7 +84,7 @@ class DiscardPreparedPluginCallback(
 
 class OpenRepositoryCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.open_repository',
+    identifier='app-telegram_component-ui-plugins-open_repository',
 ):
     """Opens the list of plugins from a repository."""
 
@@ -87,7 +93,7 @@ class OpenRepositoryCallback(
 
 class OpenRepositoryPluginCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.open_repository_plugin',
+    identifier='app-telegram_component-ui-plugins-open_repository_plugin',
 ):
     """Opens the menu of a plugin from a repository."""
 
@@ -97,7 +103,7 @@ class OpenRepositoryPluginCallback(
 
 class InstallReleaseCallback(
     SessionCallbackData,
-    identifier='hubplatform.plugins.install_release',
+    identifier='app-telegram_component-ui-plugins-install_release',
 ):
     """Downloads and installs one version of a plugin from a repository."""
 

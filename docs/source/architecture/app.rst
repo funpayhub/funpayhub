@@ -62,11 +62,11 @@
 Компонент - это самостоятельная часть приложения, которая отвечает за одну большую задачу.
 На данный момент в *Conclave* есть два стандартных компонента:
 
-* | ``app:telegram`` - Telegram-бот, через который пользователь управляет приложением;
+* | ``app-telegram_component`` - Telegram-бот, через который пользователь управляет приложением;
   | Экземпляр :class:`~conclave.app.components.telegram_component.component.TelegramComponent`.
   | В контексте доступен под ключом ``telegram_component``.
 
-* | ``app:funpay`` - FunPay бот: выдача заказов, авто-ответы на сообщения и т.д.
+* | ``app-funpay_component`` - FunPay бот: выдача заказов, авто-ответы на сообщения и т.д.
   | Экземпляр :class:`~conclave.app.components.funpay_component.component.FunPayComponent`.
   | В контексте доступен под ключом ``funpay_component``.
 
@@ -79,7 +79,7 @@
     lazy from conclave.platform.app import App
 
     def some_function(app: App) -> None:
-        funpay_component: FunPayComponent = app.components['app:funpay']
+        funpay_component: FunPayComponent = app.components['app-funpay_component']
 
 или же из параметров :ref:`контекстных функций <context_functions>`:
 

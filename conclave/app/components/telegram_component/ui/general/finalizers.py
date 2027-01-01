@@ -41,7 +41,7 @@ class StripAndNavigationFinalizer:
         pages = ceil(len(keyboard) / self.max_blocks_in_keyboard)
         state.menu.footer_keyboard.append(
             KeyboardBlockSpec(
-                block_id='hubplatform.navigation',
+                block_id='app-telegram_component-ui-navigation',
                 builder=partial(_nav, ctx=ctx, tr=translator, pages=pages, back=self.back_button),
             ),
         )
@@ -68,7 +68,7 @@ async def _nav(ctx: MenuBuildContext, tr: Translator, pages: int, back: bool) ->
         kb.append(
             [
                 Button(
-                    button_id='back',
+                    button_id='app-telegram_component-ui-navigation-back',
                     text=tr.translate('← Назад'),
                     callback_data=GoBackCallback(),
                 ),
@@ -82,15 +82,25 @@ async def _nav(ctx: MenuBuildContext, tr: Translator, pages: int, back: bool) ->
     kb.insert(
         0,
         [
-            _nav_button('first', '⇤', page > 0, 0),
-            _nav_button('prev', '←', page > 0, page - 1),
+            _nav_button('app-telegram_component-ui-navigation-first', '⇤', page > 0, 0),
+            _nav_button('app-telegram_component-ui-navigation-prev', '←', page > 0, page - 1),
             Button(
-                button_id='counter',
+                button_id='app-telegram_component-ui-navigation-counter',
                 text=f'{page + 1} / {pages}',
                 callback_data=ChangePageManuallyCallback(),
             ),
-            _nav_button('next', '→', page < pages - 1, page + 1),
-            _nav_button('last', '⇥', page < pages - 1, pages - 1),
+            _nav_button(
+                'app-telegram_component-ui-navigation-next',
+                '→',
+                page < pages - 1,
+                page + 1,
+            ),
+            _nav_button(
+                'app-telegram_component-ui-navigation-last',
+                '⇥',
+                page < pages - 1,
+                pages - 1,
+            ),
         ],
     )
 

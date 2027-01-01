@@ -15,14 +15,14 @@ from conclave.platform.telegram.ui.session_callback_data import SessionCallbackD
 
 class StartFileSourceCreationCallback(
     SessionCallbackData,
-    identifier='hubplatform.goods_sources.start_file_source_creation',
+    identifier='app-telegram_component-ui-goods_sources-start_file_source_creation',
 ):
     pass
 
 
 class StartGoodsInputCallback(
     SessionCallbackData,
-    identifier='hubplatform.goods_sources.start_goods_input',
+    identifier='app-telegram_component-ui-goods_sources-start_goods_input',
 ):
     source_id: str
     action: Literal['add', 'remove', 'replace']
@@ -30,13 +30,13 @@ class StartGoodsInputCallback(
 
 class ExportGoodsCallback(
     SessionCallbackData,
-    identifier='hubplatform.goods_sources.export_goods',
+    identifier='app-telegram_component-ui-goods_sources-export_goods',
 ):
     source_id: str
 
 
 class DeleteSourceCallback(
     SessionCallbackData,
-    identifier='hubplatform.goods_sources.delete_source',
+    identifier='app-telegram_component-ui-goods_sources-delete_source',
 ):
     source_id: str

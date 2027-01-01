@@ -20,7 +20,7 @@ from .menu import SessionRef
 
 
 _current_session: ContextVar[SessionRef | None] = ContextVar(
-    'hubplatform_ui_session',
+    'app-telegram-ui-session',
     default=None,
 )
 
@@ -48,6 +48,6 @@ def revision_from_context() -> int | None:
     return session.revision
 
 
-class SessionCallbackData(CallbackData, identifier='hubplatform.session_callback'):
+class SessionCallbackData(CallbackData, identifier='app-telegram-ui-session_callback'):
     session_id: str = Field(default_factory=session_id_from_context)
     revision: int | None = Field(default_factory=revision_from_context)
