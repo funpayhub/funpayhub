@@ -37,7 +37,7 @@ from conclave.platform.telegram.compact_encoder import (
 )
 
 
-_META_IDENTIFIER_RE = re.compile(r'[a-zA-Z0-9_]{1,128}')
+_META_IDENTIFIER_RE = re.compile(r'[a-zA-Z0-9_-]{1,128}')
 META_PREFIX: Final = '--meta-'
 type SOURCE = Message | CallbackQuery | RichMessage | Sequence[RichBlockUnion]
 
@@ -65,7 +65,7 @@ class MetaDecodeError(MetaError):
 def validate_meta_identifier(identifier: str) -> str:
     """Validate a meta identifier.
 
-    A meta identifier contains only `a-zA-Z0-9_` chars and is 1-128 chars long.
+    A meta identifier contains only `a-zA-Z0-9_-` chars and is 1-128 chars long.
 
     :param identifier: Identifier to validate.
     :return: The identifier unchanged.
@@ -73,7 +73,7 @@ def validate_meta_identifier(identifier: str) -> str:
     """
     if not isinstance(identifier, str) or not _META_IDENTIFIER_RE.fullmatch(identifier):
         raise InvalidMetaIdentifierError(
-            f'Meta identifier must contain only a-zA-Z0-9_ and be 1-128 chars long, '
+            f'Meta identifier must contain only a-zA-Z0-9_- and be 1-128 chars long, '
             f'got {identifier!r}.',
         )
     return identifier

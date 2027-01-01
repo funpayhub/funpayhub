@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from .filter import CallbackQueryFilter
 
 
-_ALLOWED_IDENTIFIER_SYMBOLS = frozenset(string.ascii_lowercase + '_.')
+_ALLOWED_IDENTIFIER_SYMBOLS = frozenset(string.ascii_lowercase + '_.-')
 _GLOBAL_COMPRESSION_CODECS_REGISTRY = CompressionCodecsRegistry(
     reserved_codec=ZLibBase85CompressionCodec(version='0', compression_dict=b''),
 )
@@ -53,7 +53,7 @@ def global_compression_codecs_registry() -> CompressionCodecsRegistry:
 def validate_identifier(identifier: str) -> str:
     """Validate a callback identifier.
 
-    Identifier must match following regular expression: `[a-zA-Z0-9\\._-]`
+    Identifier must match following regular expression: `[a-z._-]+`
 
     :param identifier: Identifier to validate.
     :return: The validated identifier unchanged.
