@@ -22,7 +22,7 @@ class CommandNode(DynamicNode, Properties):
             node_id=command,
             name=command,
             description=i(
-                'app-properties-funpay_component-auto_response-name',
+                'app-funpay_component-properties-auto_response-name',
                 f'Настройки реакции на команду {command}.',
                 {'command': command},
             ),

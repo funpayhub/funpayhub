@@ -182,16 +182,16 @@ class SystemNotificationsCategory(NotificationsCategory):
     def __init__(self) -> None:
         super().__init__(
             node_id='system',
-            name=i('app-properties-telegram_component-notifications-system-name', 'Системные'),
+            name=i('app-telegram_component-properties-notifications-system-name', 'Системные'),
             description=i(''),
         )
 
         self.system = self.attach_node(
             NotificationsChannel(
                 channel_id='system',
-                name=i('app-properties-telegram_component-notifications-system-name', 'Системные'),
+                name=i('app-telegram_component-properties-notifications-system-name', 'Системные'),
                 description=i(
-                    'app-properties-telegram_component-notifications-system-description',
+                    'app-telegram_component-properties-notifications-system-description',
                     'Список чатов, подписанных на уведомления о запуске / остановке '
                     'FunPayHub и прочих системных событиях (формат: "chat_id.thread_it").',
                 ),
@@ -201,9 +201,9 @@ class SystemNotificationsCategory(NotificationsCategory):
         self.error = self.attach_node(
             NotificationsChannel(
                 channel_id='error',
-                name=i('app-properties-telegram_component-notifications-errors-name', 'Ошибки'),
+                name=i('app-telegram_component-properties-notifications-errors-name', 'Ошибки'),
                 description=i(
-                    'app-properties-telegram_component-notifications-errors-description',
+                    'app-telegram_component-properties-notifications-errors-description',
                     'Список чатов, подписанных на уведомления об ошибках в работе FunPayHub '
                     '(формат: "chat_id.thread_it").',
                 ),
@@ -217,7 +217,7 @@ class TelegramNotificationsProperties(NotificationsCategory):
     def __init__(self) -> None:
         super().__init__(
             node_id='telegram_notifications',
-            name=i('app-properties-telegram_component-notifications-name', 'Telegram уведомления'),
+            name=i('app-telegram_component-properties-notifications-name', 'Telegram уведомления'),
             description=i(''),
             source=TOMLSource('config/telegram_notifications.toml'),
             metadata={'emoji': '🔔'},

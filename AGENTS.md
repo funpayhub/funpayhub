@@ -11,20 +11,45 @@ These rules apply to every unique name: IDs, i18n string keys and any other type
 You **MUST** follow all of them, except in the cases listed in [Exceptions](#exceptions).
 
 1. Logical sections **MUST** be separated by `-`.
-   Example: `app-properties-appearance-name`.
+   Example: `app-properties-name`.
 2. Words inside one section **MUST** be separated by `_`.
-   Example: `app-properties-telegram_component-appearance-name`.
-3. The first section **MUST** say where the identifier comes from:
-   - the app (*Conclave*) or the platform: `app`;
-   - a plugin: the plugin name or its package name. It **MUST** be identical in every identifier of that
-     plugin, including its extensions.
-4. The first section **SHOULD** be followed by a section that names the part the identifier belongs to:
-   - for a component, it **MUST** be the component name, for example `telegram_component`;
-   - for a global feature, it **MUST** be the feature name, for example `goods_manager`.
-5. If the identifier belongs to an extension of a component, the third section **MUST** be the extension
-   name. Example: `some_plugin-some_component-telegram_extension-*`, where `*` is the rest of the
-   identifier.
-6. Every identifier **MUST** fully match the regular expression `[a-z][a-z-_]*`.
+   Example: `app-telegram_component-properties-appearance-name`.
+3. Sections **MUST** go from general to specific and follow this pattern:
+
+   `{source}-{owner}-{feature}-{block}-...-{what exactly}`
+
+   - `{source}`: where the identifier comes from. It is always the first section:
+     - the app (*Conclave*) or the platform: `app`;
+     - a plugin: the plugin name or its package name. It **MUST** be identical in every identifier of that
+       plugin, including its extensions.
+   - `{owner}` (optional): the component name, followed by the extension name as a separate section if the
+     identifier belongs to an extension of that component. If the identifier belongs to the whole app and not
+     to a component, there is no owner, and `{feature}` comes right after `{source}`: `app-properties-name`.
+   - `{feature}` (optional): the feature of the owner or of the whole app, for example `properties` or
+     `plugins`. If the identifier belongs to the component or extension itself and not to one of its features,
+     skip this part: `app-funpay_component-logs-setting_up_handlers`.
+   - `{block}`: a logical block inside the feature. Use as many nested blocks as the code really has, each one
+     inside the previous one, or none. A block gets its own section only if it contains something else.
+     Otherwise, its words **MUST** be joined with `_` into one section.
+   - `{what exactly}`: the exact thing that the identifier names, for example `name`, `description` or
+     `error`. It is always the last section.
+4. In identifiers of log messages, `logs` **MUST** be the second to last section, right before the message
+   name:
+
+   `{source}-{owner}-{feature}-{block}-...-logs-{message}`
+5. Every identifier **MUST** fully match the regular expression `[a-z][a-z-_]*`.
+
+Examples (`*` is the rest of the identifier):
+
+| Identifier | Sections |
+|---|---|
+| `app-properties-name` | No owner, feature `properties` |
+| `app-telegram_component-properties-bot-token-name` | Owner `telegram_component`, feature `properties`, blocks `bot` and `token` |
+| `app-funpay_component-telegram_extension-properties-*` | Owner `funpay_component` with its extension `telegram_extension`, feature `properties` |
+| `some_plugin-some_component-telegram_extension-*` | Source `some_plugin`, owner `some_component` with its extension `telegram_extension` |
+| `app-plugins-logs-loaded` | No owner, feature `plugins`, log message `loaded` |
+| `app-funpay_component-auto_delivery-logs-goods_sent` | Owner `funpay_component`, feature `auto_delivery`, log message `goods_sent` |
+| `app-funpay_component-logs-setting_up_handlers` | Owner `funpay_component`, no feature, log message `setting_up_handlers` |
 
 #### Exceptions
 
@@ -44,8 +69,8 @@ You **MAY** break the [identifier rules](#identifiers) only in these cases:
 
 ```python
 # Correct
-i('app-properties-telegram_component-appearance-name', 'Appearance')
+i('app-telegram_component-properties-appearance-name', 'Appearance')
 
 # Wrong
-I18nString(key='app-properties-telegram_component-appearance-name', fallback='Appearance')
+I18nString(key='app-telegram_component-properties-appearance-name', fallback='Appearance')
 ```

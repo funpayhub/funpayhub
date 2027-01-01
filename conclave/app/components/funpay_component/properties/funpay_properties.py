@@ -22,8 +22,8 @@ class FunPayProperties(Properties):
     def __init__(self):
         super().__init__(
             node_id='funpay',
-            name=i('app-properties-funpay_component-name', 'FunPay компонент'),
-            description=i('app-properties-funpay_component-description', 'Настройки FunPay компонента.'),
+            name=i('app-funpay_component-properties-name', 'FunPay компонент'),
+            description=i('app-funpay_component-properties-description', 'Настройки FunPay компонента.'),
             source=TOMLSource('config/funpay/main.toml'),
             metadata={'emoji': '🔷'},
         )
