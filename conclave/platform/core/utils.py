@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-__all__ = []
+__all__ = ['replace_with_retry']
 
 from pathlib import Path
 import time
