@@ -60,6 +60,10 @@ You **MAY** break the [identifier rules](#identifiers) only in these cases:
    the rules and even be 1 character long. Before you use it, you **MUST** check it for every possible name
    collision.
 2. **The developer said otherwise.** Follow the developer's instruction.
+3. **The identifier already has another convention.** If the language, a library, an external service or a
+   common standard defines the name or its format, follow that convention instead.
+4. **The identifier is a `node_id` of a property.** None of the identifier rules apply to it, because its place
+   in the properties tree already gives the context.
 
 ### i18n strings
 
