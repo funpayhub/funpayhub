@@ -7,7 +7,7 @@ so they communicate only through:
 
 * exit codes (:class:`ExitCodes`);
 * environment variables the launcher sets for the app (:class:`LauncherEnvironment`);
-* files in the releases directory (see :mod:`hubplatform.updates.releases`).
+* files in the releases directory (see :mod:`conclave.platform.updates.releases`).
 
 Any change to them must stay compatible with launchers already installed,
 or bump :data:`LAUNCHER_PROTOCOL`.
@@ -55,9 +55,9 @@ class ExitCodes(IntEnum):
 
 @dataclass(frozen=True)
 class LauncherEnvironment:
-    protocol: int = int(os.environ.get('HUBPLATFORM_LAUNCHER_PROTOCOL', 1))
-    releases_dir: Path = Path(os.environ.get('HUBPLATFORM_RELEASES_DIR', Path('./releases')))
-    health_file: Path = Path(os.environ.get('HUBPLATFORM_HEALTH_FILE', '.health'))
+    protocol: int = int(os.environ.get('CONCLAVE_LAUNCHER_PROTOCOL', 1))
+    releases_dir: Path = Path(os.environ.get('CONCLAVE_RELEASES_DIR', Path('./releases')))
+    health_file: Path = Path(os.environ.get('CONCLAVE_HEALTH_FILE', '.health'))
 
 
 @cache

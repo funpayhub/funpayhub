@@ -7,10 +7,10 @@ __all__ = [
     'GoodsSourceNotFoundError',
 ]
 
-from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.exceptions import PlatformError
 
 
-class GoodsError(HubPlatformError):
+class GoodsError(PlatformError):
     pass
 
 

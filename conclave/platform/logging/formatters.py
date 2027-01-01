@@ -102,7 +102,7 @@ class _BaseFormatter(logging.Formatter):
 
     @staticmethod
     def _component_name(record: logging.LogRecord) -> str:
-        component_name = getattr(record, 'hub_component', None)
+        component_name = getattr(record, 'conclave_component', None)
         if not component_name:
             return ''
         return sanitize(str(component_name)) + ' component'

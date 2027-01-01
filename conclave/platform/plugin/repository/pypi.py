@@ -25,7 +25,7 @@ from ..exceptions import PluginsRepositoryError
 logger: Final = plugin_loggers.installer
 
 _TIMEOUT: Final = 30
-_HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept': 'text/html, */*;q=0.1'}
+_HEADERS: Final = {'User-Agent': 'conclave', 'Accept': 'text/html, */*;q=0.1'}
 _HASH_PREFIX: Final = 'sha256='
 _NAMES: Final = TypeAdapter(dict[str, str])
 

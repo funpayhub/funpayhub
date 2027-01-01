@@ -64,7 +64,7 @@ async def send_new_message_notification(
         if manual:
             manual_msgs.add(i.message.id)
 
-        if manual and not appearance_props.show_mine_from_hub.value:
+        if manual and not appearance_props.show_mine_from_app.value:
             continue
         if automatic and not appearance_props.show_automatic.value:
             continue
@@ -77,21 +77,21 @@ async def send_new_message_notification(
 
     only_mine = True
     only_automatic = True
-    only_mine_from_hub = True
+    only_mine_from_app = True
 
     for i in msgs:
         manual = i.id in manual_msgs
         automatic = i.id in automatic_msgs
 
         only_mine &= i.from_me and not manual and not automatic
-        only_mine_from_hub &= manual
+        only_mine_from_app &= manual
         only_automatic &= automatic
 
     if any(
         [
             only_mine and not appearance_props.show_if_mine_only.value,
             only_automatic and not appearance_props.show_automatic_only.value,
-            only_mine_from_hub and not appearance_props.show_mine_from_hub_only.value,
+            only_mine_from_app and not appearance_props.show_mine_from_app_only.value,
         ],
     ):
         return

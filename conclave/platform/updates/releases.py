@@ -62,7 +62,7 @@ class ReleaseManifest(BaseModel):
         except tomllib.TOMLDecodeError as e:
             raise ValueError(f'Release {cls.FILENAME} is invalid: {e}.') from e
 
-        release = data.get('tool', {}).get('hubplatform', {}).get('release', {})
+        release = data.get('tool', {}).get('conclave', {}).get('release', {})
         manifest = ReleaseManifest(
             version=data.get('project', {}).get('version'),
             entrypoint=release.get('entrypoint', 'app.py'),

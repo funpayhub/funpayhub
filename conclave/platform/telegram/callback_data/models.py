@@ -262,7 +262,7 @@ def parse_callback_data(data: str | CallbackQuery | CallbackDataEnvelope) -> Cal
         return data
 
     if isinstance(data, CallbackQuery):
-        parsed = getattr(data, '_hubplatform_parsed_callback_envelope', None)
+        parsed = getattr(data, '_conclave_parsed_callback_envelope', None)
         if isinstance(parsed, CallbackDataEnvelope):
             return parsed
 
@@ -282,7 +282,7 @@ def parse_callback_data(data: str | CallbackQuery | CallbackDataEnvelope) -> Cal
         envelope = KeywordCallbackDataEnvelope.unpack(data_str)
 
     if isinstance(data, CallbackQuery):
-        setattr(data, '_hubplatform_parsed_callback_envelope', envelope)
+        setattr(data, '_conclave_parsed_callback_envelope', envelope)
     return envelope
 
 

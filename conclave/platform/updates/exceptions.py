@@ -15,14 +15,14 @@ from typing import TYPE_CHECKING
 from packaging.version import Version
 
 from conclave.platform.i18n import i
-from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.exceptions import PlatformError
 
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-class VersionManagerError(HubPlatformError):
+class VersionManagerError(PlatformError):
     pass
 
 

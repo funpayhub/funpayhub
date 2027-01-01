@@ -6,12 +6,12 @@ from pyconfigtree.source.toml import TOMLSource
 from conclave.platform.i18n import i
 
 
-class FunPayHubProperties(Properties):
+class AppProperties(Properties):
     def __init__(self) -> None:
         super().__init__(
             node_id='props',
             name=i('app-properties-name', '️Настройки'),
-            description=i('app-properties-description', 'Корневой раздел настроек FunPay Hub.'),
+            description=i('app-properties-description', 'Корневой раздел настроек Conclave.'),
             source=TOMLSource('config/main.toml'),
         )
 

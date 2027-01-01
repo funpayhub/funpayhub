@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 
-__all__ = [
-    'HubPlatformError',
-]
+__all__ = ['PlatformError']
 
 
-class HubPlatformError(Exception): ...
+class PlatformError(Exception): ...

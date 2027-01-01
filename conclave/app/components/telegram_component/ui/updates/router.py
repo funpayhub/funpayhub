@@ -74,7 +74,7 @@ async def install_update(
     telegram_ui_manager: UIManager,
 ) -> None:
     if release_installer is None:
-        await q.answer('❌ FunPay Hub запущен без лаунчера', show_alert=True)
+        await q.answer('❌ Conclave запущен без лаунчера', show_alert=True)
         return
     if _install_tasks or release_installer.is_installing:
         await q.answer('⏳ Обновление уже устанавливается')
@@ -112,7 +112,7 @@ async def apply_update(
     telegram_ui_manager: UIManager,
 ) -> None:
     if release_installer is None:
-        await q.answer('❌ FunPay Hub запущен без лаунчера', show_alert=True)
+        await q.answer('❌ Conclave запущен без лаунчера', show_alert=True)
         return
 
     try:

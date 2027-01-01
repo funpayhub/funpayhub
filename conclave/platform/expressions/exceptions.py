@@ -3,14 +3,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from collections.abc import Sequence
 
-from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.exceptions import PlatformError
 
 
 if TYPE_CHECKING:
     from .manager.envelope import ExpressionEnvelope
 
 
-class ExpressionError(HubPlatformError): ...
+class ExpressionError(PlatformError): ...
 
 
 class ExpressionExecutionError(ExpressionError):

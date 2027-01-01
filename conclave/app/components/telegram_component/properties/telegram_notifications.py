@@ -193,7 +193,7 @@ class SystemNotificationsCategory(NotificationsCategory):
                 description=i(
                     'app-telegram_component-properties-notifications-system-description',
                     'Список чатов, подписанных на уведомления о запуске / остановке '
-                    'FunPayHub и прочих системных событиях (формат: "chat_id.thread_it").',
+                    'Conclave и прочих системных событиях (формат: "chat_id.thread_it").',
                 ),
             ),
         )
@@ -204,7 +204,7 @@ class SystemNotificationsCategory(NotificationsCategory):
                 name=i('app-telegram_component-properties-notifications-errors-name', 'Ошибки'),
                 description=i(
                     'app-telegram_component-properties-notifications-errors-description',
-                    'Список чатов, подписанных на уведомления об ошибках в работе FunPayHub '
+                    'Список чатов, подписанных на уведомления об ошибках в работе Conclave '
                     '(формат: "chat_id.thread_it").',
                 ),
             ),

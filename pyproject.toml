@@ -29,9 +29,9 @@ dependencies = [
 
 
 [project.urls]
-"Telegram Channel" = "https://t.me/funpay_hub"
-Repository = "https://github.com/funpayhub/funpayhub"
-Issues = "https://github.com/funpyahub/funpayhub/issues"
+"Telegram Channel" = "https://t.me/conclave_app"
+Repository = "https://github.com/conclaveapp/conclave"
+Issues = "https://github.com/conclaveapp/conclave/issues"
 
 
 [dependency-groups]
@@ -118,8 +118,7 @@ select = [
 platform = ["conclave.platform.*"]
 app = ["conclave.app.*"]
 
-[tool.hubplatform.release]
-# Read by the launcher and the release installer (see hubplatform.updates.releases).
+[tool.conclave.release]
 entrypoint = "app.py"
 launcher-protocol = 1
 

@@ -54,7 +54,7 @@ fi
 
 echo ""
 printf "${C_CYAN}(◕‿◕)${C_RESET} Привет!\n"
-echo "Я не нашел лаунчер FunPay Hub. Похоже, это первый запуск."
+echo "Я не нашел лаунчер Conclave. Похоже, это первый запуск."
 echo ""
 
 while :; do
@@ -88,7 +88,7 @@ while :; do
 done
 
 printf "${C_GREEN}°˖✧◝(⁰▿⁰)◜✧˖°${C_RESET} Токен принят! Отлично!\n"
-printf "${C_CYAN}(⌐■_■)${C_RESET} Запускаю FunPay Hub.\n"
+printf "${C_CYAN}(⌐■_■)${C_RESET} Запускаю Conclave.\n"
 printf ""
 
 exec "$PYTHON_BIN" bootstrap.py --t "$TG_TOKEN"

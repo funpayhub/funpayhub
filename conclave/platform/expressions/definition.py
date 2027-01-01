@@ -49,7 +49,7 @@ class ExpressionDefinition:
     :param call: A callable object, that evaluates an expression. Either:
 
         - an async function. It is called with the
-          :class:`~hubplatform.expressions.traits.TraitsContainer` as the first argument,
+          :class:`~conclave.platform.expressions.traits.TraitsContainer` as the first argument,
           then with the arguments passed by the user:
           ``$round(2.5, 1)`` calls ``round(traits_container, 2.5, 1)``.
           A result then converts to string using `str()`, unless it is an instance
@@ -64,7 +64,7 @@ class ExpressionDefinition:
         Both can also request objects from the manager's context by parameter name.
 
     :param docs: Expression documentation.
-        Must be an instance of :class:`~hubplatform.expressions.docs.ExpressionDocs`.
+        Must be an instance of :class:`~conclave.platform.expressions.docs.ExpressionDocs`.
     :param requirements: Trait types an expression requires. Redundant requirements,
         which are base classes of other required traits, are dropped.
     """
@@ -176,7 +176,7 @@ class ExpressionDefinition:
     def check_requirements(self, *traits: Trait | type[Trait]) -> bool:
         """Checks whether passed traits or trait types satisfy the expression requirements.
 
-        :param traits: :class:`~hubplatform.expressions.traits.Trait` instances or subclasses.
+        :param traits: :class:`~conclave.platform.expressions.traits.Trait` instances or subclasses.
         """
         trait_types = set(trait if isinstance(trait, type) else type(trait) for trait in traits)
         for req in self.requirements:
@@ -258,7 +258,7 @@ def expression[T: Expression](
     """Makes a function or class an expression.
 
     Creates an :class:`ExpressionDefinition` and stores it in the
-    ``__hubplatform_expression_definition__`` attribute of the decorated object, where
+    ``__conclave_expression_definition__`` attribute of the decorated object, where
     :func:`extract_expression_definition` finds it. The object itself is not changed
     otherwise.
 
@@ -289,7 +289,7 @@ def expression[T: Expression](
                 overview='Описание к этому выражению еще не написали :(',
             ),
         )
-        setattr(expression_obj, '__hubplatform_expression_definition__', definition)
+        setattr(expression_obj, '__conclave_expression_definition__', definition)
         return expression_obj
 
     return inner
@@ -308,7 +308,7 @@ def extract_expression_definition(obj: object) -> ExpressionDefinition:
     """
     if isinstance(obj, ExpressionDefinition):
         return obj
-    definition = getattr(obj, '__hubplatform_expression_definition__', None)
+    definition = getattr(obj, '__conclave_expression_definition__', None)
     if not isinstance(definition, ExpressionDefinition):
         raise ValueError(f'{obj} was not wrapped with `@expression` decorator.')
     return definition

@@ -11,10 +11,10 @@ __all__ = [
     'MenuSessionCreationError',
 ]
 
-from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.exceptions import PlatformError
 
 
-class MenuSessionError(HubPlatformError):
+class MenuSessionError(PlatformError):
     """Base error raised while working with a menu session."""
 
 

@@ -14,7 +14,7 @@ from conclave.loggers import funpay_component as logger
 
 
 class ImagesStorage(ABC):
-    """Storage of the FunPay images uploaded by the hub: ``image hash <-> image id``.
+    """Storage of the FunPay images uploaded by the app: ``image hash <-> image id``.
 
     Images are stored per FunPay user (account).
     """

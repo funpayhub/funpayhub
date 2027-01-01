@@ -4,7 +4,7 @@ from __future__ import annotations
 __all__ = ['TelegramError']
 
 
-from conclave.platform.exceptions import HubPlatformError
+from conclave.platform.exceptions import PlatformError
 
 
-class TelegramError(HubPlatformError): ...
+class TelegramError(PlatformError): ...

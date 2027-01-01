@@ -7,8 +7,8 @@ from logging import LoggerAdapter, getLogger
 
 
 app = getLogger('conclave.app')
-funpay_component = LoggerAdapter(getLogger('funpay_component'), extra={'hub_component': 'FunPay'})
+funpay_component = LoggerAdapter(getLogger('funpay_component'), extra={'conclave_component': 'FunPay'})
 telegram_component = LoggerAdapter(
     getLogger('telegram_component'),
-    extra={'hub_component': 'Telegram'},
+    extra={'conclave_component': 'Telegram'},
 )

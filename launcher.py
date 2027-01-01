@@ -21,7 +21,7 @@ LAUNCHER_VERSION = 1
 """Version of this file. Bump on every change, so releases can replace installed launchers."""
 
 LAUNCHER_PROTOCOL = 1
-"""Launcher protocol version (see ``hubplatform.runtime``)."""
+"""Launcher protocol version (see ``conclave.platform.runtime``)."""
 
 SCHEMA = 1
 """Version of the releases files format."""
@@ -90,7 +90,7 @@ def release_entrypoint(release_dir: Path) -> str:
         data = tomllib.load(f)
     return str(
         data.get('tool', {})
-        .get('hubplatform', {})
+        .get('conclave', {})
         .get('release', {})
         .get('entryporint', 'app.py'),
     )
@@ -227,10 +227,10 @@ class Launcher:
         env.pop('PYTHONHOME', None)
         env.update(
             {
-                'HUBPLATFORM_LAUNCHER_PROTOCOL': str(LAUNCHER_PROTOCOL),
-                'HUBPLATFORM_RELEASES_DIR': str(self.releases_dir),
-                'HUBPLATFORM_RELEASE': state.current,
-                'HUBPLATFORM_HEALTH_FILE': str(self.health_file),
+                'CONCLAVE_LAUNCHER_PROTOCOL': str(LAUNCHER_PROTOCOL),
+                'CONCLAVE_RELEASES_DIR': str(self.releases_dir),
+                'CONCLAVE_RELEASE': state.current,
+                'CONCLAVE_HEALTH_FILE': str(self.health_file),
             },
         )
 
@@ -481,9 +481,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--safe', action='store_true')
     args, app_args = parser.parse_known_args(argv)
 
-    workdir = Path(os.environ.get('HUBPLATFORM_WORKDIR') or os.getcwd()).resolve()
-    releases_dir = Path(os.environ.get('HUBPLATFORM_RELEASES_DIR') or workdir / 'releases')
-    snapshot_dirs = os.environ.get('HUBPLATFORM_SNAPSHOT_DIRS')
+    workdir = Path(os.environ.get('CONCLAVE_WORKDIR') or os.getcwd()).resolve()
+    releases_dir = Path(os.environ.get('CONCLAVE_RELEASES_DIR') or workdir / 'releases')
+    snapshot_dirs = os.environ.get('CONCLAVE_SNAPSHOT_DIRS')
 
     os.chdir(workdir)
     setup_logging(workdir / 'logs')

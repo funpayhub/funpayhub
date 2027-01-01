@@ -1,4 +1,4 @@
-"""First installation of FunPay Hub.
+"""First installation of Conclave.
 
 Installs the sources this file is located in as the first release and starts the launcher:
 
@@ -12,7 +12,7 @@ Later releases are installed by the app itself. If a release is already installe
 only starts the launcher.
 
 Usage: ``python bootstrap.py [launcher args...]`` from the working directory.
-Requires ``uv`` (``$HUBPLATFORM_UV_BIN`` or ``PATH``).
+Requires ``uv`` (``$CONCLAVE_UV_BIN`` or ``PATH``).
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ EXCLUDE = shutil.ignore_patterns(
 
 
 def find_uv() -> str:
-    uv = os.environ.get('HUBPLATFORM_UV_BIN') or shutil.which('uv')
+    uv = os.environ.get('CONCLAVE_UV_BIN') or shutil.which('uv')
     if uv is None:
         raise FileNotFoundError('uv is not installed: https://docs.astral.sh/uv/')
     return uv
@@ -121,8 +121,8 @@ def install(releases_dir: Path) -> None:
 
 
 def main() -> int:
-    workdir = Path(os.environ.get('HUBPLATFORM_WORKDIR') or os.getcwd()).resolve()
-    releases_dir = Path(os.environ.get('HUBPLATFORM_RELEASES_DIR') or workdir / 'releases')
+    workdir = Path(os.environ.get('CONCLAVE_WORKDIR') or os.getcwd()).resolve()
+    releases_dir = Path(os.environ.get('CONCLAVE_RELEASES_DIR') or workdir / 'releases')
 
     os.chdir(workdir)
     setup_logging(workdir / 'logs')

@@ -28,7 +28,7 @@ _REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=None, sock_connect=30, sock_read=
 _DOWNLOAD_CHUNK_SIZE = 64 * 1024
 _HEADERS = {
     'Accept': 'application/vnd.github+json',
-    'User-Agent': 'hubplatform',
+    'User-Agent': 'conclave',
     'X-GitHub-Api-Version': _API_VERSION,
 }
 

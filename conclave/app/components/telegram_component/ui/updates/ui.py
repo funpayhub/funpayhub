@@ -111,7 +111,7 @@ async def build_update_menu(
 
     if release_installer is None:
         body += (
-            '<hr/><p>ℹ️ <i>FunPay Hub запущен без лаунчера, '
+            '<hr/><p>ℹ️ <i>Conclave запущен без лаунчера, '
             'поэтому обновление нужно установить вручную.</i></p>'
         )
     elif context.status == 'installing':
@@ -120,7 +120,7 @@ async def build_update_menu(
     elif context.status == 'installed':
         body += (
             '<hr/><p>✅ <b>Обновление установлено.</b> '
-            'Для перехода на новую версию FunPay Hub будет перезапущен.</p>'
+            'Для перехода на новую версию Conclave будет перезапущен.</p>'
         )
     elif context.status == 'install_failed':
         error = f'<br/><i>{html.escape(context.error)}</i>' if context.error else ''

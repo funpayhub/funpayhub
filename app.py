@@ -39,7 +39,7 @@ from conclave.platform.logging.setup import setup_logging
 from conclave.platform.app.dispatching import ParameterValueChangedEvent
 from conclave.platform.plugin.exceptions import PluginError
 
-from conclave.app.properties import FunPayHubProperties
+from conclave.app.properties import AppProperties
 from conclave.app.expressions import get_app_expressions_manager
 from conclave.app.components.funpay_component import FunPayComponent, FunPayProperties
 from conclave.app.components.telegram_component import TelegramComponent, TelegramProperties
@@ -48,7 +48,7 @@ from conclave.app.components.telegram_component.ui.main_menu.ui import is_safe_m
 
 setup_logging(global_translator())
 
-REPO_URL = 'https://github.com/funpayhub/funpayhub'
+REPO_URL = 'https://github.com/conclaveapp/conclave'
 
 
 def read_version() -> str:
@@ -75,7 +75,7 @@ def _update_result_text(result: UpdateResult) -> str:
     message = f'\n\n<i>{html.escape(result.message)}</i>' if result.message else ''
     match result.status:
         case 'updated':
-            return f'✅ <b>FunPay Hub обновлён:</b> {previous} → {version}'
+            return f'✅ <b>Conclave обновлён:</b> {previous} → {version}'
         case 'rolled_back':
             return (
                 f'⚠️ <b>Версия {version} не запустилась.</b> Возвращена версия {previous}.{message}'
@@ -109,7 +109,7 @@ async def main() -> int:
     translator.add_translations('conclave/locales')
 
     logger.info('Загружаю настройки приложения...')
-    props = FunPayHubProperties()
+    props = AppProperties()
     await props.load()
 
     logger.info('Загружаю настройки Telegram компонента...')

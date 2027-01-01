@@ -26,7 +26,7 @@ _MAX_SIZE: Final = 100 * 1024 * 1024
 _TIMEOUT: Final = 10 * 60
 _CHUNK_SIZE: Final = 64 * 1024
 # The archive must stay as it is on the server.
-_HEADERS: Final = {'User-Agent': 'hubplatform', 'Accept-Encoding': 'identity'}
+_HEADERS: Final = {'User-Agent': 'conclave', 'Accept-Encoding': 'identity'}
 
 _SOURCES: Final[dict[str, type[ArchivePluginSource]]] = {
     '.zip': ZipPluginSource,

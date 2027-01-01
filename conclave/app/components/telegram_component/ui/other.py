@@ -20,8 +20,8 @@ BOT_DESCRIPTION = (
     '🆓 Бесплатно и с открытым кодом\n'
     '🚀 FunPay уже здесь, другие площадки на подходе\n\n'
     'Жми «Старт» и переводи продажи на автопилот.\n\n'
-    '💻 GitHub: https://github.com/funpayhub/funpayhub\n'
-    '💬 Канал: https://t.me/funpayhub'
+    '💻 GitHub: https://github.com/conclaveapp/conclave\n'
+    '💬 Канал: https://t.me/conclaveapp'
 )
 
 

@@ -20,7 +20,7 @@ lazy from ...traits import Trait
 
 
 logger = expressions.routing
-TRAITS_KEY = '__hubplatform_expressions_traits__'
+TRAITS_KEY = '__conclave_expressions_traits__'
 
 
 def get_dispatcher_config() -> DispatchingConfig:

@@ -172,7 +172,7 @@ class ReleaseInstaller:
     def _find_uv(self) -> Path:
         if self._uv_bin is not None:
             return self._uv_bin
-        if env_bin := os.environ.get('HUBPLATFORM_UV_BIN'):
+        if env_bin := os.environ.get('CONCLAVE_UV_BIN'):
             return Path(env_bin)
         try:
             from uv import find_uv_bin  # type: ignore[import-not-found,unused-ignore]
