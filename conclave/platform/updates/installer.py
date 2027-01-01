@@ -20,8 +20,8 @@ from conclave.platform.logging.loggers import updates as updates_loggers
 
 from .types import AppVersionInfo
 from .manager import VersionsManager
-from .releases import Releases, ReleaseManifest, replace_with_retry
-
+from .releases import Releases, ReleaseManifest
+from ..core.utils import replace_with_retry
 
 logger = updates_loggers.installer
 

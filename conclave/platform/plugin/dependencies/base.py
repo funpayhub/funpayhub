@@ -21,7 +21,7 @@ from packaging.requirements import Requirement
 
 from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
-from conclave.platform.updates.releases import replace_with_retry
+from ...core.utils import replace_with_retry
 
 from ..stages import IdentifiedPlugin
 from ..exceptions import (

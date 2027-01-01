@@ -10,7 +10,6 @@ __all__ = [
     'write_json_atomic',
 ]
 
-import os
 import json
 import time
 import shutil
@@ -22,13 +21,11 @@ from pathlib import Path
 from pydantic import Field, BaseModel, ConfigDict, BeforeValidator, PlainSerializer
 from packaging.version import Version, InvalidVersion
 
+from conclave.platform.core.utils import replace_with_retry
 
 RELEASES_SCHEMA = 1
 """Version of the files format."""
 
-
-_REPLACE_ATTEMPTS = 10
-_REPLACE_DELAY = 0.5
 VERSION_TYPE = Annotated[
     Version,
     BeforeValidator(lambda v: v if isinstance(v, Version) else Version(v)),
@@ -227,13 +224,3 @@ def write_json_atomic(path: Path, data: Any) -> None:
         temp.unlink(missing_ok=True)
 
 
-def replace_with_retry(src: Path, dst: Path) -> None:
-    # Windows defender / OneDrive / other staff can hold a handle to path for some time.
-    for attempt in range(_REPLACE_ATTEMPTS):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == _REPLACE_ATTEMPTS - 1:
-                raise
-            time.sleep(_REPLACE_DELAY)

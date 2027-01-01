@@ -19,7 +19,7 @@ from packaging.utils import canonicalize_name, is_normalized_name
 
 from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
-from conclave.platform.updates.releases import replace_with_retry
+from ..core.utils import replace_with_retry
 lazy from conclave.platform.app import App
 
 from .utils import run_in_thread

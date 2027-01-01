@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 
 from conclave.platform.i18n import i
 from conclave.platform.logging.loggers import plugin as plugin_loggers
-from conclave.platform.updates.releases import replace_with_retry
+from ...core.utils import replace_with_retry
 
 from .base import PluginSource
 from ..utils import run_in_thread
