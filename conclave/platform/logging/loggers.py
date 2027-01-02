@@ -22,6 +22,7 @@ class app:  # noqa: N801
 
 class updates:  # noqa: N801
     installer = getLogger('platform.updates.installer')
+    releases = getLogger('platform.updates.releases')
 
 
 class expressions:  # noqa: N801

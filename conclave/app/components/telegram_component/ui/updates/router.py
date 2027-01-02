@@ -116,7 +116,10 @@ async def apply_update(
         return
 
     try:
-        release_installer.releases.mark_to_update(Version(cbd.version))
+        await asyncio.to_thread(
+            release_installer.releases.request_update,
+            Version(cbd.version),
+        )
     except Exception:
         logger.error('Unable to stage update %s.', cbd.version, exc_info=True)
         await q.answer('❌ Обновление не установлено, установите его заново', show_alert=True)

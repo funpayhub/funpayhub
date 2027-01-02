@@ -121,7 +121,7 @@ class ReleaseInstaller:
             temp = self.releases.temp_dir(info.version)
             try:
                 await asyncio.to_thread(_extract_archive, archive, temp)
-                manifest = ReleaseManifest.from_pyproject(temp)
+                manifest = await asyncio.to_thread(ReleaseManifest.from_pyproject, temp)
                 self._check_manifest(manifest, info.version)
                 if target.exists():
                     await asyncio.to_thread(shutil.rmtree, target)
@@ -147,7 +147,11 @@ class ReleaseInstaller:
             timeout=_CHECK_TIMEOUT,
         )
 
-        self._releases.mark_installed(info.version, info.sha256)
+        await asyncio.to_thread(
+            self._releases.mark_installed,
+            info.version,
+            info.sha256,
+        )
         logger.info('Release %s installed into %s.', info.version, target)
 
     def _check_manifest(self, manifest: ReleaseManifest, version: Version) -> None:

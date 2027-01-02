@@ -71,7 +71,7 @@ def notify_update_result(installer: ReleaseInstaller, telegram: TelegramComponen
 
 def _update_result_text(result: UpdateResult) -> str:
     version = html.escape(str(result.version))
-    previous = html.escape(str(result.previous)) if result.previous is not None else '—'
+    previous = html.escape(str(result.previous_version)) if result.previous_version is not None else '—'
     message = f'\n\n<i>{html.escape(result.message)}</i>' if result.message else ''
     match result.status:
         case 'updated':

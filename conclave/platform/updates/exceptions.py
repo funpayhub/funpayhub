@@ -8,6 +8,12 @@ __all__ = [
     'VersionDownloadInProgressError',
     'VersionInstallError',
     'LauncherOutdatedError',
+    'ReleasesError',
+    'ReleasesFileError',
+    'InvalidReleasesFileError',
+    'ReleaseManifestNotFoundError',
+    'ReleaseEntrypointNotFoundError',
+    'ReleaseNotInstalledError',
 ]
 
 from typing import TYPE_CHECKING
@@ -20,6 +26,38 @@ from conclave.platform.exceptions import PlatformError
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+
+class ReleasesError(PlatformError):
+    pass
+
+
+class ReleasesFileError(ReleasesError):
+    """Raised when a file in the releases directory cannot be read, written or deleted.
+
+    :param path: Path to the file.
+    :param msg: Error message.
+    """
+
+    def __init__(self, path: Path, msg: str) -> None:
+        self.path = path
+        super().__init__(msg)
+
+
+class InvalidReleasesFileError(ReleasesFileError):
+    """Raised when the content of a file in the releases directory is invalid."""
+
+
+class ReleaseManifestNotFoundError(ReleasesFileError, FileNotFoundError):
+    """Raised when the release manifest file is not found."""
+
+
+class ReleaseEntrypointNotFoundError(ReleasesFileError, FileNotFoundError):
+    """Raised when the release entry point file is not found."""
+
+
+class ReleaseNotInstalledError(ReleasesError):
+    """Raised when the operation requires an installed release, but it is not installed."""
 
 
 class VersionManagerError(PlatformError):
